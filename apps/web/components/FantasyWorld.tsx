@@ -12,12 +12,34 @@ export const THEATER_SEATS = Array.from({length:5},(_,row)=>Array.from({length:8
   x:col<4?-4.7+col*1.05:1.55+(col-4)*1.05,z:-3.1+row*1.42
 }))).flat();
 
-const CINEMA_MODEL_URL = "https://cdn.mint.gg/owned-artifacts/67bc77d1dc6dd601695056c02395d3bbdf055fe1a60dd40739e67b24d7c1d8e6";
+const CINEMA_MODEL_URL = process.env.NEXT_PUBLIC_CINEMA_MODEL_URL || "https://cdn.mint.gg/owned-artifacts/67bc77d1dc6dd601695056c02395d3bbdf055fe1a60dd40739e67b24d7c1d8e6";
 const HUMAN_MODEL_URL = "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/Soldier.glb";
+const WALK_BOUNDS = { minX: -7.2, maxX: 7.2, minZ: -5.5, maxZ: 9.5 };
+const BLOCKERS = [
+  { minX: -7.1, maxX: 7.1, minZ: -7.2, maxZ: -6.1 },
+  { minX: -7.2, maxX: -6.65, minZ: -5.5, maxZ: 8.8 },
+  { minX: 6.65, maxX: 7.2, minZ: -5.5, maxZ: 8.8 },
+  { minX: -7.2, maxX: -2.0, minZ: 8.8, maxZ: 9.5 },
+  { minX: 2.0, maxX: 7.2, minZ: 8.8, maxZ: 9.5 },
+];
+
+function resolveCollision(x:number,z:number,r:number) {
+  let px=THREE.MathUtils.clamp(x,WALK_BOUNDS.minX+r,WALK_BOUNDS.maxX-r);
+  let pz=THREE.MathUtils.clamp(z,WALK_BOUNDS.minZ+r,WALK_BOUNDS.maxZ-r);
+  for(const b of BLOCKERS){
+    const cx=THREE.MathUtils.clamp(px,b.minX,b.maxX),cz=THREE.MathUtils.clamp(pz,b.minZ,b.maxZ);
+    const dx=px-cx,dz=pz-cz,d2=dx*dx+dz*dz;
+    if(d2<r*r){
+      if(d2>1e-8){const d=Math.sqrt(d2),push=r-d;px+=dx/d*push;pz+=dz/d*push;}
+      else {const options=[{v:Math.abs(px-b.minX),x:b.minX-r,z:pz},{v:Math.abs(b.maxX-px),x:b.maxX+r,z:pz},{v:Math.abs(pz-b.minZ),x:px,z:b.minZ-r},{v:Math.abs(b.maxZ-pz),x:px,z:b.maxZ+r}].sort((a,b)=>a.v-b.v);px=options[0].x;pz=options[0].z;}
+    }
+  }
+  return {x:px,z:pz};
+}
 
 function CinemaAsset({videoUrl,playing}:{videoUrl?:string|null;playing:boolean}) {
   const {scene}=useGLTF(CINEMA_MODEL_URL);
-  const model=useMemo(()=>{const clone=scene.clone(true);clone.traverse(o=>{if((o as THREE.Mesh).isMesh){o.castShadow=true;o.receiveShadow=true;}});return clone;},[scene]);
+  const model=useMemo(()=>{const cloned=scene.clone(true);cloned.traverse(o=>{const mesh=o as THREE.Mesh;if(mesh.isMesh){mesh.castShadow=true;mesh.receiveShadow=true;}});return cloned;},[scene]);
   return <group><primitive object={model} scale={9.5} position={[0,0,0]}/>{videoUrl&&<VideoScreen url={videoUrl} playing={playing}/>}</group>;
 }
 function VideoScreen({url,playing}:{url:string;playing:boolean}) {
@@ -25,7 +47,7 @@ function VideoScreen({url,playing}:{url:string;playing:boolean}) {
   useEffect(()=>{const video=texture.image as HTMLVideoElement;if(playing)void video.play().catch(()=>{});else video.pause();},[texture,playing]);
   return <mesh position={[0,3.05,-9.02]} renderOrder={2}><planeGeometry args={[10.15,5.35]}/><meshBasicMaterial map={texture} toneMapped={false} side={THREE.DoubleSide}/></mesh>;
 }
-function HumanAvatar({joystick,onPositionChange,controlsRef}:{joystick:{x:number;y:number};onPositionChange?:(p:{x:number;z:number})=>void;controlsRef:RefObject<any>}) {
+function HumanAvatar({joystick,seated,seatPosition,onPositionChange,controlsRef}:{joystick:{x:number;y:number};seated:boolean;seatPosition?:[number,number];onPositionChange?:(p:{x:number;z:number})=>void;controlsRef:RefObject<any>}) {
   const root=useRef<THREE.Group>(null);
   const keys=useRef<Record<string,boolean>>({});
   const lastReported=useRef({x:0,z:5.5});
@@ -33,43 +55,68 @@ function HumanAvatar({joystick,onPositionChange,controlsRef}:{joystick:{x:number
   const {scene,animations}=useGLTF(HUMAN_MODEL_URL);
   const {actions}=useAnimations(animations,root);
   const model=useMemo(()=>clone(scene),[scene]);
+  const seatTarget=useMemo(()=>seatPosition?resolveCollision(seatPosition[0],seatPosition[1],.36):null,[seatPosition]);
   useEffect(()=>{
-    const down=(e:KeyboardEvent)=>{if(["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code)){keys.current[e.code]=true;}};
+    const down=(e:KeyboardEvent)=>{if(["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code)){e.preventDefault();keys.current[e.code]=true;}};
     const up=(e:KeyboardEvent)=>{keys.current[e.code]=false;};
-    window.addEventListener("keydown",down);window.addEventListener("keyup",up);
-    return()=>{window.removeEventListener("keydown",down);window.removeEventListener("keyup",up);};
+    const clear=()=>{keys.current={};};
+    window.addEventListener("keydown",down);window.addEventListener("keyup",up);window.addEventListener("blur",clear);document.addEventListener("visibilitychange",clear);
+    return()=>{window.removeEventListener("keydown",down);window.removeEventListener("keyup",up);window.removeEventListener("blur",clear);document.removeEventListener("visibilitychange",clear);};
   },[]);
-  useEffect(()=>{const idle=actions["Idle"]??Object.values(actions)[0];idle?.reset().fadeIn(.2).play();return()=>{idle?.fadeOut(.15);};},[actions]);
+  useEffect(()=>{
+    const idle=actions["Idle"]??Object.values(actions)[0];
+    idle?.reset().fadeIn(.2).play();
+    return()=>{idle?.fadeOut(.15);(actions["Walk"]??actions["Run"])?.fadeOut(.15);};
+  },[actions]);
   useFrame((_,dt)=>{
     if(!root.current)return;
-    const k=keys.current;
-    let x=(k.KeyD||k.ArrowRight?1:0)-(k.KeyA||k.ArrowLeft?1:0)+joystick.x;
-    let z=(k.KeyS||k.ArrowDown?1:0)-(k.KeyW||k.ArrowUp?1:0)+joystick.y;
-    const len=Math.hypot(x,z);if(len>1){x/=len;z/=len;}
-    const moving=len>.08;
-    if(controlsRef.current){const target=controlsRef.current.target;target.lerp(new THREE.Vector3(root.current.position.x,1.5,root.current.position.z),1-Math.exp(-dt*2));}
-    root.current.position.x=THREE.MathUtils.clamp(root.current.position.x+x*dt*3.1,-7.2,7.2);
-    root.current.position.z=THREE.MathUtils.clamp(root.current.position.z+z*dt*3.1,-5.5,9.5);
-    if(moving){root.current.rotation.y=Math.atan2(x,z);if(!lastMoving.current){actions["Idle"]?.fadeOut(.12);actions["Walk"]?.reset().fadeIn(.12).play();}}
-    else if(lastMoving.current){actions["Walk"]?.fadeOut(.15);actions["Idle"]?.reset().fadeIn(.15).play();}
+    const player=root.current,k=keys.current;
+    const azimuth=controlsRef.current?.getAzimuthalAngle?.()??0;
+    let forward=(k.KeyW||k.ArrowUp?1:0)-(k.KeyS||k.ArrowDown?1:0)-joystick.y;
+    let side=(k.KeyD||k.ArrowRight?1:0)-(k.KeyA||k.ArrowLeft?1:0)+joystick.x;
+    const len=Math.hypot(side,forward);
+    if(len>1){side/=len;forward/=len;}
+    const moving=!seated&&len>.08;
+    if(seated&&seatTarget){
+      player.position.x=THREE.MathUtils.damp(player.position.x,seatTarget.x,12,dt);
+      player.position.z=THREE.MathUtils.damp(player.position.z,seatTarget.z,12,dt);
+      player.rotation.y=0;
+    } else if(moving){
+      const sin=Math.sin(azimuth),cos=Math.cos(azimuth);
+      const dx=(side*cos+forward*sin)*dt*3.2;
+      const dz=(side*-sin+forward*cos)*dt*3.2;
+      const next=resolveCollision(player.position.x+dx,player.position.z+dz,.34);
+      player.position.x=next.x;player.position.z=next.z;
+      player.rotation.y=Math.atan2(dx,dz);
+    }
+    const target=new THREE.Vector3(player.position.x,seated?1.05:1.55,player.position.z);
+    if(controlsRef.current){
+      controlsRef.current.target.lerp(target,1-Math.exp(-dt*5));
+      controlsRef.current.minDistance=seated?2.1:3.2;
+      controlsRef.current.maxDistance=seated?5.5:10;
+      controlsRef.current.maxPolarAngle=seated?1.42:1.48;
+    }
+    const walk=actions["Walk"]??actions["Run"],idle=actions["Idle"]??Object.values(actions)[0];
+    if(moving&&!lastMoving.current){idle?.fadeOut(.12);walk?.reset().fadeIn(.12).play();}
+    if(!moving&&lastMoving.current){walk?.fadeOut(.15);idle?.reset().fadeIn(.15).play();}
     lastMoving.current=moving;
-    const px=root.current.position.x,pz=root.current.position.z;
-    if(Math.hypot(px-lastReported.current.x,pz-lastReported.current.z)>.16){lastReported.current={x:px,z:pz};onPositionChange?.({x:px,z:pz});}
+    const px=player.position.x,pz=player.position.z;
+    if(Math.hypot(px-lastReported.current.x,pz-lastReported.current.z)>.12){lastReported.current={x:px,z:pz};onPositionChange?.({x:px,z:pz});}
   });
-  return <group ref={root} position={[0,0,5.5]}><primitive object={model} scale={1.35} castShadow/></group>;
+  return <group ref={root} position={[0,0,5.5]}><primitive object={model} scale={1.35}/></group>;
 }
-function Auditorium({videoUrl,playing,joystick,onPositionChange,controlsRef}:{videoUrl?:string|null;playing:boolean;joystick:{x:number;y:number};onPositionChange?:(p:{x:number;z:number})=>void;controlsRef:RefObject<any>}) {
-  return <group><CinemaAsset videoUrl={videoUrl} playing={playing}/><HumanAvatar joystick={joystick} onPositionChange={onPositionChange} controlsRef={controlsRef}/></group>;
+function Auditorium(props:{videoUrl?:string|null;playing:boolean;joystick:{x:number;y:number};seated:boolean;seatPosition?:[number,number];onPositionChange?:(p:{x:number;z:number})=>void;controlsRef:RefObject<any>}) {
+  return <group><CinemaAsset videoUrl={props.videoUrl} playing={props.playing}/><HumanAvatar joystick={props.joystick} seated={props.seated} seatPosition={props.seatPosition} onPositionChange={props.onPositionChange} controlsRef={props.controlsRef}/></group>;
 }
 export default function FantasyWorld({interactive=true,occupiedSeats=[],seated=false,seatPosition,joystick={x:0,y:0},onPositionChange,videoUrl=null,playing=false,hallSlug="grand-hall",inHall=true}:{interactive?:boolean;occupiedSeats?:string[];seated?:boolean;seatPosition?:[number,number];joystick?:{x:number;y:number};onPositionChange?:(p:{x:number;z:number})=>void;videoUrl?:string|null;playing?:boolean;hallSlug?:string;inHall?:boolean}) {
   const controls=useRef<any>(null);
-  return <Canvas shadows dpr={[1,1.5]} camera={{position:[0,5.2,14],fov:48}} gl={{antialias:true,powerPreference:"high-performance"}} onCreated={({gl})=>{gl.toneMapping=THREE.ACESFilmicToneMapping;gl.toneMappingExposure=1.08;}}>
+  return <Canvas shadows dpr={[1,1.5]} camera={{position:[0,4.2,11],fov:58}} gl={{antialias:true,powerPreference:"high-performance"}} onCreated={({gl})=>{gl.toneMapping=THREE.ACESFilmicToneMapping;gl.toneMappingExposure=1.08;}}>
     <color attach="background" args={["#09090d"]}/><fog attach="fog" args={["#09090d",28,58]}/>
-    <ambientLight intensity={.6} color="#c6d0e7"/><hemisphereLight args={["#dce6ff","#17121b",.8]}/>
-    <directionalLight position={[-5,12,8]} intensity={1.5} color="#f4dfc1" castShadow shadow-mapSize={[1024,1024]}/>
-    <spotLight position={[0,8,-7]} angle={.7} penumbra={.8} intensity={28} distance={28} color="#dce8ff"/>
-    <Suspense fallback={null}><Environment preset="night"/><Auditorium videoUrl={videoUrl} playing={playing} joystick={joystick} onPositionChange={onPositionChange} controlsRef={controls}/>
-      <OrbitControls ref={controls} makeDefault enabled={interactive} enableDamping dampingFactor={.09} enablePan={false} rotateSpeed={.72} zoomSpeed={.8} minDistance={5} maxDistance={22} minPolarAngle={.55} maxPolarAngle={1.5} target={[0,1.5,5]}/>
+    <ambientLight intensity={.72} color="#c6d0e7"/><hemisphereLight args={["#dce6ff","#17121b",.85]}/>
+    <directionalLight position={[-5,12,8]} intensity={1.35} color="#f4dfc1" castShadow shadow-mapSize={[1024,1024]}/>
+    <spotLight position={[0,8,-7]} angle={.7} penumbra={.8} intensity={24} distance={28} color="#dce8ff"/>
+    <Suspense fallback={null}><Environment preset="night"/><Auditorium videoUrl={videoUrl} playing={playing} joystick={joystick} seated={seated} seatPosition={seatPosition} onPositionChange={onPositionChange} controlsRef={controls}/>
+      <OrbitControls ref={controls} makeDefault enabled={interactive} enableDamping dampingFactor={.09} enablePan={false} rotateSpeed={.72} zoomSpeed={.8} minDistance={3.2} maxDistance={10} minPolarAngle={.45} maxPolarAngle={1.48} target={[0,1.5,5.5]} touches={{ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN}}/>
     </Suspense>
   </Canvas>;
 }
