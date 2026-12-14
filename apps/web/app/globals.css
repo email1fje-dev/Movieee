@@ -816,3 +816,19 @@ html,body,*,*::before,*::after{-webkit-tap-highlight-color:transparent}
 .communityFileAttachment small{font-size:9px;color:#969aa7}
 .communityFileAttachment>svg:last-child{color:#e85b62;flex:none}
 @media(max-width:650px){.communityComposer{gap:5px!important;min-height:58px!important;padding-inline:8px!important}.communityComposerHash{display:none}.communityComposer>input{height:42px!important;font-size:12px!important}.communityToolButton{width:34px;height:34px;border-radius:10px}.communitySendButton{width:38px!important;height:38px!important;min-width:38px!important;flex-basis:38px!important;border-radius:11px!important}.communityComposerTools{gap:3px}.communityEmojiPicker{left:auto;right:0;width:min(280px,calc(100vw - 76px))}.communityEmojiGrid{grid-template-columns:repeat(7,minmax(0,1fr))}.communityVideoFrame video{max-height:230px}}
+
+/* Mobile emoji picker: keep the full panel inside the visible chat viewport */
+@media(max-width:700px){
+ .communityEmojiPicker{
+  position:fixed!important;
+  left:auto!important;
+  right:12px!important;
+  bottom:calc(76px + env(safe-area-inset-bottom))!important;
+  width:min(300px,calc(100vw - 112px))!important;
+  max-height:42dvh!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  z-index:999!important;
+ }
+ .communityEmojiGrid{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+}
