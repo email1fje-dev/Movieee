@@ -11,11 +11,11 @@ const words={
  }
 } as const;
 export default function Home(){
- const [lang,setLang]=useState<Lang>("fa");
+ const [lang,setLang]=useState<Lang>("fa");\n const [languageSwitching,setLanguageSwitching]=useState(false);
  useEffect(()=>{const v=localStorage.getItem("chera-language");if(v==="fa"||v==="en")setLang(v)},[]);
- function toggle(){const next=lang==="fa"?"en":"fa";setLang(next);localStorage.setItem("chera-language",next);document.documentElement.lang=next;document.documentElement.dir=next==="fa"?"rtl":"ltr"}
+ function toggle(){const next=lang==="fa"?"en":"fa";setLanguageSwitching(true);setLang(next);localStorage.setItem("chera-language",next);document.documentElement.lang=next;document.documentElement.dir=next==="fa"?"rtl":"ltr";window.setTimeout(()=>setLanguageSwitching(false),620)}
  const t=words[lang];
- return <main className="cheraHome" dir={lang==="fa"?"rtl":"ltr"}>
+ return <main className={"cheraHome "+(languageSwitching?"languageSwitching":"")} dir={lang==="fa"?"rtl":"ltr"}>
   <header className="cheraHomeNav">
    <a href="/" className="cheraHomeBrand"><span className="cheraHomeMark">✦</span><span>CHERA<small>WATCH TOGETHER</small></span></a>
    <nav>{t.nav.map((n,i)=><a key={n} href={["#discover","#how","#community"][i]}>{n}</a>)}</nav>
