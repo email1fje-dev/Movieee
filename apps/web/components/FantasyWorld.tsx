@@ -61,7 +61,7 @@ function TheaterRoom({occupied}:{occupied:Set<string>}){
   <mesh position={[-5.65,3,-10.55]}><boxGeometry args={[.72,6.3,.42]}/><meshStandardMaterial color="#4d172d" roughness={.9}/></mesh>
   <mesh position={[5.65,3,-10.55]}><boxGeometry args={[.72,6.3,.42]}/><meshStandardMaterial color="#4d172d" roughness={.9}/></mesh>
   <mesh position={[0,6.2,-10.55]}><boxGeometry args={[11.7,.45,.4]}/><meshStandardMaterial color="#9b7549" metalness={.55}/></mesh>
-  <spotLight position={[0,5.4,-9.6]} target-position={[0,1,-1]} angle={.45} penumbra={.6} intensity={65} color="#d8e6ff" distance={19}/>
+  <pointLight position={[0,5.1,-9.2]} intensity={3.5} color="#d8e6ff" distance={18}/>
   {/* wall uplights and aisle markers */}
   {[-7.4,7.4].map(x=><group key={x}>{[-7,-2,3,8].map(z=><group key={z} position={[x,.15,z]}>
     <mesh><boxGeometry args={[.32,.08,.55]}/><meshStandardMaterial color="#c6a56d" emissive="#d4a75d" emissiveIntensity={.5}/></mesh>
@@ -92,6 +92,7 @@ function Player({enabled,seated,joystick,seatPosition,onPositionChange}:{enabled
  useFrame((_,dt)=>{
   if(!player.current)return;
   const p=player.current.position;
+  if(seated&&seatPosition){p.x=seatPosition[0];p.z=seatPosition[1]+.9;}
   if(enabled&&!seated){
    const k=keys.current,j=joystick;
    const forward=Number(!!(k.w||k.arrowup))+Math.max(0,-j.y)-Number(!!(k.s||k.arrowdown))-Math.max(0,j.y);
@@ -101,7 +102,8 @@ function Player({enabled,seated,joystick,seatPosition,onPositionChange}:{enabled
    p.x=THREE.MathUtils.clamp(p.x,-7.7,7.7);p.z=THREE.MathUtils.clamp(p.z,-1.4,11.4);
    if(forward||side)player.current.rotation.y=Math.atan2(fx*forward+rx*side,fz*forward+rz*side)+Math.PI;
   }
-  report.current+=dt;if(onPositionChange&&report.current>.15){report.current=0;onPositionChange({x:p.x,z:p.z});}\n  const behind=seated?2.3:5.8;
+  report.current+=dt;if(onPositionChange&&report.current>.15){report.current=0;onPositionChange({x:p.x,z:p.z});}
+  const behind=seated?2.3:5.8;
   const target=new THREE.Vector3(p.x+Math.sin(yaw.current)*behind,p.y+(seated?2.8:3.1),p.z+Math.cos(yaw.current)*behind);
   camera.position.lerp(target,1-Math.exp(-dt*5));
   const look=new THREE.Vector3(p.x,p.y+(seated?1.45:1.6)+pitch.current*4,p.z-3.2);
@@ -115,8 +117,8 @@ function Player({enabled,seated,joystick,seatPosition,onPositionChange}:{enabled
   <mesh position={[.16,.22,0]}><capsuleGeometry args={[.1,.35,4,8]}/><meshStandardMaterial color="#202b3c"/></mesh>
  </group>
 }
-export default function FantasyWorld({interactive=true,occupiedSeats=[],seated=false}:{interactive?:boolean;occupiedSeats?:string[];seated?:boolean}){
- const joystick=useRef({x:0,y:0});const occupied=useMemo(()=>new Set(occupiedSeats),[occupiedSeats]);
+export default function FantasyWorld({interactive=true,occupiedSeats=[],seated=false,seatPosition,joystick={x:0,y:0},onPositionChange}:{interactive?:boolean;occupiedSeats?:string[];seated?:boolean;seatPosition?:[number,number];joystick?:{x:number;y:number};onPositionChange?:(p:{x:number;z:number})=>void}){
+ const occupied=useMemo(()=>new Set(occupiedSeats),[occupiedSeats]);
  return <Canvas shadows dpr={[1,1.7]} camera={{position:[0,3,15],fov:64}} gl={{antialias:true,powerPreference:"high-performance"}} onCreated={({gl})=>{gl.toneMapping=THREE.ACESFilmicToneMapping;gl.toneMappingExposure=1.05;}}>
   <color attach="background" args={["#09080d"]}/><fog attach="fog" args={["#09080d",18,38]}/>
   <ambientLight intensity={.24} color="#a8b8d8"/><hemisphereLight args={["#d7e2ff","#21121c",.55]}/>
