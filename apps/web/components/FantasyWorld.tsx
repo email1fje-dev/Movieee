@@ -1,85 +1,125 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Float, Stars, Sparkles, Environment } from "@react-three/drei";
-import { Suspense, useEffect, useRef } from "react";
+import { Environment, RoundedBox, Text, ContactShadows } from "@react-three/drei";
+import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
-function Chair({ position, rotation = 0 }: { position: [number, number, number]; rotation?: number }) {
-  return <group position={position} rotation={[0, rotation, 0]}>
-    <mesh position={[0, .48, 0]}><boxGeometry args={[.68, .18, .72]}/><meshStandardMaterial color="#8f344e" roughness={.72}/></mesh>
-    <mesh position={[0, .91, -.27]}><boxGeometry args={[.68, .9, .18]}/><meshStandardMaterial color="#68263d" roughness={.7}/></mesh>
-    <mesh position={[0, .58, .02]}><boxGeometry args={[.56, .08, .58]}/><meshStandardMaterial color="#bd6a72" roughness={.65}/></mesh>
-    {[-.25, .25].map(x => <mesh key={x} position={[x, .24, .03]}><cylinderGeometry args={[.035, .045, .48, 8]}/><meshStandardMaterial color="#c6a365" metalness={.7} roughness={.3}/></mesh>)}
-  </group>;
-}
+export const THEATER_SEATS = Array.from({length:5},(_,row)=>Array.from({length:8},(_,col)=>({
+  label:String.fromCharCode(65+row)+(col+1),
+  row,col,
+  x:col<4?-4.7+col*1.05:1.55+(col-4)*1.05,
+  z:-3.1+row*1.42
+}))).flat();
 
-function Hall() {
-  const seatRows = Array.from({ length: 5 }, (_, row) => Array.from({ length: 8 }, (_, col) => ({ row, col }))).flat();
-  return <group>
-    <mesh position={[0, -.12, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[18, 19]}/><meshStandardMaterial color="#18243b" roughness={.82}/></mesh>
-    <mesh position={[0, 5.2, -1]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[17, 18]}/><meshStandardMaterial color="#101a2d" roughness={1}/></mesh>
-    {[-1, 1].map(side => <group key={side} position={[side * 7.1, 0, -1]}>
-      <mesh position={[0, 2.5, 0]}><boxGeometry args={[.35, 5.2, 15]}/><meshStandardMaterial color="#243653" roughness={.8}/></mesh>
-      {Array.from({ length: 5 }, (_, i) => <group key={i} position={[0, 0, -6 + i * 2.8]}>
-        <mesh position={[0, 2.45, 0]}><boxGeometry args={[.52, 4.9, .52]}/><meshStandardMaterial color="#b9935a" metalness={.62} roughness={.35}/></mesh>
-        <mesh position={[-side * .35, 3.8, 0]}><sphereGeometry args={[.19, 16, 16]}/><meshStandardMaterial color="#f0d39a" emissive="#d89e4e" emissiveIntensity={1.5}/></mesh>
-      </group>)}
-    </group>)}
-    {seatRows.map(({ row, col }) => <Chair key={row + "-" + col} position={[(col - 3.5) * .95 + (col >= 4 ? .35 : -.35), 0, -row * 1.28 + 1.8]}/>)}
-    <mesh position={[0, .02, -6.1]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[7.2, 2.4]}/><meshStandardMaterial color="#6e354d" roughness={.7}/></mesh>
-    <group position={[0, 2.6, -7.2]}>
-      <mesh><boxGeometry args={[8.4, 5.2, .28]}/><meshStandardMaterial color="#bd985d" metalness={.75} roughness={.28}/></mesh>
-      <mesh position={[0, 0, .18]}><boxGeometry args={[7.95, 4.75, .08]}/><meshStandardMaterial color="#10192a" metalness={.35} roughness={.25} emissive="#182b4b" emissiveIntensity={.5}/></mesh>
-      <mesh position={[0, 0, .24]}><planeGeometry args={[7.65, 4.45]}/><meshBasicMaterial color="#243c62"/></mesh>
-      <mesh position={[0, 0, .27]}><torusGeometry args={[2.05, .035, 12, 100]}/><meshStandardMaterial color="#e8c77f" metalness={.8} emissive="#b98543" emissiveIntensity={.6}/></mesh>
-      <mesh position={[0, 0, .29]}><circleGeometry args={[1.95, 64]}/><meshBasicMaterial color="#526d99" transparent opacity={.28}/></mesh>
-    </group>
-    <mesh position={[0, .25, -6.65]}><boxGeometry args={[9.4, .45, .8]}/><meshStandardMaterial color="#7c354b" roughness={.5}/></mesh>
-    {[-4.7, 4.7].map(x => <group key={x} position={[x, 2.4, -5.8]}>
-      <mesh><cylinderGeometry args={[.12, .18, 4.8, 16]}/><meshStandardMaterial color="#d2ad6c" metalness={.72}/></mesh>
-      <pointLight position={[0, 1.8, .4]} intensity={10} color="#f2c77f" distance={7}/>
-    </group>)}
-    {[-5.4, 5.4].map(x => <mesh key={x} position={[x, 4.9, -1]} rotation={[0, 0, Math.PI / 2]}><torusGeometry args={[1.2, .1, 16, 48, Math.PI]}/><meshStandardMaterial color="#c29a5e" metalness={.75}/></mesh>)}
-  </group>;
+function Seat({position,label,occupied=false,mine=false}:{position:[number,number,number];label:string;occupied?:boolean;mine?:boolean}){
+  const fabric=occupied?"#3b3e4b":mine?"#d6ae68":"#7d253d";
+  return <group position={position}>
+    <RoundedBox args={[.78,.18,.78]} radius={.09} smoothness={4} position={[0,.58,0]} castShadow receiveShadow>
+      <meshStandardMaterial color={fabric} roughness={.78}/>
+    </RoundedBox>
+    <RoundedBox args={[.78,1.04,.18]} radius={.1} smoothness={5} position={[0,1.13,.31]} castShadow>
+      <meshStandardMaterial color={fabric} roughness={.8}/>
+    </RoundedBox>
+    <RoundedBox args={[.2,.22,.78]} radius={.08} smoothness={4} position={[-.47,.65,0]} castShadow>
+      <meshStandardMaterial color="#271e27" metalness={.25} roughness={.55}/>
+    </RoundedBox>
+    <RoundedBox args={[.2,.22,.78]} radius={.08} smoothness={4} position={[.47,.65,0]} castShadow>
+      <meshStandardMaterial color="#271e27" metalness={.25} roughness={.55}/>
+    </RoundedBox>
+    <mesh position={[.48,.88,-.18]} castShadow><cylinderGeometry args={[.075,.075,.12,16]}/><meshStandardMaterial color="#b99b62" metalness={.7} roughness={.25}/></mesh>
+    <mesh position={[0,.12,0]}><boxGeometry args={[.12,.24,.12]}/><meshStandardMaterial color="#28242a" metalness={.55}/></mesh>
+    <Text position={[0,.08,-.42]} rotation={[-Math.PI/2,0,0]} fontSize={.13} color="#d7c6a5" anchorX="center" anchorY="middle">{label}</Text>
+  </group>
 }
-
-function Player({ interactive, visible }: { interactive: boolean; visible: boolean }) {
-  const ref = useRef<THREE.Group>(null);
-  const keys = useRef<Record<string, boolean>>({});
-  const { camera } = useThree();
-  useEffect(() => {
-    const down = (e: KeyboardEvent) => { const k = e.key.toLowerCase(); if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) keys.current[k] = true; };
-    const up = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = false; };
-    window.addEventListener("keydown", down); window.addEventListener("keyup", up);
-    return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); };
-  }, []);
-  useEffect(() => { if (!interactive) { camera.position.set(0, 3.1, 10.8); camera.lookAt(0, 1.3, -1.5); } }, [interactive, camera]);
-  useFrame((_, delta) => {
-    if (!ref.current) return;
-    if (interactive) {
-      const k = keys.current;
-      const x = Number(!!(k.d || k.arrowright)) - Number(!!(k.a || k.arrowleft));
-      const z = Number(!!(k.s || k.arrowdown)) - Number(!!(k.w || k.arrowup));
-      const dir = new THREE.Vector3(x, 0, z);
-      if (dir.lengthSq() > 0) { dir.normalize(); ref.current.position.addScaledVector(dir, delta * 3.1); ref.current.position.x = THREE.MathUtils.clamp(ref.current.position.x, -5.5, 5.5); ref.current.position.z = THREE.MathUtils.clamp(ref.current.position.z, -3.2, 7); }
-      const p = ref.current.position;
-      camera.position.lerp(new THREE.Vector3(p.x, p.y + 2.6, p.z + 7.5), Math.min(1, delta * 2.5));
-      camera.lookAt(p.x, 1.1, p.z - 2.8);
-    }
-  });
-  return <group ref={ref} visible={visible} position={[0, -.45, 5.5]}>
-    <mesh position={[0, .95, 0]}><capsuleGeometry args={[.34, .72, 6, 12]}/><meshStandardMaterial color="#d8b979" metalness={.2} roughness={.45}/></mesh>
-    <mesh position={[0, 1.68, 0]}><sphereGeometry args={[.28, 24, 24]}/><meshStandardMaterial color="#f0d7b1" roughness={.8}/></mesh>
-    <mesh position={[0, .95, .27]}><boxGeometry args={[.42, .65, .08]}/><meshStandardMaterial color="#526a91" roughness={.7}/></mesh>
-    {[-.16, .16].map(x => <mesh key={x} position={[x, .22, 0]}><cylinderGeometry args={[.09, .11, .4, 12]}/><meshStandardMaterial color="#263653"/></mesh>)}
-  </group>;
+function WallLamp({position}:{position:[number,number,number]}){
+ return <group position={position}>
+  <mesh><boxGeometry args={[.12,.48,.18]}/><meshStandardMaterial color="#8f7048" metalness={.65}/></mesh>
+  <mesh position={[0,0,.12]}><sphereGeometry args={[.09,16,16]}/><meshStandardMaterial color="#ffd89a" emissive="#ffb45c" emissiveIntensity={2.2}/></mesh>
+  <pointLight position={[0,0,.35]} color="#ffbd72" intensity={2.2} distance={4}/>
+ </group>
 }
-
-export default function FantasyWorld({ interactive = false, showAvatar = true }: { interactive?: boolean; showAvatar?: boolean }) {
-  return <Canvas camera={{ position: [0, 3.1, 10.8], fov: 48 }} dpr={[1, 1.5]}>
-    <color attach="background" args={["#111a2c"]}/><fog attach="fog" args={["#111a2c", 11, 27]}/>
-    <ambientLight intensity={.9}/><pointLight position={[0, 6, 0]} intensity={42} color="#f0ce8b"/><pointLight position={[-6, 3, -3]} intensity={18} color="#7899d7"/><pointLight position={[6, 3, -3]} intensity={18} color="#d98b91"/>
-    <Suspense fallback={null}><Environment preset="night"/><Stars radius={60} depth={35} count={850} factor={3} fade/><Sparkles count={120} scale={[15, 8, 18]} size={2} speed={.35} color="#e8ce92"/><Float speed={.45} rotationIntensity={.015} floatIntensity={.05}><Hall/></Float><Player interactive={interactive} visible={showAvatar}/></Suspense>
-  </Canvas>;
+function TheaterRoom({occupied}:{occupied:Set<string>}){
+ return <group>
+  {/* raised carpeted floor and side aisles */}
+  <mesh position={[0,-.18,1]} rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[19,27]}/><meshStandardMaterial color="#211a23" roughness={.95}/></mesh>
+  <mesh position={[0,-.06,-.6]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[10.8,13]}/><meshStandardMaterial color="#42202f" roughness={.9}/></mesh>
+  {Array.from({length:5},(_,i)=><mesh key={i} position={[0,-.04+i*.2,-3.7+i*1.42]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[11,.12]}/><meshStandardMaterial color="#694052" roughness={.95}/></mesh>)}
+  {/* walls with acoustic panels */}
+  {[-9.1,9.1].map(x=><group key={x}>
+    <mesh position={[x,3,0]}><boxGeometry args={[.45,6,25]}/><meshStandardMaterial color="#211d28" roughness={.9}/></mesh>
+    {Array.from({length:8},(_,i)=><mesh key={i} position={[x*.985,2.3,-9+i*2.7]}><boxGeometry args={[.06,2.8,1.6]}/><meshStandardMaterial color={i%2?"#402b38":"#342632"} roughness={.88}/></mesh>)}
+    {Array.from({length:6},(_,i)=><WallLamp key={i} position={[x*.96,3.2,-9+i*3.4]}/>)}
+  </group>)}
+  <mesh position={[0,6.15,0]}><boxGeometry args={[18.5,.4,26]}/><meshStandardMaterial color="#15131d" roughness={1}/></mesh>
+  {/* ceiling coffers */}
+  {[-6,-2,2,6].map(x=><mesh key={x} position={[x,5.92,-.2]}><boxGeometry args={[.12,.12,23]}/><meshStandardMaterial color="#806044" metalness:.35 roughness:.5/></mesh>)}
+  {/* proscenium, screen and velvet curtains */}
+  <mesh position={[0,3,-11.2]}><boxGeometry args={[12.5,7.2,.55]}/><meshStandardMaterial color="#6d263d" roughness={.88}/></mesh>
+  <mesh position={[0,3,-10.86]}><boxGeometry args={[11.3,6.15,.16]}/><meshStandardMaterial color="#b28b55" metalness={.65} roughness={.32}/></mesh>
+  <mesh position={[0,3,-10.75]}><planeGeometry args={[10.85,5.72]}/><meshBasicMaterial color="#d7e5f7" toneMapped={false}/></mesh>
+  <mesh position={[-5.65,3,-10.55]}><boxGeometry args={[.72,6.3,.42]}/><meshStandardMaterial color="#4d172d" roughness={.9}/></mesh>
+  <mesh position={[5.65,3,-10.55]}><boxGeometry args={[.72,6.3,.42]}/><meshStandardMaterial color="#4d172d" roughness={.9}/></mesh>
+  <mesh position={[0,6.2,-10.55]}><boxGeometry args={[11.7,.45,.4]}/><meshStandardMaterial color="#9b7549" metalness={.55}/></mesh>
+  <spotLight position={[0,5.4,-9.6]} target-position={[0,1,-1]} angle={.45} penumbra={.6} intensity={65} color="#d8e6ff" distance={19}/>
+  {/* wall uplights and aisle markers */}
+  {[-7.4,7.4].map(x=><group key={x}>{[-7,-2,3,8].map(z=><group key={z} position={[x,.15,z]}>
+    <mesh><boxGeometry args={[.32,.08,.55]}/><meshStandardMaterial color="#c6a56d" emissive="#d4a75d" emissiveIntensity={.5}/></mesh>
+    <pointLight position={[0,.3,0]} color="#d6a86b" intensity={1.4} distance={3}/>
+  </group>)}</group>)}
+  {/* seats face the screen at negative Z */}
+  {THEATER_SEATS.map(s=><Seat key={s.label} label={s.label} position={[s.x,0,s.z]} occupied={occupied.has(s.label)}/>)}
+  {/* rear entrance and glowing exit sign */}
+  <mesh position={[0,1.6,12.7]}><boxGeometry args={[2.8,3.2,.28]}/><meshStandardMaterial color="#392b31" roughness={.8}/></mesh>
+  <mesh position={[0,3.55,12.48]}><boxGeometry args={[1.3,.28,.08]}/><meshStandardMaterial color="#7abf9b" emissive="#40b879" emissiveIntensity={1.4}/></mesh>
+  <Text position={[0,3.56,12.4]} fontSize={.14} color="#07150e">EXIT</Text>
+ </group>
+}
+function Player({enabled,seated,joystickRef}:{enabled:boolean;seated:boolean;joystickRef:React.MutableRefObject<{x:number;y:number}>}){
+ const player=useRef<THREE.Group>(null);const keys=useRef<Record<string,boolean>>({});
+ const yaw=useRef(0);const pitch=useRef(-.08);const {camera,gl}=useThree();
+ useEffect(()=>{
+  const down=(e:KeyboardEvent)=>{const k=e.key.toLowerCase();if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)){keys.current[k]=true;e.preventDefault();}};
+  const up=(e:KeyboardEvent)=>{keys.current[e.key.toLowerCase()]=false;};
+  const canvas=gl.domElement;
+  let lastX=0,lastY=0;
+  const pointerDown=(e:PointerEvent)=>{lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture?.(e.pointerId);};
+  const pointerMove=(e:PointerEvent)=>{if(e.buttons===0 && e.pointerType==="mouse")return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw.current-=dx*.004;pitch.current=THREE.MathUtils.clamp(pitch.current-dy*.003,-.42,.28);};
+  window.addEventListener("keydown",down);window.addEventListener("keyup",up);
+  canvas.addEventListener("pointerdown",pointerDown);canvas.addEventListener("pointermove",pointerMove);
+  return()=>{window.removeEventListener("keydown",down);window.removeEventListener("keyup",up);canvas.removeEventListener("pointerdown",pointerDown);canvas.removeEventListener("pointermove",pointerMove)};
+ },[gl]);
+ useFrame((_,dt)=>{
+  if(!player.current)return;
+  const p=player.current.position;
+  if(enabled&&!seated){
+   const k=keys.current,j=joystickRef.current;
+   const forward=Number(!!(k.w||k.arrowup))+Math.max(0,-j.y)-Number(!!(k.s||k.arrowdown))-Math.max(0,j.y);
+   const side=Number(!!(k.d||k.arrowright))+Math.max(0,j.x)-Number(!!(k.a||k.arrowleft))-Math.max(0,-j.x);
+   const fx=-Math.sin(yaw.current),fz=-Math.cos(yaw.current),rx=Math.cos(yaw.current),rz=-Math.sin(yaw.current);
+   p.x+=(fx*forward+rx*side)*dt*4.1;p.z+=(fz*forward+rz*side)*dt*4.1;
+   p.x=THREE.MathUtils.clamp(p.x,-7.7,7.7);p.z=THREE.MathUtils.clamp(p.z,-1.4,11.4);
+   if(forward||side)player.current.rotation.y=Math.atan2(fx*forward+rx*side,fz*forward+rz*side)+Math.PI;
+  }
+  const behind=seated?2.3:5.8;
+  const target=new THREE.Vector3(p.x+Math.sin(yaw.current)*behind,p.y+(seated?2.8:3.1),p.z+Math.cos(yaw.current)*behind);
+  camera.position.lerp(target,1-Math.exp(-dt*5));
+  const look=new THREE.Vector3(p.x,p.y+(seated?1.45:1.6)+pitch.current*4,p.z-3.2);
+  camera.lookAt(look);
+ });
+ return <group ref={player} position={[0,0,9]}>
+  <mesh position={[0,1.02,0]} castShadow><capsuleGeometry args={[.34,.78,6,12]}/><meshStandardMaterial color="#b9a2c6" roughness={.65}/></mesh>
+  <mesh position={[0,1.68,0]} castShadow><sphereGeometry args={[.27,24,24]}/><meshStandardMaterial color="#d9b99a" roughness={.8}/></mesh>
+  <mesh position={[0,1.05,-.2]}><boxGeometry args={[.45,.58,.08]}/><meshStandardMaterial color="#263d5a" roughness={.7}/></mesh>
+  <mesh position={[-.16,.22,0]}><capsuleGeometry args={[.1,.35,4,8]}/><meshStandardMaterial color="#202b3c"/></mesh>
+  <mesh position={[.16,.22,0]}><capsuleGeometry args={[.1,.35,4,8]}/><meshStandardMaterial color="#202b3c"/></mesh>
+ </group>
+}
+export default function FantasyWorld({interactive=true,occupiedSeats=[],seated=false}:{interactive?:boolean;occupiedSeats?:string[];seated?:boolean}){
+ const joystick=useRef({x:0,y:0});const occupied=useMemo(()=>new Set(occupiedSeats),[occupiedSeats]);
+ return <Canvas shadows dpr={[1,1.7]} camera={{position:[0,3,15],fov:64}} gl={{antialias:true,powerPreference:"high-performance"}} onCreated={({gl})=>{gl.toneMapping=THREE.ACESFilmicToneMapping;gl.toneMappingExposure=1.05;}}>
+  <color attach="background" args={["#09080d"]}/><fog attach="fog" args={["#09080d",18,38]}/>
+  <ambientLight intensity={.24} color="#a8b8d8"/><hemisphereLight args={["#d7e2ff","#21121c",.55]}/>
+  <Suspense fallback={null}><Environment preset="night"/><TheaterRoom occupied={occupied}/><Player enabled={interactive} seated={seated} joystickRef={joystick}/><ContactShadows position={[0,-.16,0]} opacity={.3} scale={22} blur={2.4} far={5}/></Suspense>
+ </Canvas>
 }
