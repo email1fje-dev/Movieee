@@ -77,15 +77,15 @@ export default function CommunityPage(){
   setCommunities((directory??[]) as Community[]);
   const {data:joinedRows}=await supabase.from("community_members").select("community_id").eq("user_id",user.id);
   setJoinedCommunityIds([...new Set([...(joinedRows??[]).map(x=>x.community_id),c.id])]);
-  const [membershipResult,ch,mem]=await Promise.all([
-   supabase.from("community_members").select("user_id").eq("community_id",c.id).eq("user_id",user.id).maybeSingle(),
-   supabase.from("community_channels").select("id,community_id,name,channel_type,position").eq("community_id",c.id).order("position"),
-   supabase.from("community_members").select("user_id,member_role").eq("community_id",c.id).limit(100)
-  ]);
-  if(!membershipResult.data){
+  const {data:membershipResult}=await supabase.from("community_members").select("user_id").eq("community_id",c.id).eq("user_id",user.id).maybeSingle();
+  if(!membershipResult){
    const {error:joinError}=await supabase.from("community_members").insert({community_id:c.id,user_id:user.id,member_role:"member"});
    if(joinError)setNotice(joinError.message);else setJoinedCommunityIds(old=>old.includes(c.id)?old:[...old,c.id]);
   }
+  const [ch,mem]=await Promise.all([
+   supabase.from("community_channels").select("id,community_id,name,channel_type,position").eq("community_id",c.id).order("position"),
+   supabase.from("community_members").select("user_id,member_role").eq("community_id",c.id).limit(100)
+  ]);
   if(ch.error)setNotice(ch.error.message);
   const channelRows=(ch.data??[]) as Channel[];setChannels(channelRows);
   const first=channelRows.find(x=>x.channel_type==="text")??channelRows[0];setChannelId(first?.id??"");setMobilePane("channels");
