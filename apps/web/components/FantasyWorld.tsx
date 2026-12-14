@@ -2,6 +2,7 @@
 
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, OrbitControls, useAnimations, useGLTF, useVideoTexture } from "@react-three/drei";
+import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
@@ -23,14 +24,14 @@ function VideoScreen({url,playing}:{url:string;playing:boolean}) {
   useEffect(()=>{const video=texture.image as HTMLVideoElement;if(playing)void video.play().catch(()=>{});else video.pause();},[texture,playing]);
   return <mesh position={[0,3.05,-9.02]} renderOrder={2}><planeGeometry args={[10.15,5.35]}/><meshBasicMaterial map={texture} toneMapped={false} side={THREE.DoubleSide}/></mesh>;
 }
-function HumanAvatar({joystick,onPositionChange}:{joystick:{x:number;y:number};onPositionChange?:(p:{x:number;z:number})=>void}) {
+function HumanAvatar({joystick,onPositionChange,controlsRef}:{joystick:{x:number;y:number};onPositionChange?:(p:{x:number;z:number})=>void;controlsRef:React.RefObject<any>}) {
   const root=useRef<THREE.Group>(null);
   const keys=useRef<Record<string,boolean>>({});
   const lastReported=useRef({x:0,z:5.5});
   const lastMoving=useRef(false);
   const {scene,animations}=useGLTF(HUMAN_MODEL_URL);
   const {actions}=useAnimations(animations,root);
-  const model=useMemo(()=>scene.clone(true),[scene]);
+  const model=useMemo(()=>clone(scene),[scene]);
   useEffect(()=>{
     const down=(e:KeyboardEvent)=>{if(["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code)){keys.current[e.code]=true;}};
     const up=(e:KeyboardEvent)=>{keys.current[e.code]=false;};
@@ -45,6 +46,7 @@ function HumanAvatar({joystick,onPositionChange}:{joystick:{x:number;y:number};o
     let z=(k.KeyS||k.ArrowDown?1:0)-(k.KeyW||k.ArrowUp?1:0)+joystick.y;
     const len=Math.hypot(x,z);if(len>1){x/=len;z/=len;}
     const moving=len>.08;
+    if(controlsRef.current){const target=controlsRef.current.target;target.lerp(new THREE.Vector3(root.current.position.x,1.5,root.current.position.z),1-Math.exp(-dt*2));}
     root.current.position.x=THREE.MathUtils.clamp(root.current.position.x+x*dt*3.1,-7.2,7.2);
     root.current.position.z=THREE.MathUtils.clamp(root.current.position.z+z*dt*3.1,-5.5,9.5);
     if(moving){root.current.rotation.y=Math.atan2(x,z);if(!lastMoving.current){actions["Idle"]?.fadeOut(.12);actions["Walk"]?.reset().fadeIn(.12).play();}}
@@ -66,7 +68,7 @@ export default function FantasyWorld({interactive=true,occupiedSeats=[],seated=f
     <ambientLight intensity={.6} color="#c6d0e7"/><hemisphereLight args={["#dce6ff","#17121b",.8]}/>
     <directionalLight position={[-5,12,8]} intensity={1.5} color="#f4dfc1" castShadow shadow-mapSize={[1024,1024]}/>
     <spotLight position={[0,8,-7]} angle={.7} penumbra={.8} intensity={28} distance={28} color="#dce8ff"/>
-    <Suspense fallback={null}><Environment preset="night"/><Auditorium videoUrl={videoUrl} playing={playing} joystick={joystick} onPositionChange={onPositionChange}/>
+    <Suspense fallback={null}><Environment preset="night"/><Auditorium videoUrl={videoUrl} playing={playing} joystick={joystick} onPositionChange={onPositionChange} controlsRef={controls}/>
       <OrbitControls ref={controls} makeDefault enabled={interactive} enableDamping dampingFactor={.09} enablePan={false} rotateSpeed={.72} zoomSpeed={.8} minDistance={5} maxDistance={22} minPolarAngle={.55} maxPolarAngle={1.5} target={[0,1.5,5]}/>
     </Suspense>
   </Canvas>;
