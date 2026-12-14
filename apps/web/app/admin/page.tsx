@@ -20,6 +20,7 @@ export default function Admin() {
   const [movieFile, setMovieFile] = useState<File | null>(null);
   const [posterFile, setPosterFile] = useState<File | null>(null);
   const [movieDuration, setMovieDuration] = useState("120");
+  const [selectedMovieId, setSelectedMovieId] = useState("");
   const [announcementTitle, setAnnouncementTitle] = useState("");
   const [announcementBody, setAnnouncementBody] = useState("");
   const [announcementTime, setAnnouncementTime] = useState("");
@@ -89,11 +90,12 @@ export default function Admin() {
     if (!user || !supabase) return;
     const start = new Date(starts);
     const minutes = Number(duration);
-    if (!title.trim() || !starts || Number.isNaN(start.getTime()) || !Number.isFinite(minutes) || minutes < 1) { setMsg("Enter a movie title, valid start time and duration."); return; }
+    const selectedMovie = movies.find(m => m.id === selectedMovieId);
+    if (!selectedMovie || !starts || Number.isNaN(start.getTime()) || !Number.isFinite(minutes) || minutes < 1) { setMsg("Choose a movie from your library, a valid start time and duration."); return; }
     const end = new Date(start.getTime() + minutes * 60000);
-    const { error } = await supabase.from("screenings").insert({ movie_title: title.trim(), cinema_slug: hall.toLowerCase().replaceAll(" ", "-"), starts_at: start.toISOString(), ends_at: end.toISOString(), announcement: notice, status: "scheduled", created_by: user.id });
+    const { error } = await supabase.from("screenings").insert({ movie_id: selectedMovie.id, movie_title: selectedMovie.title, cinema_slug: hall.toLowerCase().replaceAll(" ", "-"), starts_at: start.toISOString(), ends_at: end.toISOString(), announcement: notice, status: "scheduled", created_by: user.id });
     setMsg(error ? error.message : "Screening saved.");
-    if (!error) { setNotice(""); setStarts(""); await refresh(); }
+    if (!error) { setNotice(""); setStarts(""); setSelectedMovieId(""); await refresh(); }
   }
 
   async function publishAnnouncement() {
@@ -108,7 +110,7 @@ export default function Admin() {
     if (!error) { setAnnouncementTitle(""); setAnnouncementBody(""); setAnnouncementTime(""); await refresh(); }
   }
 
-  async function cancelScreening(id: string) {
+  async function setScreeningStatus(id: string,status:"live"|"completed") {\n    if (!supabase || busyId) return;\n    setBusyId(id);\n    const { error } = await supabase.from("screenings").update({ status }).eq("id", id);\n    setMsg(error ? error.message : status === "live" ? "The screening is live. Ticket holders can watch." : "Screening completed.");\n    await refresh();\n    setBusyId("");\n  }\n\n  async function cancelScreening(id: string) {
     if (!supabase || busyId) return;
     setBusyId(id);
     const { error } = await supabase.from("screenings").update({ status: "cancelled" }).eq("id", id);
@@ -139,7 +141,7 @@ export default function Admin() {
         <label>Start time<input className={field} type="datetime-local" value={starts} onChange={e => setStarts(e.target.value)}/></label>
         <label>Duration (minutes)<input className={field} type="number" min="1" value={duration} onChange={e => setDuration(e.target.value)}/></label>
         <label>Screening note<textarea className={field} rows={3} value={notice} onChange={e => setNotice(e.target.value)} placeholder="A short message shown with the premiere."/></label>
-        <button className="btn primary" style={{ marginTop: 10 }} onClick={() => void saveScreening()}><Clapperboard size={15}/> Create screening</button>{msg && <p role="status">{msg}</p>}
+        <button className="btn primary" style={{ marginTop: 10 }} disabled={!selectedMovieId} onClick={() => void saveScreening()}><Clapperboard size={15}/> Create screening</button>{msg && <p role="status">{msg}</p>}
       </section>
       <section className="adminPanel"><h2><Megaphone size={19} style={{ verticalAlign: "middle", color: "#e9c987" }}/> Announcements</h2><p>Send a message to everyone or target a specific cinema.</p>
         <label>Announcement title<input className={field} value={announcementTitle} onChange={e => setAnnouncementTitle(e.target.value)} placeholder="Movie night is coming!"/></label>
@@ -154,7 +156,7 @@ export default function Admin() {
       </section>
     </div>
     <section className="adminPanel" style={{ marginTop: 18 }}><h2><CalendarClock size={19} style={{ verticalAlign: "middle", color: "#e9c987" }}/> Screening schedule</h2><p>Review upcoming events and cancel a screening if plans change.</p>
-      {loading ? <p>Loading screenings…</p> : <div className="adminList">{screenings.map(s => <div className="adminListItem" key={s.id}><div><strong>{s.movie_title}</strong><small>{s.cinema_slug.replaceAll("-", " ")} · {new Date(s.starts_at).toLocaleString()} · {s.status}</small></div><div style={{ display: "flex", gap: 8, alignItems: "center" }}><span className="adminTag">{s.status.toUpperCase()}</span>{s.status === "scheduled" && <button className="adminAction" disabled={busyId === s.id} onClick={() => void cancelScreening(s.id)}><XCircle size={13} style={{ verticalAlign: "middle" }}/> Cancel</button>}</div></div>)}{screenings.length === 0 && <p>No screenings created yet.</p>}</div>}
+      {loading ? <p>Loading screenings…</p> : <div className="adminList">{screenings.map(s => <div className="adminListItem" key={s.id}><div><strong>{s.movie_title}</strong><small>{s.cinema_slug.replaceAll("-", " ")} · {new Date(s.starts_at).toLocaleString()} · {s.status}</small></div><div style={{ display: "flex", gap: 8, alignItems: "center" }}><span className="adminTag">{s.status.toUpperCase()}</span>{s.status === "scheduled" && <><button className="adminAction" disabled={busyId === s.id} onClick={() => void setScreeningStatus(s.id,"live")}><Radio size={13} style={{ verticalAlign: "middle" }}/> Go live</button><button className="adminAction" disabled={busyId === s.id} onClick={() => void cancelScreening(s.id)}><XCircle size={13} style={{ verticalAlign: "middle" }}/> Cancel</button></>}{s.status === "live" && <button className="adminAction" disabled={busyId === s.id} onClick={() => void setScreeningStatus(s.id,"completed")}>Finish</button>}</div></div>)}{screenings.length === 0 && <p>No screenings created yet.</p>}</div>}
     </section>
     <section className="adminPanel" style={{ marginTop: 18 }}><h2><Film size={19} style={{ verticalAlign: "middle", color: "#e9c987" }}/> Movie library</h2>
       {loading ? <p>Loading movies…</p> : <div className="adminList">{movies.map(m => <div className="adminListItem" key={m.id}><div><strong>{m.title}</strong><small>{m.duration_minutes ? m.duration_minutes + " minutes" : "Duration not set"}</small></div><span className="adminTag">LIBRARY</span></div>)}{movies.length === 0 && <p>Your library is empty. Upload your first film above.</p>}</div>}
