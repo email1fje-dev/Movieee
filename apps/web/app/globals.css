@@ -105,3 +105,8 @@
 .loginLink{display:block;margin:14px auto 0;background:none;border:0;color:#d8b979;font-size:11px}
 .loginMessage{padding:11px;border:1px solid #d9b97930;border-radius:10px;background:#d9b97910;color:#e8cf9f!important}
 .loginBack{display:block;margin-top:24px;color:#81899a;font-size:11px;text-align:center}
+
+.enterHallButton,.returnLobbyButton{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:5;border:1px solid #f1d59a;background:linear-gradient(135deg,#e8ca91,#a87b49);color:#1b1720;padding:13px 20px;border-radius:999px;font-weight:900;font-size:12px;box-shadow:0 10px 35px #0009;white-space:nowrap}
+.enterHallButton span{margin-left:10px;font-size:17px}
+.returnLobbyButton{left:auto;right:18px;transform:none;background:#10121dcf;color:#f1d59a;border-color:#e8ca9166;backdrop-filter:blur(10px)}
+@media(max-width:640px){.enterHallButton{bottom:150px;padding:12px 17px}.returnLobbyButton{right:10px;bottom:145px;font-size:10px;padding:10px 12px}}
