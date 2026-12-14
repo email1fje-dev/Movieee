@@ -3,6 +3,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
+import { AccountPanel, DirectMessagesPanel } from "./panels";
 import { Hash, Volume2, Plus, Send, Users, Film, Languages, LogOut, Sparkles, ShieldCheck, MessageCircle, UserCircle } from "lucide-react";
 
 type Community={id:string;name:string;description:string;slug:string};
@@ -28,6 +29,7 @@ export default function CommunityPage(){
  const [lang,setLang]=useState<"fa"|"en">("fa");
  const [languageSwitching,setLanguageSwitching]=useState(false);
  const [mobilePane,setMobilePane]=useState<"channels"|"chat">("channels");
+ const [activePanel,setActivePanel]=useState<"settings"|"messages"|null>(null);
  const fa=lang==="fa";
  const current=channels.find(c=>c.id===channelId)??null;
  const text=useCallback((faText:string,enText:string)=>fa?faText:enText,[fa]);
@@ -108,9 +110,9 @@ export default function CommunityPage(){
 
  if(loading)return <main className="communityLoading" dir={fa?"rtl":"ltr"}><div className="communityLoadingBackdrop"><i/><i/><i/></div><section className="communityLoadingCard"><div className="communityLoadingBrand"><span>✦</span><b>CHERA</b><small>COMMUNITY</small></div><div className="communityLoadingOrb"><div className="communityLoadingRing"/><div className="communityLoadingCore"><span>✦</span></div><i/><i/><i/></div><div className="communityLoadingCopy"><span className="communityLoadingEyebrow">{text("یک جمع، هزار گفت‌وگو","ONE COMMUNITY · MANY STORIES")}</span><h1>{text("داریم فضا رو برات آماده می‌کنیم","Your people are just around the corner")}</h1><p>{text("اتصال به کامیونیتی CHERA…","Connecting you to the CHERA community…")}</p></div><div className="communityLoadingProgress"><span/><span/><span/></div><small className="communityLoadingFoot">{text("لحظه‌ای صبر کن","JUST A MOMENT")}</small></section></main>;
  return <main className={"communityPage "+(languageSwitching?"languageSwitching":"")} dir={fa?"rtl":"ltr"}>
-  <header className="communityTop"><a className="communityBrand" href="/"><span>✦</span> CHERA <small>COMMUNITY</small></a><div className="communityTopActions"><a href="/messages" className="communityBack"><MessageCircle size={15}/>{text("پیام‌ها","Messages")}</a><a href="/account" className="communityBack"><UserCircle size={15}/>{text("حساب کاربری","Account")}</a><a href="/app" className="communityBack"><Film size={15}/>{text("اتاق تماشا","Watch room")}</a>{isAdmin&&<a href="/admin" className="communityBack"><ShieldCheck size={15}/>{text("مدیریت","Admin")}</a>}<button className="communityIcon" onClick={()=>{setLanguageSwitching(true);setLang(fa?"en":"fa");window.setTimeout(()=>setLanguageSwitching(false),720)}} aria-label="Language"><Languages size={17}/></button><button className="communityIcon" onClick={()=>void signOut()} aria-label="Sign out"><LogOut size={17}/></button></div></header>
+  <header className="communityTop"><a className="communityBrand" href="/"><span>✦</span> CHERA <small>COMMUNITY</small></a><div className="communityTopActions"><button type="button" className="communityBack" onClick={()=>setActivePanel("messages")}><MessageCircle size={15}/>{text("پیام‌ها","Messages")}</button><button type="button" className="communityBack" onClick={()=>setActivePanel("settings")}><UserCircle size={15}/>{text("تنظیمات","Settings")}</button><a href="/app" className="communityBack"><Film size={15}/>{text("اتاق تماشا","Watch room")}</a>{isAdmin&&<a href="/admin" className="communityBack"><ShieldCheck size={15}/>{text("مدیریت","Admin")}</a>}<button className="communityIcon" onClick={()=>{setLanguageSwitching(true);setLang(fa?"en":"fa");window.setTimeout(()=>setLanguageSwitching(false),720)}} aria-label="Language"><Languages size={17}/></button><button className="communityIcon" onClick={()=>void signOut()} aria-label="Sign out"><LogOut size={17}/></button></div></header>
   <div className={"communityWorkspace "+(mobilePane==="chat"?"mobileChat":"mobileChannels")} dir="ltr">
-   <aside className="communityServers"><a className="communityDmButton" href="/messages" aria-label={text("پیام‌های خصوصی","Direct messages")} title={text("پیام‌های خصوصی","Direct messages")}><MessageCircle size={20}/></a><i/><a className="communityServerHome" href="/app"><Film size={21}/></a><i/><button className="communityServer active" title="CHERA Community">C</button><button className="communityServer add" title="More communities"><Plus size={19}/></button></aside>
+   <aside className="communityServers"><button className="communityDmButton" type="button" onClick={()=>setActivePanel("messages")} aria-label={text("پیام‌های خصوصی","Direct messages")} title={text("پیام‌های خصوصی","Direct messages")}><MessageCircle size={20}/></button><i/><a className="communityServerHome" href="/app"><Film size={21}/></a><i/><button className="communityServer active" title="CHERA Community">C</button><button className="communityServer add" title="More communities"><Plus size={19}/></button></aside>
    <aside className="communityChannels" dir={fa?"rtl":"ltr"}>
     <div className="communityServerHead"><div><strong>{community?.name||"CHERA Community"}</strong><small>{text("فضای رسمی تماشاگرها","Official viewer space")}</small></div><Sparkles size={17}/></div>
     <div className="communityWelcome"><span>{text("به جمع ما خوش اومدی","WELCOME IN")}</span><p>{community?.description}</p></div>
@@ -119,7 +121,7 @@ export default function CommunityPage(){
     <div className="communitySectionLabel">{text("اتاق‌های صوتی","VOICE ROOMS")}</div>
     {channels.filter(c=>c.channel_type==="voice").map(c=><div key={c.id} className="communityChannel voice"><Volume2 size={16}/><span>{c.name}</span><small>{text("به‌زودی","SOON")}</small></div>)}
     {showCreate&&<form className="communityCreate" onSubmit={e=>void createChannel(e)}><input value={newChannel} onChange={e=>setNewChannel(e.target.value)} placeholder={text("نام کانال","channel-name")} maxLength={32}/><button disabled={!newChannel.trim()}><Plus size={14}/></button></form>}
-    <a className="communityProfile" href="/account"><div className="communityAvatar">{(members.find(m=>m.user_id===userId)?.display_name||"Y").slice(0,1).toUpperCase()}</div><div><strong>{members.find(m=>m.user_id===userId)?.display_name||text("شما","You")}</strong><small>{text("عضو کامیونیتی","Community member")}</small></div><span className="communityOnlineDot"/></a>
+    <button className="communityProfile" type="button" onClick={()=>setActivePanel("settings")}><div className="communityAvatar">{(members.find(m=>m.user_id===userId)?.display_name||"Y").slice(0,1).toUpperCase()}</div><div><strong>{members.find(m=>m.user_id===userId)?.display_name||text("شما","You")}</strong><small>{text("عضو کامیونیتی","Community member")}</small></div><span className="communityOnlineDot"/></button>
    </aside>
    <section className="communityChat" dir={fa?"rtl":"ltr"}>
     <div className="communityChatTop"><div><button className="communityMobileBack" type="button" onClick={()=>setMobilePane("channels")} aria-label={text("بازگشت به کانال‌ها","Back to channels")}><span>‹</span></button><div className="communityHash"><Hash size={21}/></div><div><h1>{current?.name||"general"}</h1><p>{text("گفت‌وگوی زنده‌ی اعضای CHERA","A live chat for the CHERA community")}</p></div></div><div className="communityChatStats"><Users size={16}/>{members.length} {text("عضو","members")}</div></div>
@@ -133,5 +135,6 @@ export default function CommunityPage(){
    </section>
    <aside className="communityMembers"><div className="communityMembersHead"><strong>{text("اعضا","MEMBERS")}</strong><span>{members.length}</span></div><div className="communityMemberGroup">{text("اعضای کامیونیتی","COMMUNITY MEMBERS")}</div>{sortedMembers.map(m=><div className="communityMember" key={m.user_id}><div className="communityAvatar">{(m.display_name||m.username||"U").slice(0,1).toUpperCase()}</div><div><strong>{m.display_name||m.username||"Viewer"}</strong><small>{roleLabel(m.member_role)}</small></div><i/></div>)}</aside>
   </div>
+  {activePanel&&<div className={"communityPanelLayer "+(activePanel==="messages"?"messagesLayer":"settingsLayer")} key={activePanel}>{activePanel==="settings"?<AccountPanel onClose={()=>setActivePanel(null)}/>:<DirectMessagesPanel onClose={()=>setActivePanel(null)}/>}</div>}
  </main>;
 }
