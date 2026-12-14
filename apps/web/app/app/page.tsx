@@ -190,7 +190,7 @@ export default function WatchTogetherPage(){
   return <main className="watchApp" dir={fa?"rtl":"ltr"}>
     <header className="watchTopbar">
       <a className="watchBrand" href="/"><span>✦</span> CHERA <small>WATCH TOGETHER</small></a>
-      <div className="watchTopActions"><span className="watchEmail">{email}</span>{isAdmin&&<a className="watchAdminLink" href="/admin">{fa?"پنل مدیریت":"Admin panel"}</a>}<button className="watchIconBtn" onClick={()=>setLang(fa?"en":"fa")} aria-label="Change language"><Languages size={17}/></button><button className="watchIconBtn" onClick={()=>void signOut()} aria-label="Sign out"><LogOut size={17}/></button></div>
+      <div className="watchTopActions"><span className="watchEmail">{email}</span><a className="watchAdminLink" href="/community">{fa?"کامیونیتی":"Community"}</a>{isAdmin&&<a className="watchAdminLink" href="/admin">{fa?"پنل مدیریت":"Admin panel"}</a>}<button className="watchIconBtn" onClick={()=>setLang(fa?"en":"fa")} aria-label="Change language"><Languages size={17}/></button><button className="watchIconBtn" onClick={()=>void signOut()} aria-label="Sign out"><LogOut size={17}/></button></div>
     </header>
 
     <section className="watchIntro">
