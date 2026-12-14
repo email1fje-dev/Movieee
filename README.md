@@ -1,6 +1,6 @@
-# Movieee — Fantasy Cinema
+# CHERA — Fantasy Cinema
 
-Movieee is a bilingual fantasy-cinema platform monorepo. It contains a responsive Next.js web app, an Expo mobile app, and Supabase schema/functions.
+CHERA is a bilingual fantasy-cinema platform monorepo. It contains a responsive Next.js web app, an Expo mobile app, and Supabase schema/functions.
 
 ## Workspace
 
@@ -13,7 +13,7 @@ Movieee is a bilingual fantasy-cinema platform monorepo. It contains a responsiv
 
 - Node.js 20+
 - pnpm 10+
-- A dedicated Supabase project for Movieee
+- A dedicated Supabase project for CHERA
 
 ## Local setup
 
@@ -27,11 +27,11 @@ Movieee is a bilingual fantasy-cinema platform monorepo. It contains a responsiv
 
 The repository includes a root `Dockerfile` for the monorepo web service. Railway can build it directly from the repository root.
 
-1. Create a new Railway project and add a service from the GitHub repository `email1fje-dev/Movieee`, branch `main`.
+1. Create a new Railway project and add a service from the GitHub repository `email1fje-dev/CHERA`, branch `main`.
 2. Leave the service root directory empty (repository root) so the Docker build can access the pnpm workspace.
-3. Railway detects the root `Dockerfile`. The container builds `@movieee/web` and starts Next.js on Railway's injected `PORT`.
+3. Railway detects the root `Dockerfile`. The container builds `@chera/web` and starts Next.js on Railway's injected `PORT`.
 4. Add these public web variables to the Railway service:
-   - `NEXT_PUBLIC_SUPABASE_URL` — URL of the dedicated Movieee Supabase project.
+   - `NEXT_PUBLIC_SUPABASE_URL` — URL of the dedicated CHERA Supabase project.
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY` — that project's publishable/anon key.
 5. Set the Railway healthcheck path to `/api/health`. The endpoint returns a small JSON health response.
 6. Generate a Railway domain and open it to verify the landing page, then test `/app`, `/login` and `/admin`.
@@ -48,7 +48,7 @@ The Expo app is part of this monorepo but is not a Railway web service. Build an
 
 Use a new, dedicated Supabase project. Do not apply these migrations to another app's database.
 
-Apply the SQL files in `supabase/migrations` in timestamp order, or use the Supabase CLI with this repository linked to the dedicated project. Configure the Auth redirect URL to include the web callback and the mobile `movieee://auth/callback` scheme.
+Apply the SQL files in `supabase/migrations` in timestamp order, or use the Supabase CLI with this repository linked to the dedicated project. Configure the Auth redirect URL to include the web callback and the mobile `chera://auth/callback` scheme.
 
 The Owner role must be granted by a trusted server/admin process through `app_metadata.role = "owner"`. Never expose a service-role key in browser or mobile code. The blue verification badge is controlled by trusted profile data and is not user-editable.
 
