@@ -4,12 +4,13 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 import { AccountPanel, DirectMessagesPanel } from "./panels";
-import { Hash, Volume2, Plus, Send, Users, Film, Languages, LogOut, Sparkles, ShieldCheck, MessageCircle, UserCircle, BadgeCheck, Settings, X, Save } from "lucide-react";
+import { Hash, Volume2, Plus, Send, Users, Film, Languages, LogOut, Sparkles, ShieldCheck, MessageCircle, UserCircle, BadgeCheck, Settings, X, Save, Compass, Camera, Crown, UserRound } from "lucide-react";
 
-type Community={id:string;name:string;description:string;slug:string;is_verified:boolean;is_public:boolean;owner_id:string};
+type Community={id:string;name:string;description:string;slug:string;is_verified:boolean;is_public:boolean;owner_id:string;created_at?:string};
 type Channel={id:string;community_id:string;name:string;channel_type:string;position:number};
 type Member={user_id:string;member_role:string;display_name?:string;username?:string;is_verified?:boolean};
-type Message={id:string;sender_id:string;body:string;created_at:string;display_name?:string;username?:string;is_verified?:boolean};
+type Message={id:string;sender_id:string;body:string;created_at:string;display_name?:string;username?:string;is_verified?:boolean;avatar_path?:string};
+type PublicProfile={id:string;username:string|null;display_name:string|null;bio:string|null;avatar_path:string|null;is_verified:boolean};
 
 export default function CommunityPage(){
  const router=useRouter();
@@ -17,6 +18,14 @@ export default function CommunityPage(){
  const [isAdmin,setIsAdmin]=useState(false);
  const [isOwner,setIsOwner]=useState(false);
  const [community,setCommunity]=useState<Community|null>(null);
+ const [communities,setCommunities]=useState<Community[]>([]);
+ const [showDirectory,setShowDirectory]=useState(false);
+ const [showCreateCommunity,setShowCreateCommunity]=useState(false);
+ const [newCommunityName,setNewCommunityName]=useState("");
+ const [newCommunityDescription,setNewCommunityDescription]=useState("");
+ const [communityBusy,setCommunityBusy]=useState(false);
+ const [selectedProfile,setSelectedProfile]=useState<PublicProfile|null>(null);
+ const [profileAvatar,setProfileAvatar]=useState("");
  const [channels,setChannels]=useState<Channel[]>([]);
  const [channelId,setChannelId]=useState("");
  const [members,setMembers]=useState<Member[]>([]);
@@ -37,6 +46,7 @@ export default function CommunityPage(){
  const [mobilePane,setMobilePane]=useState<"channels"|"chat">("channels");
  const [activePanel,setActivePanel]=useState<"settings"|"messages"|null>(null);
  const [serverSwitching,setServerSwitching]=useState(false);
+ const isCommunityOwner=!!community&&community.owner_id===userId;
  const fa=lang==="fa";
  const current=channels.find(c=>c.id===channelId)??null;
  const text=useCallback((faText:string,enText:string)=>fa?faText:enText,[fa]);
@@ -47,9 +57,9 @@ export default function CommunityPage(){
   if(error){setNotice(error.message);return;}
   const rows=(data??[]) as Message[];
   const ids=[...new Set(rows.map(m=>m.sender_id))];
-  const profiles=ids.length?await supabase.from("profiles").select("id,display_name,username,is_verified").in("id",ids):{data:[] as any[]};
+  const profiles=ids.length?await supabase.from("profiles").select("id,display_name,username,is_verified,avatar_path").in("id",ids):{data:[] as any[]};
   const map=new Map((profiles.data??[]).map((p:any)=>[p.id,p]));
-  setMessages(rows.map(m=>({...m,display_name:map.get(m.sender_id)?.display_name,username:map.get(m.sender_id)?.username,is_verified:map.get(m.sender_id)?.is_verified})));
+  setMessages(rows.map(m=>({...m,display_name:map.get(m.sender_id)?.display_name,username:map.get(m.sender_id)?.username,is_verified:map.get(m.sender_id)?.is_verified,avatar_path:map.get(m.sender_id)?.avatar_path})));
  },[community]);
 
  const load=useCallback(async()=>{
@@ -59,9 +69,11 @@ export default function CommunityPage(){
   const user=session?.user;
   if(!user){router.replace("/login");return;}
   setUserId(user.id);setIsAdmin(["owner","admin"].includes(user.app_metadata?.role));setIsOwner(user.app_metadata?.role==="owner");
-  const {data:c,error:cError}=await supabase.from("communities").select("id,name,description,slug,is_verified,is_public,owner_id").eq("slug","chera-community").single();
+  const {data:c,error:cError}=await supabase.from("communities").select("id,name,description,slug,is_verified,is_public,owner_id,created_at").eq("slug","chera-community").single();
   if(cError||!c){setNotice(cError?.message||"Community not found");setLoading(false);return;}
   setCommunity(c as Community);setServerName(c.name);setServerDescription(c.description||"");setServerPublic(c.is_public);
+  const {data:directory}=await supabase.from("communities").select("id,name,description,slug,is_verified,is_public,owner_id,created_at").eq("is_public",true).order("created_at",{ascending:false}).limit(100);
+  setCommunities((directory??[]) as Community[]);
   const [membershipResult,ch,mem]=await Promise.all([
    supabase.from("community_members").select("user_id").eq("community_id",c.id).eq("user_id",user.id).maybeSingle(),
    supabase.from("community_channels").select("id,community_id,name,channel_type,position").eq("community_id",c.id).order("position"),
@@ -79,7 +91,7 @@ export default function CommunityPage(){
   const memberRows=(mem.data??[]) as Member[];
   if(memberRows.length){
    const ids=memberRows.map(x=>x.user_id);
-   void supabase.from("profiles").select("id,display_name,username,is_verified").in("id",ids).then(({data:p})=>{
+   void supabase.from("profiles").select("id,display_name,username,is_verified,avatar_path").in("id",ids).then(({data:p})=>{
     const map=new Map((p??[]).map((x:any)=>[x.id,x]));
     setMembers(memberRows.map(m=>({...m,display_name:map.get(m.user_id)?.display_name,username:map.get(m.user_id)?.username,is_verified:map.get(m.user_id)?.is_verified})));
    });
@@ -92,7 +104,7 @@ export default function CommunityPage(){
   void loadMessages(channelId);
   const ch=supabase.channel("chera-community-"+channelId)
    .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"community_id=eq."+community.id},payload=>{
-    if((payload.new as any)?.channel_id===channelId)void loadMessages(channelId);
+    if((payload.new as any)?.channel_id===channelId){const incoming=payload.new as Message;setMessages(old=>old.some(m=>m.id===incoming.id)?old:[...old,incoming]);}
    }).subscribe();
   return()=>{void supabase!.removeChannel(ch)};
  },[community,channelId,loadMessages]);
@@ -101,13 +113,13 @@ export default function CommunityPage(){
   e.preventDefault();const clean=body.trim();
   if(!supabase||!community||!channelId||!clean||busy)return;
   setBusy(true);
-  const {error}=await supabase.from("messages").insert({community_id:community.id,channel_id:channelId,sender_id:userId,body:clean});
-  if(error)setNotice(error.message);else setBody("");
+  const {data,error}=await supabase.from("messages").insert({community_id:community.id,channel_id:channelId,sender_id:userId,body:clean}).select("id,sender_id,body,created_at").single();
+  if(error)setNotice(error.message);else{setBody("");if(data)setMessages(old=>old.some(m=>m.id===data.id)?old:[...old,{...data,display_name:members.find(m=>m.user_id===userId)?.display_name,username:members.find(m=>m.user_id===userId)?.username}]);}
   setBusy(false);
  }
  async function saveServerSettings(e:FormEvent){
   e.preventDefault();
-  if(!supabase||!community||!isOwner||!serverName.trim())return;
+  if(!supabase||!community||!isCommunityOwner||!serverName.trim())return;
   setSavingServer(true);setNotice("");
   const {data,error}=await supabase.from("communities").update({name:serverName.trim().slice(0,60),description:serverDescription.trim().slice(0,240),is_public:serverPublic}).eq("id",community.id).select("id,name,description,slug,is_verified,is_public,owner_id").single();
   if(error)setNotice(error.message);else{setCommunity(data as Community);setShowServerSettings(false);setNotice(text("تنظیمات سرور ذخیره شد.","Server settings saved."));}
@@ -115,7 +127,7 @@ export default function CommunityPage(){
  }
  async function createChannel(e:FormEvent){
   e.preventDefault();const name=newChannel.trim().toLowerCase().replace(/[^a-z0-9-]/g,"-").replace(/-+/g,"-");
-  if(!supabase||!community||!name||!isAdmin)return;
+  if(!supabase||!community||!name||!isCommunityOwner)return;
   const {data,error}=await supabase.from("community_channels").insert({community_id:community.id,name,channel_type:"text",position:channels.length}).select("id,community_id,name,channel_type,position").single();
   if(error)setNotice(error.message);else{setChannels(old=>[...old,data as Channel]);setChannelId(data.id);setNewChannel("");setShowCreate(false)}
  }
@@ -130,9 +142,9 @@ export default function CommunityPage(){
   <div className={"communityWorkspace "+(mobilePane==="chat"?"mobileChat":"mobileChannels")+(serverSwitching?" serverSwitching":"")} dir="ltr">
    <aside className="communityServers"><button className="communityDmButton" type="button" onClick={()=>setActivePanel("messages")} aria-label={text("پیام‌های خصوصی","Direct messages")} title={text("پیام‌های خصوصی","Direct messages")}><MessageCircle size={20}/></button><i/><a className="communityServerHome" href="/app"><Film size={21}/></a><i/><button className="communityServer active" type="button" title="CHERA Community" aria-label="Switch to CHERA Community" onClick={switchToCommunity}>C</button><button className="communityServer add" title="More communities"><Plus size={19}/></button></aside>
    <aside className="communityChannels" dir={fa?"rtl":"ltr"}>
-    <div className="communityServerHead"><div className="communityServerTitleBlock"><strong>{community?.name||"CHERA Community"} {community?.is_verified&&<BadgeCheck className="cheraVerifiedBadge" size={18} strokeWidth={2.8} aria-label="Verified community"/>}</strong><small>{text("فضای رسمی تماشاگرها","Official viewer space")}</small></div><div className="communityServerHeadActions">{isOwner&&<button className="communityServerGear" type="button" title={text("تنظیمات سرور","Server settings")} aria-label={text("تنظیمات سرور","Server settings")} onClick={()=>setShowServerSettings(v=>!v)}><Settings size={17}/></button>}<Sparkles size={17}/></div></div>
+    <div className="communityServerHead"><div className="communityServerTitleBlock"><strong>{community?.name||"CHERA Community"} {community?.is_verified&&<BadgeCheck className="cheraVerifiedBadge" size={18} strokeWidth={2.8} aria-label="Verified community"/>}</strong><small>{text("فضای رسمی تماشاگرها","Official viewer space")}</small></div><div className="communityServerHeadActions">{isCommunityOwner&&<button className="communityServerGear" type="button" title={text("تنظیمات سرور","Server settings")} aria-label={text("تنظیمات سرور","Server settings")} onClick={()=>setShowServerSettings(v=>!v)}><Settings size={17}/></button>}<Sparkles size={17}/></div></div>
     <div className="communityWelcome"><span>{text("به جمع ما خوش اومدی","WELCOME IN")}</span><p>{community?.description}</p></div>
-    <div className="communitySectionLabel">{text("کانال‌های متنی","TEXT CHANNELS")}{isAdmin&&<button onClick={()=>setShowCreate(v=>!v)} aria-label="Create channel"><Plus size={15}/></button>}</div>
+    <div className="communitySectionLabel">{text("کانال‌های متنی","TEXT CHANNELS")}{isCommunityOwner&&<button onClick={()=>setShowCreate(v=>!v)} aria-label="Create channel"><Plus size={15}/></button>}</div>
     {channels.filter(c=>c.channel_type==="text").map(c=><button key={c.id} className={"communityChannel "+(channelId===c.id?"selected":"")} onClick={()=>{setChannelId(c.id);setMobilePane("chat")}}><Hash size={16}/><span>{c.name}</span></button>)}
     <div className="communitySectionLabel">{text("اتاق‌های صوتی","VOICE ROOMS")}</div>
     {channels.filter(c=>c.channel_type==="voice").map(c=><div key={c.id} className="communityChannel voice"><Volume2 size={16}/><span>{c.name}</span><small>{text("به‌زودی","SOON")}</small></div>)}
