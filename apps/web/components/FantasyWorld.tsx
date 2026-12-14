@@ -47,7 +47,7 @@ function VideoScreen({url,playing}:{url:string;playing:boolean}) {
   useEffect(()=>{const video=texture.image as HTMLVideoElement;if(playing)void video.play().catch(()=>{});else video.pause();},[texture,playing]);
   return <mesh position={[0,3.05,-9.02]} renderOrder={2}><planeGeometry args={[10.15,5.35]}/><meshBasicMaterial map={texture} toneMapped={false} side={THREE.DoubleSide}/></mesh>;
 }
-function HumanAvatar({joystick,seated,seatPosition,onPositionChange,controlsRef}:{joystick:{x:number;y:number};seated:boolean;seatPosition?:[number,number];onPositionChange?:(p:{x:number;z:number})=>void;controlsRef:RefObject<any>}) {
+function HumanAvatar({joystick,seated,walkingToSeat,seatPosition,onPositionChange,controlsRef}:{joystick:{x:number;y:number};seated:boolean;walkingToSeat:boolean;seatPosition?:[number,number];onPositionChange?:(p:{x:number;z:number})=>void;controlsRef:RefObject<any>}) {
   const root=useRef<THREE.Group>(null);
   const keys=useRef<Record<string,boolean>>({});
   const lastReported=useRef({x:0,z:5.5});
@@ -76,15 +76,18 @@ function HumanAvatar({joystick,seated,seatPosition,onPositionChange,controlsRef}
     let side=(k.KeyD||k.ArrowRight?1:0)-(k.KeyA||k.ArrowLeft?1:0)+joystick.x;
     const len=Math.hypot(side,forward);
     if(len>1){side/=len;forward/=len;}
-    const moving=!seated&&len>.08;
+    let autoX=0,autoZ=0;
+    if(walkingToSeat&&seatTarget&&!seated){const dx=seatTarget.x-player.position.x,dz=seatTarget.z-player.position.z,dist=Math.hypot(dx,dz);if(dist>.42){autoX=dx/dist;autoZ=dz/dist;}}
+    const moving=!seated&&(len>.08||Math.hypot(autoX,autoZ)>.01);
     if(seated&&seatTarget){
       player.position.x=THREE.MathUtils.damp(player.position.x,seatTarget.x,12,dt);
       player.position.z=THREE.MathUtils.damp(player.position.z,seatTarget.z,12,dt);
       player.rotation.y=0;
     } else if(moving){
       const sin=Math.sin(azimuth),cos=Math.cos(azimuth);
-      const dx=(side*cos+forward*sin)*dt*3.2;
-      const dz=(side*-sin+forward*cos)*dt*3.2;
+      const moveSide=walkingToSeat&&seatTarget?autoX:side,moveForward=walkingToSeat&&seatTarget?autoZ:forward;
+      const dx=(moveSide*cos+moveForward*sin)*dt*3.2;
+      const dz=(moveSide*-sin+moveForward*cos)*dt*3.2;
       const next=resolveCollision(player.position.x+dx,player.position.z+dz,.34);
       player.position.x=next.x;player.position.z=next.z;
       player.rotation.y=Math.atan2(dx,dz);
@@ -105,17 +108,17 @@ function HumanAvatar({joystick,seated,seatPosition,onPositionChange,controlsRef}
   });
   return <group ref={root} position={[0,0,5.5]}><primitive object={model} scale={1.35}/></group>;
 }
-function Auditorium(props:{videoUrl?:string|null;playing:boolean;joystick:{x:number;y:number};seated:boolean;seatPosition?:[number,number];onPositionChange?:(p:{x:number;z:number})=>void;controlsRef:RefObject<any>}) {
-  return <group><CinemaAsset videoUrl={props.videoUrl} playing={props.playing}/><HumanAvatar joystick={props.joystick} seated={props.seated} seatPosition={props.seatPosition} onPositionChange={props.onPositionChange} controlsRef={props.controlsRef}/></group>;
+function Auditorium(props:{videoUrl?:string|null;playing:boolean;joystick:{x:number;y:number};seated:boolean;walkingToSeat:boolean;seatPosition?:[number,number];onPositionChange?:(p:{x:number;z:number})=>void;controlsRef:RefObject<any>}) {
+  return <group><CinemaAsset videoUrl={props.videoUrl} playing={props.playing}/><HumanAvatar joystick={props.joystick} seated={props.seated} walkingToSeat={props.walkingToSeat} seatPosition={props.seatPosition} onPositionChange={props.onPositionChange} controlsRef={props.controlsRef}/></group>;
 }
-export default function FantasyWorld({interactive=true,occupiedSeats=[],seated=false,seatPosition,joystick={x:0,y:0},onPositionChange,videoUrl=null,playing=false,hallSlug="grand-hall",inHall=true}:{interactive?:boolean;occupiedSeats?:string[];seated?:boolean;seatPosition?:[number,number];joystick?:{x:number;y:number};onPositionChange?:(p:{x:number;z:number})=>void;videoUrl?:string|null;playing?:boolean;hallSlug?:string;inHall?:boolean}) {
+export default function FantasyWorld({interactive=true,occupiedSeats=[],seated=false,walkingToSeat=false,seatPosition,joystick={x:0,y:0},onPositionChange,videoUrl=null,playing=false,hallSlug="grand-hall",inHall=true}:{interactive?:boolean;occupiedSeats?:string[];seated?:boolean;seatPosition?:[number,number];joystick?:{x:number;y:number};onPositionChange?:(p:{x:number;z:number})=>void;videoUrl?:string|null;playing?:boolean;hallSlug?:string;inHall?:boolean}) {
   const controls=useRef<any>(null);
   return <Canvas shadows dpr={[1,1.5]} camera={{position:[0,4.2,11],fov:58}} gl={{antialias:true,powerPreference:"high-performance"}} onCreated={({gl})=>{gl.toneMapping=THREE.ACESFilmicToneMapping;gl.toneMappingExposure=1.08;}}>
     <color attach="background" args={["#09090d"]}/><fog attach="fog" args={["#09090d",28,58]}/>
     <ambientLight intensity={.72} color="#c6d0e7"/><hemisphereLight args={["#dce6ff","#17121b",.85]}/>
     <directionalLight position={[-5,12,8]} intensity={1.35} color="#f4dfc1" castShadow shadow-mapSize={[1024,1024]}/>
     <spotLight position={[0,8,-7]} angle={.7} penumbra={.8} intensity={24} distance={28} color="#dce8ff"/>
-    <Suspense fallback={null}><Environment preset="night"/><Auditorium videoUrl={videoUrl} playing={playing} joystick={joystick} seated={seated} seatPosition={seatPosition} onPositionChange={onPositionChange} controlsRef={controls}/>
+    <Suspense fallback={null}><Environment preset="night"/><Auditorium videoUrl={videoUrl} playing={playing} joystick={joystick} seated={seated} walkingToSeat={walkingToSeat} seatPosition={seatPosition} onPositionChange={onPositionChange} controlsRef={controls}/>
       <OrbitControls ref={controls} makeDefault enabled={interactive} enableDamping dampingFactor={.09} enablePan={false} rotateSpeed={.72} zoomSpeed={.8} minDistance={3.2} maxDistance={10} minPolarAngle={.45} maxPolarAngle={1.48} target={[0,1.5,5.5]} touches={{ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN}}/>
     </Suspense>
   </Canvas>;
