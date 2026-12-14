@@ -8,7 +8,7 @@ import { Hash, Volume2, Plus, Send, Users, Film, Languages, LogOut, Sparkles, Sh
 
 type Community={id:string;name:string;description:string;slug:string;is_verified:boolean;is_public:boolean;owner_id:string;created_at?:string};
 type Channel={id:string;community_id:string;name:string;channel_type:string;position:number};
-type Member={user_id:string;member_role:string;display_name?:string;username?:string;is_verified?:boolean};
+type Member={user_id:string;member_role:string;display_name?:string;username?:string;is_verified?:boolean;avatar_path?:string};
 type Message={id:string;sender_id:string;body:string;created_at:string;display_name?:string;username?:string;is_verified?:boolean;avatar_path?:string};
 type PublicProfile={id:string;username:string|null;display_name:string|null;bio:string|null;avatar_path:string|null;is_verified:boolean};
 
@@ -96,7 +96,7 @@ export default function CommunityPage(){
    const ids=memberRows.map(x=>x.user_id);
    void supabase.from("profiles").select("id,display_name,username,is_verified,avatar_path").in("id",ids).then(({data:p})=>{
     const map=new Map((p??[]).map((x:any)=>[x.id,x]));
-    setMembers(memberRows.map(m=>({...m,display_name:map.get(m.user_id)?.display_name,username:map.get(m.user_id)?.username,is_verified:map.get(m.user_id)?.is_verified})));
+    setMembers(memberRows.map(m=>({...m,display_name:map.get(m.user_id)?.display_name,username:map.get(m.user_id)?.username,is_verified:map.get(m.user_id)?.is_verified,avatar_path:map.get(m.user_id)?.avatar_path})));
    });
   }
  },[router]);
