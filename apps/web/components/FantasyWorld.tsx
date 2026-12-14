@@ -12,8 +12,8 @@ export const THEATER_SEATS = Array.from({length:5},(_,row)=>Array.from({length:8
   z:-3.1+row*1.42
 }))).flat();
 
-function Seat({position,label,occupied=false,mine=false}:{position:[number,number,number];label:string;occupied?:boolean;mine?:boolean}){
-  const fabric=occupied?"#3b3e4b":mine?"#d6ae68":"#7d253d";
+function Seat({position,label,occupied=false,mine=false,baseColor="#7d253d"}:{position:[number,number,number];label:string;occupied?:boolean;mine?:boolean;baseColor?:string}){
+  const fabric=occupied?"#3b3e4b":mine?"#d6ae68":baseColor;
   return <group position={position}>
     <RoundedBox args={[.78,.18,.78]} radius={.09} smoothness={4} position={[0,.58,0]} castShadow receiveShadow>
       <meshStandardMaterial color={fabric} roughness={.78}/>
@@ -48,8 +48,8 @@ function TheaterRoom({occupied,videoUrl,playing}:{occupied:Set<string>;videoUrl?
  return <group>
   {/* raised carpeted floor and side aisles */}
   <mesh position={[0,-.18,1]} rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[19,27]}/><meshStandardMaterial color="#211a23" roughness={.95}/></mesh>
-  <mesh position={[0,-.06,-.6]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[10.8,13]}/><meshStandardMaterial color="#42202f" roughness={.9}/></mesh>
-  {Array.from({length:5},(_,i)=><mesh key={i} position={[0,-.04+i*.2,-3.7+i*1.42]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[11,.12]}/><meshStandardMaterial color="#694052" roughness={.95}/></mesh>)}
+  <mesh position={[0,-.06,-.6]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[10.8,13]}/><meshStandardMaterial color={carpetColor} roughness={.9}/></mesh>
+  {Array.from({length:5},(_,i)=><mesh key={i} position={[0,-.04+i*.2,-3.7+i*1.42]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[11,.12]}/><meshStandardMaterial color={moon?"#31496d":royal?"#28634f":"#694052"} roughness={.95}/></mesh>)}
   {/* walls with acoustic panels */}
   {[-9.1,9.1].map(x=><group key={x}>
     <mesh position={[x,3,0]}><boxGeometry args={[.45,6,25]}/><meshStandardMaterial color="#211d28" roughness={.9}/></mesh>
@@ -60,10 +60,10 @@ function TheaterRoom({occupied,videoUrl,playing}:{occupied:Set<string>;videoUrl?
   {/* ceiling coffers */}
   {[-6,-2,2,6].map(x=><mesh key={x} position={[x,5.92,-.2]}><boxGeometry args={[.12,.12,23]}/><meshStandardMaterial color="#806044" metalness={.35} roughness={.5}/></mesh>)}
   {/* proscenium, screen and velvet curtains */}
-  <mesh position={[0,3,-11.2]}><boxGeometry args={[12.5,7.2,.55]}/><meshStandardMaterial color="#6d263d" roughness={.88}/></mesh>
+  <mesh position={[0,3,-11.2]}><boxGeometry args={[12.5,7.2,.55]}/><meshStandardMaterial color={curtainColor} roughness={.88}/></mesh>
   <mesh position={[0,3,-10.86]}><boxGeometry args={[11.3,6.15,.16]}/><meshStandardMaterial color="#b28b55" metalness={.65} roughness={.32}/></mesh>
   {videoUrl?<VideoScreen url={videoUrl} playing={playing}/>:<mesh position={[0,3,-10.75]}><planeGeometry args={[10.85,5.72]}/><meshBasicMaterial color="#d7e5f7" toneMapped={false}/></mesh>}
-  <mesh position={[-5.65,3,-10.55]}><boxGeometry args={[.72,6.3,.42]}/><meshStandardMaterial color="#4d172d" roughness={.9}/></mesh>
+  <mesh position={[-5.65,3,-10.55]}><boxGeometry args={[.72,6.3,.42]}/><meshStandardMaterial color={moon?"#142746":royal?"#103b2e":"#4d172d"} roughness={.9}/></mesh>
   <mesh position={[5.65,3,-10.55]}><boxGeometry args={[.72,6.3,.42]}/><meshStandardMaterial color="#4d172d" roughness={.9}/></mesh>
   <mesh position={[0,6.2,-10.55]}><boxGeometry args={[11.7,.45,.4]}/><meshStandardMaterial color="#9b7549" metalness={.55}/></mesh>
   <pointLight position={[0,5.1,-9.2]} intensity={3.5} color="#d8e6ff" distance={18}/>
@@ -122,11 +122,11 @@ function Player({enabled,seated,joystick,seatPosition,onPositionChange}:{enabled
   <mesh position={[.16,.22,0]}><capsuleGeometry args={[.1,.35,4,8]}/><meshStandardMaterial color="#202b3c"/></mesh>
  </group>
 }
-export default function FantasyWorld({interactive=true,occupiedSeats=[],seated=false,seatPosition,joystick={x:0,y:0},onPositionChange,videoUrl=null,playing=false}:{interactive?:boolean;occupiedSeats?:string[];seated?:boolean;seatPosition?:[number,number];joystick?:{x:number;y:number};onPositionChange?:(p:{x:number;z:number})=>void;videoUrl?:string|null;playing?:boolean}){
+export default function FantasyWorld({interactive=true,occupiedSeats=[],seated=false,seatPosition,joystick={x:0,y:0},onPositionChange,videoUrl=null,playing=false,hallSlug="grand-hall"}:{interactive?:boolean;occupiedSeats?:string[];seated?:boolean;seatPosition?:[number,number];joystick?:{x:number;y:number};onPositionChange?:(p:{x:number;z:number})=>void;videoUrl?:string|null;playing?:boolean;hallSlug?:string}){
  const occupied=useMemo(()=>new Set(occupiedSeats),[occupiedSeats]);
  return <Canvas shadows dpr={[1,1.7]} camera={{position:[0,3,15],fov:64}} gl={{antialias:true,powerPreference:"high-performance"}} onCreated={({gl})=>{gl.toneMapping=THREE.ACESFilmicToneMapping;gl.toneMappingExposure=1.05;}}>
   <color attach="background" args={["#09080d"]}/><fog attach="fog" args={["#09080d",18,38]}/>
   <ambientLight intensity={.24} color="#a8b8d8"/><hemisphereLight args={["#d7e2ff","#21121c",.55]}/>
-  <Suspense fallback={null}><Environment preset="night"/><TheaterRoom occupied={occupied} videoUrl={videoUrl} playing={playing}/><Player enabled={interactive} seated={seated} joystick={joystick} seatPosition={seatPosition} onPositionChange={onPositionChange}/><ContactShadows position={[0,-.16,0]} opacity={.3} scale={22} blur={2.4} far={5}/></Suspense>
+  <Suspense fallback={null}><Environment preset="night"/><TheaterRoom occupied={occupied} videoUrl={videoUrl} playing={playing} hallSlug={hallSlug}/><Player enabled={interactive} seated={seated} joystick={joystick} seatPosition={seatPosition} onPositionChange={onPositionChange}/><ContactShadows position={[0,-.16,0]} opacity={.3} scale={22} blur={2.4} far={5}/></Suspense>
  </Canvas>
 }
