@@ -26,9 +26,7 @@ function Hall() {
         <mesh position={[-side * .35, 3.8, 0]}><sphereGeometry args={[.19, 16, 16]}/><meshStandardMaterial color="#f0d39a" emissive="#d89e4e" emissiveIntensity={1.5}/></mesh>
       </group>)}
     </group>)}
-    {[-1, 1].map(side => <group key={side} position={[side * 4.1, 0, 1.8]}>
-      {seatRows.map(({ row, col }) => <Chair key={row + "-" + col} position={[side * (col * .82), 0, -row * 1.28]}/>)}
-    </group>)}
+    {seatRows.map(({ row, col }) => <Chair key={row + "-" + col} position={[(col - 3.5) * .95 + (col >= 4 ? .35 : -.35), 0, -row * 1.28 + 1.8]}/>)}
     <mesh position={[0, .02, -6.1]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[7.2, 2.4]}/><meshStandardMaterial color="#6e354d" roughness={.7}/></mesh>
     <group position={[0, 2.6, -7.2]}>
       <mesh><boxGeometry args={[8.4, 5.2, .28]}/><meshStandardMaterial color="#bd985d" metalness={.75} roughness={.28}/></mesh>
