@@ -39,6 +39,41 @@ function WallLamp({position}:{position:[number,number,number]}){
   <pointLight position={[0,0,.35]} color="#ffbd72" intensity={2.2} distance={4}/>
  </group>
 }
+function LobbyRoom(){
+ const doors=[{x:-5.5,name:"GRAND HALL",color:"#c89a5d"},{x:0,name:"MOONLIGHT",color:"#8ca9d9"},{x:5.5,name:"ROYAL HALL",color:"#80c5a1"}];
+ return <group>
+  <mesh position={[0,-.18,0]} rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[20,28]}/><meshStandardMaterial color="#29212a" roughness={.82}/></mesh>
+  <mesh position={[0,6.2,-.2]}><boxGeometry args={[20,.4,27]}/><meshStandardMaterial color="#15131d" roughness={.9}/></mesh>
+  {[-9.6,9.6].map(x=><group key={x}><mesh position={[x,3,0]}><boxGeometry args={[.45,6,27]}/><meshStandardMaterial color="#211d28" roughness={.9}/></mesh>{[-7,-1,5,10].map(z=><WallLamp key={z} position={[x*.96,3.3,z]}/>)}</group>)}
+  {[-7,7].map(x=><group key={x} position={[x,0,1]}><mesh position={[0,2.7,0]}><cylinderGeometry args={[.38,.46,5.4,24]}/><meshStandardMaterial color="#4b3540" roughness={.7}/></mesh><mesh position={[0,5.45,0]}><torusGeometry args={[.55,.09,12,32]}/><meshStandardMaterial color="#bd955d" metalness={.65}/></mesh></group>)}
+  {/* warm ticket and concession counter */}
+  <mesh position={[0,.72,1.3]} castShadow><boxGeometry args={[9.8,1.35,1.15]}/><meshStandardMaterial color="#4a2d32" roughness={.65}/></mesh>
+  <mesh position={[0,1.43,1.3]}><boxGeometry args={[10.1,.13,1.25]}/><meshStandardMaterial color="#c59b63" metalness={.65} roughness={.3}/></mesh>
+  <mesh position={[0,2.5,1.05]}><boxGeometry args={[4.2,1.15,.16]}/><meshStandardMaterial color="#202b3d" emissive="#243e5c" emissiveIntensity={.5}/></mesh>
+  <Text position={[0,2.52,.94]} fontSize={.3} color="#f0d39a" anchorX="center">CHERA · CONCESSIONS</Text>
+  {[-3.4,0,3.4].map(x=><group key={x} position={[x,1.5,.1]}>
+    <mesh position={[0,.48,0]}><boxGeometry args={[.85,.9,.72]}/><meshStandardMaterial color="#302a32" metalness={.25}/></mesh>
+    <mesh position={[0,.98,0]}><boxGeometry args={[.82,.12,.7]}/><meshStandardMaterial color="#d3a25e" metalness={.65}/></mesh>
+    <mesh position={[0,1.42,0]}><boxGeometry args={[.55,.7,.5]}/><meshStandardMaterial color="#f0c77d" emissive="#9b6030" emissiveIntensity={.65} transparent opacity={.88}/></mesh>
+    <mesh position={[0,1.85,0]}><boxGeometry args={[.58,.12,.52]}/><meshStandardMaterial color="#7d263c" roughness={.8}/></mesh>
+    <pointLight position={[0,1.4,.4]} color="#ffcb7a" intensity={1.4} distance={3}/>
+  </group>)}
+  {/* three real hall entrances */}
+  {doors.map(d=><group key={d.name} position={[d.x,0,-7.2]}>
+    <mesh position={[0,2.25,0]}><boxGeometry args={[3.5,4.6,.4]}/><meshStandardMaterial color="#8c6745" metalness={.45} roughness={.4}/></mesh>
+    <mesh position={[0,2.15,.25]}><boxGeometry args={[2.9,4.1,.2]}/><meshStandardMaterial color="#1a1b29" roughness={.75}/></mesh>
+    <mesh position={[-1.42,2.2,.42]}><boxGeometry args={[.12,4.3,.14]}/><meshStandardMaterial color={d.color} emissive={d.color} emissiveIntensity={.55}/></mesh>
+    <mesh position={[1.42,2.2,.42]}><boxGeometry args={[.12,4.3,.14]}/><meshStandardMaterial color={d.color} emissive={d.color} emissiveIntensity={.55}/></mesh>
+    <mesh position={[0,4.45,.42]}><boxGeometry args={[3,.15,.14]}/><meshStandardMaterial color={d.color} emissive={d.color} emissiveIntensity={.7}/></mesh>
+    <mesh position={[0,3.95,.38]}><boxGeometry args={[2.4,.55,.12]}/><meshStandardMaterial color="#11131d" emissive="#101725" emissiveIntensity={.25}/></mesh>
+    <Text position={[0,3.97,.47]} fontSize={.19} color={d.color} anchorX="center">{d.name}</Text>
+    <pointLight position={[0,4.5,1]} color={d.color} intensity={3} distance={5}/>
+  </group>)}
+  <mesh position={[0,5.65,0]}><torusGeometry args={[1.1,.08,16,48]}/><meshStandardMaterial color="#c39b63" metalness={.7} emissive="#8d623b" emissiveIntensity={.4}/></mesh>
+  <pointLight position={[0,5.1,0]} color="#f3c987" intensity={4} distance={10}/>
+  <Text position={[0,4.9,5.7]} fontSize={.28} color="#e5c58d" anchorX="center">WELCOME TO CHERA</Text>
+ </group>
+}
 function VideoScreen({url,playing}:{url:string;playing:boolean}){
  const texture=useVideoTexture(url,{start:false,muted:false,playsInline:true});
  useEffect(()=>{const video=texture.image as HTMLVideoElement;if(playing){void video.play().catch(()=>{});}else video.pause();},[texture,playing]);
@@ -81,7 +116,7 @@ function TheaterRoom({occupied,videoUrl,playing,hallSlug}:{occupied:Set<string>;
   <Text position={[0,3.56,12.4]} fontSize={.14} color="#07150e">EXIT</Text>
  </group>
 }
-function Player({enabled,seated,joystick,seatPosition,onPositionChange}:{enabled:boolean;seated:boolean;joystick:{x:number;y:number};seatPosition?:[number,number];onPositionChange?:(p:{x:number;z:number})=>void}){
+function Player({enabled,seated,joystick,seatPosition,onPositionChange,inHall}:{enabled:boolean;seated:boolean;joystick:{x:number;y:number};seatPosition?:[number,number];onPositionChange?:(p:{x:number;z:number})=>void;inHall:boolean}){
  const player=useRef<THREE.Group>(null);const keys=useRef<Record<string,boolean>>({});
  const yaw=useRef(0);const pitch=useRef(-.08);const {camera,gl}=useThree();const report=useRef(0);
  useEffect(()=>{
@@ -94,7 +129,7 @@ function Player({enabled,seated,joystick,seatPosition,onPositionChange}:{enabled
   window.addEventListener("keydown",down);window.addEventListener("keyup",up);
   canvas.addEventListener("pointerdown",pointerDown);canvas.addEventListener("pointermove",pointerMove);
   return()=>{window.removeEventListener("keydown",down);window.removeEventListener("keyup",up);canvas.removeEventListener("pointerdown",pointerDown);canvas.removeEventListener("pointermove",pointerMove)};
- },[gl]);
+  const resetScene=()=>{player.current?.position.set(0,0,9);};\n  resetScene();\n  return()=>{window.removeEventListener("keydown",down);window.removeEventListener("keyup",up);canvas.removeEventListener("pointerdown",pointerDown);canvas.removeEventListener("pointermove",pointerMove)};\n },[gl,inHall]);
  useFrame((_,dt)=>{
   if(!player.current)return;
   const p=player.current.position;
@@ -105,7 +140,7 @@ function Player({enabled,seated,joystick,seatPosition,onPositionChange}:{enabled
    const side=Number(!!(k.d||k.arrowright))+Math.max(0,j.x)-Number(!!(k.a||k.arrowleft))-Math.max(0,-j.x);
    const fx=-Math.sin(yaw.current),fz=-Math.cos(yaw.current),rx=Math.cos(yaw.current),rz=-Math.sin(yaw.current);
    p.x+=(fx*forward+rx*side)*dt*4.1;p.z+=(fz*forward+rz*side)*dt*4.1;
-   p.x=THREE.MathUtils.clamp(p.x,-7.7,7.7);p.z=THREE.MathUtils.clamp(p.z,-1.4,11.4);
+   p.x=THREE.MathUtils.clamp(p.x,-7.7,7.7);p.z=THREE.MathUtils.clamp(p.z,inHall?-1.4:-9.5,11.4);
    if(forward||side)player.current.rotation.y=Math.atan2(fx*forward+rx*side,fz*forward+rz*side)+Math.PI;
   }
   report.current+=dt;if(onPositionChange&&report.current>.15){report.current=0;onPositionChange({x:p.x,z:p.z});}
@@ -123,11 +158,11 @@ function Player({enabled,seated,joystick,seatPosition,onPositionChange}:{enabled
   <mesh position={[.16,.22,0]}><capsuleGeometry args={[.1,.35,4,8]}/><meshStandardMaterial color="#202b3c"/></mesh>
  </group>
 }
-export default function FantasyWorld({interactive=true,occupiedSeats=[],seated=false,seatPosition,joystick={x:0,y:0},onPositionChange,videoUrl=null,playing=false,hallSlug="grand-hall"}:{interactive?:boolean;occupiedSeats?:string[];seated?:boolean;seatPosition?:[number,number];joystick?:{x:number;y:number};onPositionChange?:(p:{x:number;z:number})=>void;videoUrl?:string|null;playing?:boolean;hallSlug?:string}){
+export default function FantasyWorld({interactive=true,occupiedSeats=[],seated=false,seatPosition,joystick={x:0,y:0},onPositionChange,videoUrl=null,playing=false,hallSlug="grand-hall",inHall=false}:{interactive?:boolean;occupiedSeats?:string[];seated?:boolean;seatPosition?:[number,number];joystick?:{x:number;y:number};onPositionChange?:(p:{x:number;z:number})=>void;videoUrl?:string|null;playing?:boolean;hallSlug?:string;inHall?:boolean}){
  const occupied=useMemo(()=>new Set(occupiedSeats),[occupiedSeats]);
  return <Canvas shadows dpr={[1,1.7]} camera={{position:[0,3,15],fov:64}} gl={{antialias:true,powerPreference:"high-performance"}} onCreated={({gl})=>{gl.toneMapping=THREE.ACESFilmicToneMapping;gl.toneMappingExposure=1.05;}}>
   <color attach="background" args={["#09080d"]}/><fog attach="fog" args={["#09080d",18,38]}/>
   <ambientLight intensity={.24} color="#a8b8d8"/><hemisphereLight args={["#d7e2ff","#21121c",.55]}/>
-  <Suspense fallback={null}><Environment preset="night"/><TheaterRoom occupied={occupied} videoUrl={videoUrl} playing={playing} hallSlug={hallSlug}/><Player enabled={interactive} seated={seated} joystick={joystick} seatPosition={seatPosition} onPositionChange={onPositionChange}/><ContactShadows position={[0,-.16,0]} opacity={.3} scale={22} blur={2.4} far={5}/></Suspense>
+  <Suspense fallback={null}><Environment preset="night"/>{inHall?<TheaterRoom occupied={occupied} videoUrl={videoUrl} playing={playing} hallSlug={hallSlug}/>:<LobbyRoom/>}<Player enabled={interactive} seated={seated} joystick={joystick} seatPosition={seatPosition} onPositionChange={onPositionChange} inHall={inHall}/><ContactShadows position={[0,-.16,0]} opacity={.3} scale={22} blur={2.4} far={5}/></Suspense>
  </Canvas>
 }
