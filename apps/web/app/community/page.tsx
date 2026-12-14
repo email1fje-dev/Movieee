@@ -140,7 +140,7 @@ export default function CommunityPage(){
  }
  function insertEmoji(emoji:string){setBody(old=>old+emoji);setShowEmojiPicker(false)}
  function attachmentUrl(path:string){return supabase?.storage.from("chera-community-files").getPublicUrl(path).data.publicUrl||""}
-\n async function saveServerSettings(e:FormEvent){
+async function saveServerSettings(e:FormEvent){
   e.preventDefault();
   if(!supabase||!community||!isCommunityOwner||!serverName.trim())return;
   setSavingServer(true);setNotice("");
