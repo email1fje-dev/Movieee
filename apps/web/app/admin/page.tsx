@@ -8,7 +8,7 @@ type Movie = { id: string; title: string; duration_minutes: number | null; creat
 type Screening = { id: string; movie_title: string; cinema_slug: string; starts_at: string; ends_at: string; status: string };
 type Announcement = { id: string; title: string; body: string; audience: string; publish_at: string | null; published_at: string | null };
 type AdminProfile = { id: string; username: string | null; display_name: string; is_verified: boolean };
-type AdminCommunity = { id: string; name: string; slug: string; is_verified: boolean };
+type AdminCommunity = { id: string; name: string; slug: string; is_verified: boolean; owner_id: string; is_public: boolean; created_at: string };
 const halls = ["Watch Together Room"];
 
 export default function Admin() {
@@ -32,7 +32,7 @@ export default function Admin() {
   const [screenings, setScreenings] = useState<Screening[]>([]);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [profiles, setProfiles] = useState<AdminProfile[]>([]);
-  const [verifiedCommunity, setVerifiedCommunity] = useState<AdminCommunity | null>(null);
+  const [adminCommunities, setAdminCommunities] = useState<AdminCommunity[]>([]);
   const [verificationSearch, setVerificationSearch] = useState("");
   const [verificationMsg, setVerificationMsg] = useState("");
   const [loading, setLoading] = useState(true);
@@ -57,7 +57,7 @@ export default function Admin() {
       supabase.from("screenings").select("id,movie_title,cinema_slug,starts_at,ends_at,status").order("starts_at", { ascending: true }).limit(12),
       supabase.from("announcements").select("id,title,body,audience,publish_at,published_at").order("publish_at", { ascending: false }).limit(8),
       supabase.from("profiles").select("id,username,display_name,is_verified").order("display_name", { ascending: true }).limit(150),
-      supabase.from("communities").select("id,name,slug,is_verified").eq("slug", "chera-community").maybeSingle()
+      supabase.from("communities").select("id,name,slug,is_verified,owner_id,is_public,created_at").order("created_at", { ascending: false }).limit(200)
     ]);
     if (movieResult.error) setMsg(movieResult.error.message);
     if (screeningResult.error) setMsg(screeningResult.error.message);
@@ -68,7 +68,7 @@ export default function Admin() {
     setScreenings((screeningResult.data ?? []) as Screening[]);
     setAnnouncements((announcementResult.data ?? []) as Announcement[]);
     setProfiles((profileResult.data ?? []) as AdminProfile[]);
-    setVerifiedCommunity((communityResult.data ?? null) as AdminCommunity | null);
+    setAdminCommunities((communityResult.data ?? []) as AdminCommunity[]);
     setLoading(false);
   }, []);
 
@@ -243,7 +243,7 @@ export default function Admin() {
           <div className="adminStudioCards">
             <article className="adminStudioCard">
               <div className="adminStudioCardTitle"><span className="adminStudioIcon"><BadgeCheck size={19}/></span><div><h3>Community verification</h3><p>Verified server badge</p></div></div>
-              {verifiedCommunity ? <div className="adminVerifyRow"><div className="adminVerifyIdentity"><span className="adminVerifyAvatar">C</span><div><b>{verifiedCommunity.name} {verifiedCommunity.is_verified && <BadgeCheck className="adminBlueCheck" size={16} fill="currentColor"/>}</b><small>/{verifiedCommunity.slug}</small></div></div><button className={verifiedCommunity.is_verified ? "adminVerifyButton remove" : "adminVerifyButton"} disabled={busyId === "community:" + verifiedCommunity.id} onClick={() => void setCommunityVerified(verifiedCommunity.id, !verifiedCommunity.is_verified)}>{verifiedCommunity.is_verified ? "Remove badge" : "Give blue check"}</button></div> : <p className="adminStudioEmpty">CHERA Community not found.</p>}
+              {adminCommunities.length ? <div className="adminStudioRows adminVerifyList">{adminCommunities.map(c=><div className="adminVerifyRow" key={c.id}><div className="adminVerifyIdentity"><span className="adminVerifyAvatar">{(c.name||"S").slice(0,1).toUpperCase()}</span><div><b>{c.name} {c.is_verified && <BadgeCheck className="adminBlueCheck" size={16}/>}</b><small>/{c.slug} · {c.is_public ? "Public" : "Private"}</small></div></div><button className={c.is_verified ? "adminVerifyButton remove" : "adminVerifyButton"} disabled={busyId === "community:" + c.id} onClick={() => void setCommunityVerified(c.id, !c.is_verified)}>{c.is_verified ? "Remove badge" : "Give blue check"}</button></div>)}</div> : <p className="adminStudioEmpty">No communities have been created yet.</p>}
             </article>
             <article className="adminStudioCard">
               <div className="adminStudioCardTitle"><span className="adminStudioIcon"><Users size={19}/></span><div><h3>Member verification</h3><p>Search accounts and manage their badge</p></div></div>
