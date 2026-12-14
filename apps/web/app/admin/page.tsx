@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ShieldCheck, Film, CalendarClock, Megaphone, LockKeyhole, Upload, RefreshCw, Clapperboard, Users, Radio, XCircle, ArrowUpRight, LayoutDashboard, Sparkles, HardDrive, CheckCircle2 } from "lucide-react";
+import { Film, CalendarClock, Megaphone, LockKeyhole, Upload, RefreshCw, Clapperboard, Users, Radio, XCircle, ArrowUpRight, LayoutDashboard, Sparkles, HardDrive, CheckCircle2 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 
 type Movie = { id: string; title: string; duration_minutes: number | null; created_at?: string };
