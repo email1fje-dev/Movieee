@@ -110,3 +110,41 @@
 .enterHallButton span{margin-left:10px;font-size:17px}
 .returnLobbyButton{left:auto;right:18px;transform:none;background:#10121dcf;color:#f1d59a;border-color:#e8ca9166;backdrop-filter:blur(10px)}
 @media(max-width:640px){.enterHallButton{bottom:150px;padding:12px 17px}.returnLobbyButton{right:10px;bottom:145px;font-size:10px;padding:10px 12px}}
+
+
+/* CHERA mobile controls and responsive social workspace */
+.mobileJoystick{display:none;position:absolute;left:18px;bottom:22px;width:112px;height:112px;border-radius:50%;border:1px solid #e8ca9166;background:#0a1020a8;backdrop-filter:blur(8px);touch-action:none;z-index:6;align-items:center;justify-content:center}
+.joystickKnob{width:48px;height:48px;border-radius:50%;background:linear-gradient(145deg,#f1d8a5,#a77c4e);border:2px solid #fff0cf;box-shadow:0 6px 20px #0008;pointer-events:none}
+.adminEntry{color:#f3d9a5!important;border-color:#d9b97966!important}
+.socialPage{max-width:1450px;margin:0 auto;width:100%;min-width:0}
+.discordShell{background:linear-gradient(145deg,#171a28,#10131e);border-color:#ffffff18;box-shadow:0 22px 65px #0006}
+.discordRail{background:#0b0e18}
+.discordChannels{background:#171b29}
+.discordChat{background:#111522}
+.chatTop{background:#141a29}
+.emptyChat{padding:24px}
+@media(max-width:640px){
+ .mobileJoystick{display:flex;bottom:18px;left:14px;width:104px;height:104px}
+ .gameViewport:fullscreen .mobileJoystick{bottom:22px;left:18px}
+ .discordShell{height:auto;min-height:0;display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:minmax(150px,auto) minmax(300px,52vh);overflow:hidden}
+ .discordRail{grid-column:1;grid-row:1 / span 2;flex-direction:column;justify-content:flex-start;padding:12px 5px}
+ .discordChannels{grid-column:2;grid-row:1;max-height:34vh;min-height:150px;overflow:auto;border-right:0;border-bottom:1px solid #ffffff16;padding:12px}
+ .discordChat{grid-column:2;grid-row:2;min-height:300px}
+ .hubHeader{align-items:flex-start}
+ .hubHeader p{max-width:220px;line-height:1.6}
+ .hubHeader .btn{white-space:nowrap}
+ .socialPage{padding:14px 10px 32px}
+ .chatMessages{min-height:160px}
+ .theaterTopbar .adminEntry{display:none}
+}
+@media(max-width:390px){
+ .discordShell{grid-template-columns:42px minmax(0,1fr);grid-template-rows:minmax(145px,auto) minmax(280px,50vh)}
+ .discordRail{padding:9px 3px}
+ .discordChannels{padding:9px}
+ .chatTop{padding:0 9px}
+ .chatComposer{gap:5px}
+ .mobileJoystick{width:92px;height:92px}
+ .joystickKnob{width:42px;height:42px}
+}
+#chera-theater-viewport:fullscreen{height:100dvh;width:100vw;border:0;border-radius:0;touch-action:none}
+#chera-theater-viewport:fullscreen canvas{height:100dvh;touch-action:none}
