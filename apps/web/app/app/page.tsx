@@ -45,8 +45,9 @@ export default function WebApp(){
    <div className="theaterHeading"><div><div className="hubEyebrow">CHERA · IMMERSIVE CINEMA</div><h1>{t.world}</h1><p>{current?current.cinema_slug.replaceAll("-"," ").toUpperCase()+" · "+current.movie_title:t.subtitle}</p></div><div className="theaterActions"><button className="btn" onClick={toggleFullscreen}><Expand size={15}/>{t.fullscreen}</button></div></div>
    <div id="chera-theater-viewport" className="gameViewport">
     <World interactive occupiedSeats={[...occupied]} seated={seated} seatPosition={seat?[seat.x,seat.z]:undefined} joystick={joystick} onPositionChange={setPosition} videoUrl={videoUrl} playing={playing} hallSlug={hallSlug} inHall={inHall}/>
-    <div className="gameHud"><span className="hudPill">● LIVE AUDITORIUM</span><span className="hudHint">Drag to rotate · pinch to zoom</span><button className="hudExpand" onClick={toggleFullscreen}><Maximize2 size={17}/></button></div>
-    <div className="lookHint">DRAG TO ROTATE · PINCH TO ZOOM</div>
+    <div className="gameHud"><span className="hudPill">● LIVE AUDITORIUM</span><span className="hudHint">WASD / joystick · drag to look</span><button className="hudExpand" onClick={toggleFullscreen}><Maximize2 size={17}/></button></div>
+    <div className="mobileJoystick" onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);setStick(e)}} onPointerMove={e=>{if(e.buttons)setStick(e)}} onPointerUp={()=>setJoystick({x:0,y:0})} onPointerCancel={()=>setJoystick({x:0,y:0})}><div className="joystickKnob" style={{transform:"translate("+joystick.x*25+"px,"+joystick.y*25+"px)"}}/></div>
+    <div className="lookHint">WASD / DRAG TO LOOK</div>
    </div>
    <div className="theaterGrid">
     <section className="theaterPanel ticketPanel"><div className="panelTitle"><div><span className="hubEyebrow">YOUR NIGHT OUT</span><h2><Ticket size={20}/> {t.tickets}</h2></div><span className="panelIcon"><Armchair/></span></div>
