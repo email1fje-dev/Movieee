@@ -24,7 +24,7 @@ function VideoScreen({url,playing}:{url:string;playing:boolean}) {
   useEffect(()=>{const video=texture.image as HTMLVideoElement;if(playing)void video.play().catch(()=>{});else video.pause();},[texture,playing]);
   return <mesh position={[0,3.05,-9.02]} renderOrder={2}><planeGeometry args={[10.15,5.35]}/><meshBasicMaterial map={texture} toneMapped={false} side={THREE.DoubleSide}/></mesh>;
 }
-function HumanAvatar({joystick,onPositionChange,controlsRef}:{joystick:{x:number;y:number};onPositionChange?:(p:{x:number;z:number})=>void;controlsRef:React.RefObject<any>}) {
+function HumanAvatar({joystick,onPositionChange,controlsRef}:{joystick:{x:number;y:number};onPositionChange?:(p:{x:number;z:number})=>void;controlsRef:RefObject<any>}) {
   const root=useRef<THREE.Group>(null);
   const keys=useRef<Record<string,boolean>>({});
   const lastReported=useRef({x:0,z:5.5});
