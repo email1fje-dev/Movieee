@@ -4,9 +4,9 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 import { AccountPanel, DirectMessagesPanel } from "./panels";
-import { Hash, Volume2, Plus, Send, Users, Film, Languages, LogOut, Sparkles, ShieldCheck, MessageCircle, UserCircle, BadgeCheck } from "lucide-react";
+import { Hash, Volume2, Plus, Send, Users, Film, Languages, LogOut, Sparkles, ShieldCheck, MessageCircle, UserCircle, BadgeCheck, Settings, X, Save } from "lucide-react";
 
-type Community={id:string;name:string;description:string;slug:string;is_verified:boolean};
+type Community={id:string;name:string;description:string;slug:string;is_verified:boolean;is_public:boolean;owner_id:string};
 type Channel={id:string;community_id:string;name:string;channel_type:string;position:number};
 type Member={user_id:string;member_role:string;display_name?:string;username?:string;is_verified?:boolean};
 type Message={id:string;sender_id:string;body:string;created_at:string;display_name?:string;username?:string;is_verified?:boolean};
@@ -23,6 +23,11 @@ export default function CommunityPage(){
  const [body,setBody]=useState("");
  const [newChannel,setNewChannel]=useState("");
  const [showCreate,setShowCreate]=useState(false);
+ const [showServerSettings,setShowServerSettings]=useState(false);
+ const [serverName,setServerName]=useState("");
+ const [serverDescription,setServerDescription]=useState("");
+ const [serverPublic,setServerPublic]=useState(true);
+ const [savingServer,setSavingServer]=useState(false);
  const [busy,setBusy]=useState(false);
  const [loading,setLoading]=useState(true);
  const [notice,setNotice]=useState("");
@@ -53,9 +58,9 @@ export default function CommunityPage(){
   const user=session?.user;
   if(!user){router.replace("/login");return;}
   setUserId(user.id);setIsAdmin(["owner","admin"].includes(user.app_metadata?.role));
-  const {data:c,error:cError}=await supabase.from("communities").select("id,name,description,slug,is_verified").eq("slug","chera-community").single();
+  const {data:c,error:cError}=await supabase.from("communities").select("id,name,description,slug,is_verified,is_public,owner_id").eq("slug","chera-community").single();
   if(cError||!c){setNotice(cError?.message||"Community not found");setLoading(false);return;}
-  setCommunity(c as Community);
+  setCommunity(c as Community);setServerName(c.name);setServerDescription(c.description||"");setServerPublic(c.is_public);
   const [membershipResult,ch,mem]=await Promise.all([
    supabase.from("community_members").select("user_id").eq("community_id",c.id).eq("user_id",user.id).maybeSingle(),
    supabase.from("community_channels").select("id,community_id,name,channel_type,position").eq("community_id",c.id).order("position"),
@@ -99,6 +104,14 @@ export default function CommunityPage(){
   if(error)setNotice(error.message);else setBody("");
   setBusy(false);
  }
+ async function saveServerSettings(e:FormEvent){
+  e.preventDefault();
+  if(!supabase||!community||!isAdmin||!serverName.trim())return;
+  setSavingServer(true);setNotice("");
+  const {data,error}=await supabase.from("communities").update({name:serverName.trim().slice(0,60),description:serverDescription.trim().slice(0,240),is_public:serverPublic}).eq("id",community.id).select("id,name,description,slug,is_verified,is_public,owner_id").single();
+  if(error)setNotice(error.message);else{setCommunity(data as Community);setShowServerSettings(false);setNotice(text("تنظیمات سرور ذخیره شد.","Server settings saved."));}
+  setSavingServer(false);
+ }
  async function createChannel(e:FormEvent){
   e.preventDefault();const name=newChannel.trim().toLowerCase().replace(/[^a-z0-9-]/g,"-").replace(/-+/g,"-");
   if(!supabase||!community||!name||!isAdmin)return;
@@ -114,29 +127,30 @@ export default function CommunityPage(){
  return <main className={"communityPage "+(languageSwitching?"languageSwitching":"")} dir={fa?"rtl":"ltr"}>
   <header className="communityTop"><a className="communityBrand" href="/"><span>✦</span> CHERA <small>COMMUNITY</small></a><div className="communityTopActions"><button type="button" className="communityBack" onClick={()=>setActivePanel("messages")}><MessageCircle size={15}/>{text("پیام‌ها","Messages")}</button><button type="button" className="communityBack" onClick={()=>setActivePanel("settings")}><UserCircle size={15}/>{text("تنظیمات","Settings")}</button><a href="/app" className="communityBack"><Film size={15}/>{text("اتاق تماشا","Watch room")}</a>{isAdmin&&<a href="/admin" className="communityBack"><ShieldCheck size={15}/>{text("مدیریت","Admin")}</a>}<button className="communityIcon" onClick={()=>{setLanguageSwitching(true);setLang(fa?"en":"fa");window.setTimeout(()=>setLanguageSwitching(false),720)}} aria-label="Language"><Languages size={17}/></button><button className="communityIcon" onClick={()=>void signOut()} aria-label="Sign out"><LogOut size={17}/></button></div></header>
   <div className={"communityWorkspace "+(mobilePane==="chat"?"mobileChat":"mobileChannels")+(serverSwitching?" serverSwitching":"")} dir="ltr">
-   <aside className="communityServers"><button className="communityDmButton" type="button" onClick={()=>setActivePanel("messages")} aria-label={text("پیام‌های خصوصی","Direct messages")} title={text("پیام‌های خصوصی","Direct messages")}><MessageCircle size={20}/></button><i/><a className="communityServerHome" href="/app"><Film size={21}/></a><i/><button className="communityServer active" type="button" title="CHERA Community" aria-label="Switch to CHERA Community" onClick={switchToCommunity}>C</button><button className="communityServer add" title="More communities"><Plus size={19}/></button></aside>
+   <aside className="communityServers"><button className="communityDmButton" type="button" onClick={()=>setActivePanel("messages")} aria-label={text("پیام‌های خصوصی","Direct messages")} title={text("پیام‌های خصوصی","Direct messages")}><MessageCircle size={20}/></button><i/><a className="communityServerHome" href="/app"><Film size={21}/></a><i/><button className="communityServer active" type="button" title="CHERA Community" aria-label="Switch to CHERA Community" onClick={switchToCommunity}>C</button>{isAdmin&&<button className="communityServerGear" type="button" title={text("تنظیمات سرور","Server settings")} aria-label={text("تنظیمات سرور","Server settings")} onClick={()=>setShowServerSettings(v=>!v)}><Settings size={17}/></button>}<button className="communityServer add" title="More communities"><Plus size={19}/></button></aside>
    <aside className="communityChannels" dir={fa?"rtl":"ltr"}>
-    <div className="communityServerHead"><div><strong>{community?.name||"CHERA Community"} {community?.is_verified&&<BadgeCheck className="cheraVerifiedBadge" size={16} fill="currentColor" aria-label="Verified community"/>}</strong><small>{text("فضای رسمی تماشاگرها","Official viewer space")}</small></div><Sparkles size={17}/></div>
+    <div className="communityServerHead"><div><strong>{community?.name||"CHERA Community"} {community?.is_verified&&<BadgeCheck className="cheraVerifiedBadge" size={16} aria-label="Verified community"/>}</strong><small>{text("فضای رسمی تماشاگرها","Official viewer space")}</small></div><Sparkles size={17}/></div>
     <div className="communityWelcome"><span>{text("به جمع ما خوش اومدی","WELCOME IN")}</span><p>{community?.description}</p></div>
     <div className="communitySectionLabel">{text("کانال‌های متنی","TEXT CHANNELS")}{isAdmin&&<button onClick={()=>setShowCreate(v=>!v)} aria-label="Create channel"><Plus size={15}/></button>}</div>
     {channels.filter(c=>c.channel_type==="text").map(c=><button key={c.id} className={"communityChannel "+(channelId===c.id?"selected":"")} onClick={()=>{setChannelId(c.id);setMobilePane("chat")}}><Hash size={16}/><span>{c.name}</span></button>)}
     <div className="communitySectionLabel">{text("اتاق‌های صوتی","VOICE ROOMS")}</div>
     {channels.filter(c=>c.channel_type==="voice").map(c=><div key={c.id} className="communityChannel voice"><Volume2 size={16}/><span>{c.name}</span><small>{text("به‌زودی","SOON")}</small></div>)}
     {showCreate&&<form className="communityCreate" onSubmit={e=>void createChannel(e)}><input value={newChannel} onChange={e=>setNewChannel(e.target.value)} placeholder={text("نام کانال","channel-name")} maxLength={32}/><button disabled={!newChannel.trim()}><Plus size={14}/></button></form>}
-    <button className="communityProfile" type="button" onClick={()=>setActivePanel("settings")}><div className="communityAvatar">{(members.find(m=>m.user_id===userId)?.display_name||"Y").slice(0,1).toUpperCase()}</div><div><strong>{members.find(m=>m.user_id===userId)?.display_name||text("شما","You")} {members.find(m=>m.user_id===userId)?.is_verified&&<BadgeCheck className="cheraVerifiedBadge" size={14} fill="currentColor" aria-label="Verified user"/>}</strong><small>{text("عضو کامیونیتی","Community member")}</small></div><span className="communityOnlineDot"/></button>
+    <button className="communityProfile" type="button" onClick={()=>setActivePanel("settings")}><div className="communityAvatar">{(members.find(m=>m.user_id===userId)?.display_name||"Y").slice(0,1).toUpperCase()}</div><div><strong>{members.find(m=>m.user_id===userId)?.display_name||text("شما","You")} {members.find(m=>m.user_id===userId)?.is_verified&&<BadgeCheck className="cheraVerifiedBadge" size={14} aria-label="Verified user"/>}</strong><small>{text("عضو کامیونیتی","Community member")}</small></div><span className="communityOnlineDot"/></button>
    </aside>
    <section className="communityChat" dir={fa?"rtl":"ltr"}>
     <div className="communityChatTop"><div><button className="communityMobileBack" type="button" onClick={()=>setMobilePane("channels")} aria-label={text("بازگشت به کانال‌ها","Back to channels")}><span>‹</span></button><div className="communityHash"><Hash size={21}/></div><div><h1>{current?.name||"general"}</h1><p>{text("گفت‌وگوی زنده‌ی اعضای CHERA","A live chat for the CHERA community")}</p></div></div><div className="communityChatStats"><Users size={16}/>{members.length} {text("عضو","members")}</div></div>
     <div className="communityTopic"><Sparkles size={15}/>{text("اینجا درباره فیلم‌ها، اکران‌های بعدی و پیشنهادهای تماشا صحبت کنید.","Talk movies, upcoming premieres and what everyone should watch next.")}</div>
     <div className="communityMessages">
      <div className="communityChannelIntro"><div className="communityBigHash"><Hash size={30}/></div><h2>{current?.name||"general"}</h2><p>{text("این شروع کانال است. اولین پیام را بفرست!","This is the beginning of this channel. Send the first message!")}</p></div>
-     {messages.map(m=><article className="communityMessage" key={m.id}><div className="communityMessageAvatar">{(m.display_name||m.username||"U").slice(0,1).toUpperCase()}</div><div className="communityMessageContent"><div><strong>{m.display_name||m.username||(m.sender_id===userId?text("شما","You"):text("عضو","Member"))} {m.is_verified&&<BadgeCheck className="cheraVerifiedBadge" size={14} fill="currentColor" aria-label="Verified user"/>}</strong><time>{new Date(m.created_at).toLocaleString()}</time></div><p>{m.body}</p></div></article>)}
+     {messages.map(m=><article className="communityMessage" key={m.id}><div className="communityMessageAvatar">{(m.display_name||m.username||"U").slice(0,1).toUpperCase()}</div><div className="communityMessageContent"><div><strong>{m.display_name||m.username||(m.sender_id===userId?text("شما","You"):text("عضو","Member"))} {m.is_verified&&<BadgeCheck className="cheraVerifiedBadge" size={14} aria-label="Verified user"/>}</strong><time>{new Date(m.created_at).toLocaleString()}</time></div><p>{m.body}</p></div></article>)}
     </div>
     <form className="communityComposer" onSubmit={e=>void send(e)}><span><Hash size={18}/></span><input value={body} onChange={e=>setBody(e.target.value)} maxLength={2000} placeholder={text("پیام در #"+(current?.name||"general"),"Message #"+(current?.name||"general"))}/><button disabled={!body.trim()||busy} aria-label="Send"><Send size={18}/></button></form>
     {notice&&<p className="communityNotice">{notice}</p>}
    </section>
    <aside className="communityMembers"><div className="communityMembersHead"><strong>{text("اعضا","MEMBERS")}</strong><span>{members.length}</span></div><div className="communityMemberGroup">{text("اعضای کامیونیتی","COMMUNITY MEMBERS")}</div>{sortedMembers.map(m=><div className="communityMember" key={m.user_id}><div className="communityAvatar">{(m.display_name||m.username||"U").slice(0,1).toUpperCase()}</div><div><strong>{m.display_name||m.username||"Viewer"} {m.is_verified&&<BadgeCheck className="cheraVerifiedBadge" size={14} fill="currentColor" aria-label="Verified user"/>}</strong><small>{roleLabel(m.member_role)}</small></div><i/></div>)}</aside>
   </div>
+  {showServerSettings&&<div className="communityServerSettingsLayer" dir={fa?"rtl":"ltr"}><form className="communityServerSettings" onSubmit={e=>void saveServerSettings(e)}><header><div><small>CHERA · SERVER CONTROL</small><h2>{text("تنظیمات سرور","Server settings")}</h2></div><button type="button" onClick={()=>setShowServerSettings(false)} aria-label="Close"><X size={18}/></button></header><label>{text("نام سرور","Server name")}<input value={serverName} onChange={e=>setServerName(e.target.value)} maxLength={60} required/></label><label>{text("توضیحات سرور","Server description")}<textarea value={serverDescription} onChange={e=>setServerDescription(e.target.value)} maxLength={240}/></label><label className="communityServerVisibility"><span><b>{text("سرور عمومی","Public server")}</b><small>{text("اعضا می‌توانند سرور را پیدا کنند.","Allow members to discover this server.")}</small></span><input type="checkbox" checked={serverPublic} onChange={e=>setServerPublic(e.target.checked)}/></label><button className="communityServerSave" disabled={savingServer||!serverName.trim()}><Save size={16}/>{savingServer?text("در حال ذخیره…","Saving…"):text("ذخیره تنظیمات","Save changes")}</button></form></div>}
   {activePanel&&<div className={"communityPanelLayer "+(activePanel==="messages"?"messagesLayer":"settingsLayer")} key={activePanel}>{activePanel==="settings"?<AccountPanel onClose={()=>setActivePanel(null)}/>:<DirectMessagesPanel onClose={()=>setActivePanel(null)}/>}</div>}
  </main>;
 }
