@@ -17,6 +17,7 @@ const fmt = (seconds:number) => {
 export default function WatchTogetherPage(){
   const router=useRouter();
   const videoRef=useRef<HTMLVideoElement>(null);
+  const autoStartedRef=useRef("");
   const chatEndRef=useRef<HTMLDivElement>(null);
   const [userId,setUserId]=useState("");
   const [email,setEmail]=useState("");
@@ -157,6 +158,18 @@ export default function WatchTogetherPage(){
   async function commitSeek(){
     const v=videoRef.current;if(v&&isAdmin)await publishState(!!watch?.is_playing,v.currentTime);
   }
+
+  useEffect(()=>{
+    if(!supabase||!isAdmin||!current||current.status!=="scheduled"||remaining>0||autoStartedRef.current===current.id)return;
+    autoStartedRef.current=current.id;
+    void (async()=>{
+      const {error}=await supabase!.from("screenings").update({status:"live"}).eq("id",current.id);
+      if(error){setNotice(error.message);return;}
+      const payload={screening_id:current.id,media_time_seconds:0,is_playing:true,updated_by:userId,updated_at:new Date().toISOString()};
+      const {error:stateError}=await supabase!.from("screening_watch_state").upsert(payload,{onConflict:"screening_id"});
+      if(stateError)setNotice(stateError.message);else setWatch(payload as WatchState);
+    })();
+  },[current?.id,current?.status,remaining,isAdmin,userId]);
 
   async function sendMessage(e:FormEvent){
     e.preventDefault();
