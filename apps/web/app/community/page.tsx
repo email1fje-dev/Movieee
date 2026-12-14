@@ -3,7 +3,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
-import { Hash, Volume2, Plus, Send, Users, Compass, MessageCircle, Film, ArrowLeft, Languages, LogOut, Sparkles, ShieldCheck } from "lucide-react";
+import { Hash, Volume2, Plus, Send, Users, Film, Languages, LogOut, Sparkles, ShieldCheck } from "lucide-react";
 
 type Community={id:string;name:string;description:string;slug:string};
 type Channel={id:string;community_id:string;name:string;channel_type:string;position:number};
