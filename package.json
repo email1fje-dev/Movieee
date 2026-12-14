@@ -8,6 +8,6 @@
     "dev:mobile": "pnpm --filter @movieee/mobile start",
     "build:web": "pnpm --filter @movieee/web build",
     "typecheck:web": "pnpm --filter @movieee/web typecheck",
-    "start:web": "pnpm --filter @movieee/web start -- --hostname 0.0.0.0"
+    "start:web": "pnpm --filter @movieee/web start"
   }
 }
