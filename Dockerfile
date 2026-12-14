@@ -13,7 +13,7 @@ RUN pnpm install --no-frozen-lockfile
 
 # Build the Next.js website and web app.
 COPY . .
-RUN pnpm --filter @movieee/web build
+RUN pnpm --filter @chera/web build
 
 ENV NODE_ENV=production
 EXPOSE 3000
