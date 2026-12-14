@@ -1,22 +1,22 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 import { ArrowLeft, Search, Send, MessageCircle, UserCircle, Users } from "lucide-react";
 
 type Profile={id:string;username:string|null;display_name:string|null;bio?:string|null;is_verified?:boolean};
-type DM={id:string;sender_id:string;recipient_id:string;body:string;created_at:string};
+type DM={id:string;sender_id:string;recipient_id:string;body:string;created_at:string;community_id:string|null};
 
 export default function MessagesPage(){
- const router=useRouter();const params=useSearchParams();
+ const router=useRouter();
  const [uid,setUid]=useState("");const [people,setPeople]=useState<Profile[]>([]);const [threads,setThreads]=useState<DM[]>([]);
  const [active,setActive]=useState<Profile|null>(null);const [items,setItems]=useState<DM[]>([]);
  const [search,setSearch]=useState("");const [body,setBody]=useState("");const [busy,setBusy]=useState(false);const [notice,setNotice]=useState("");const [mobileChat,setMobileChat]=useState(false);
  const loadPeople=useCallback(async(id:string)=>{if(!supabase)return;const {data,error}=await supabase.from("profiles").select("id,username,display_name,bio,is_verified").neq("id",id).order("display_name").limit(200);if(error){setNotice(error.message);return}setPeople((data??[]) as Profile[])},[]);
- const loadThreads=useCallback(async(id:string)=>{if(!supabase)return;const {data,error}=await supabase.from("messages").select("id,sender_id,recipient_id,body,created_at").is("community_id",null).or("sender_id.eq."+id+",recipient_id.eq."+id).order("created_at",{ascending:false}).limit(250);if(error){setNotice(error.message);return}setThreads((data??[]) as DM[])},[]);
+ const loadThreads=useCallback(async(id:string)=>{if(!supabase)return;const {data,error}=await supabase.from("messages").select("id,sender_id,recipient_id,body,created_at,community_id").is("community_id",null).or("sender_id.eq."+id+",recipient_id.eq."+id).order("created_at",{ascending:false}).limit(250);if(error){setNotice(error.message);return}setThreads((data??[]) as DM[])},[]);
  const loadChat=useCallback(async(id:string,other:string)=>{if(!supabase)return;const filter="and(sender_id.eq."+id+",recipient_id.eq."+other+"),and(sender_id.eq."+other+",recipient_id.eq."+id+")";const {data,error}=await supabase.from("messages").select("id,sender_id,recipient_id,body,created_at").is("community_id",null).or(filter).order("created_at",{ascending:true}).limit(250);if(error){setNotice(error.message);return}setItems((data??[]) as DM[])},[]);
- useEffect(()=>{let alive=true;(async()=>{if(!supabase){router.replace("/login");return}const {data:{user}}=await supabase.auth.getUser();if(!user){router.replace("/login");return}if(!alive)return;setUid(user.id);await Promise.all([loadPeople(user.id),loadThreads(user.id)]);const target=params.get("user");if(target){const {data}=await supabase.from("profiles").select("id,username,display_name,bio,is_verified").eq("id",target).maybeSingle();if(data&&alive){setActive(data as Profile);setMobileChat(true);await loadChat(user.id,target)}}})();return()=>{alive=false}},[router,params,loadPeople,loadThreads,loadChat]);
+ useEffect(()=>{let alive=true;(async()=>{if(!supabase){router.replace("/login");return}const {data:{user}}=await supabase.auth.getUser();if(!user){router.replace("/login");return}if(!alive)return;setUid(user.id);await Promise.all([loadPeople(user.id),loadThreads(user.id)]);const target=new URLSearchParams(window.location.search).get("user");if(target){const {data}=await supabase.from("profiles").select("id,username,display_name,bio,is_verified").eq("id",target).maybeSingle();if(data&&alive){setActive(data as Profile);setMobileChat(true);await loadChat(user.id,target)}}})();return()=>{alive=false}},[router,loadPeople,loadThreads,loadChat]);
  useEffect(()=>{if(!supabase||!uid)return;const ch=supabase.channel("chera-direct-messages-"+uid).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages"},p=>{const m=p.new as DM;if(m.community_id===null&&(m.sender_id===uid||m.recipient_id===uid)){void loadThreads(uid);if(active&&(m.sender_id===active.id||m.recipient_id===active.id))void loadChat(uid,active.id)}}).subscribe();return()=>{void supabase!.removeChannel(ch)}},[uid,active,loadThreads,loadChat]);
  async function openPerson(p:Profile){setActive(p);setMobileChat(true);setNotice("");if(uid)await loadChat(uid,p.id)}
  async function send(e:FormEvent){e.preventDefault();const clean=body.trim();if(!supabase||!uid||!active||!clean||busy)return;setBusy(true);const {data,error}=await supabase.from("messages").insert({community_id:null,channel_id:null,sender_id:uid,recipient_id:active.id,body:clean}).select("id,sender_id,recipient_id,body,created_at").single();if(error)setNotice(error.message);else{setItems(old=>[...old,data as DM]);setBody("");void loadThreads(uid)}setBusy(false)}
