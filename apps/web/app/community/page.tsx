@@ -4,12 +4,12 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 import { AccountPanel, DirectMessagesPanel } from "./panels";
-import { Hash, Volume2, Plus, Send, Users, Film, Languages, LogOut, Sparkles, ShieldCheck, MessageCircle, UserCircle, BadgeCheck, Settings, X, Save, Compass, Camera, Crown, UserRound } from "lucide-react";
+import { Hash, Volume2, Plus, Send, Users, Film, Languages, LogOut, Sparkles, ShieldCheck, MessageCircle, UserCircle, BadgeCheck, Settings, X, Save, Compass, Camera, Crown, UserRound, Smile, Paperclip, FileText, Play } from "lucide-react";
 
 type Community={id:string;name:string;description:string;slug:string;is_verified:boolean;is_public:boolean;owner_id:string;created_at?:string};
 type Channel={id:string;community_id:string;name:string;channel_type:string;position:number};
 type Member={user_id:string;member_role:string;display_name?:string;username?:string;is_verified?:boolean;avatar_path?:string};
-type Message={id:string;sender_id:string;body:string;created_at:string;display_name?:string;username?:string;is_verified?:boolean;avatar_path?:string};
+type Message={id:string;sender_id:string;body:string;created_at:string;display_name?:string;username?:string;is_verified?:boolean;avatar_path?:string;attachment_path?:string|null;attachment_name?:string|null;attachment_type?:string|null;attachment_size?:number|null};
 type PublicProfile={id:string;username:string|null;display_name:string|null;bio:string|null;avatar_path:string|null;is_verified:boolean};
 
 export default function CommunityPage(){
@@ -32,6 +32,10 @@ export default function CommunityPage(){
  const [members,setMembers]=useState<Member[]>([]);
  const [messages,setMessages]=useState<Message[]>([]);
  const [body,setBody]=useState("");
+ const [showEmojiPicker,setShowEmojiPicker]=useState(false);
+ const [uploadingFile,setUploadingFile]=useState(false);
+ const [fileInputKey,setFileInputKey]=useState(0);
+ const emojiChoices=["😀","😂","🥹","😍","🤩","😎","😭","🥳","😊","😉","❤️","🧡","💛","💚","💙","💜","✨","🔥","🎬","🍿","👏","🙌","👍","👎","🤔","😴","💀","🎉","⭐","🌙","☕","🐱"];
  const [newChannel,setNewChannel]=useState("");
  const [showCreate,setShowCreate]=useState(false);
  const [showServerSettings,setShowServerSettings]=useState(false);
@@ -54,7 +58,7 @@ export default function CommunityPage(){
 
  const loadMessages=useCallback(async(cid:string)=>{
   if(!supabase||!community)return;
-  const {data,error}=await supabase.from("messages").select("id,sender_id,body,created_at").eq("community_id",community.id).eq("channel_id",cid).order("created_at",{ascending:true}).limit(150);
+  const {data,error}=await supabase.from("messages").select("id,sender_id,body,created_at,attachment_path,attachment_name,attachment_type,attachment_size").eq("community_id",community.id).eq("channel_id",cid).order("created_at",{ascending:true}).limit(150);
   if(error){setNotice(error.message);return;}
   const rows=(data??[]) as Message[];
   const ids=[...new Set(rows.map(m=>m.sender_id))];
@@ -116,11 +120,27 @@ export default function CommunityPage(){
   e.preventDefault();const clean=body.trim();
   if(!supabase||!community||!channelId||!clean||busy)return;
   setBusy(true);
-  const {data,error}=await supabase.from("messages").insert({community_id:community.id,channel_id:channelId,sender_id:userId,body:clean}).select("id,sender_id,body,created_at").single();
+  const {data,error}=await supabase.from("messages").insert({community_id:community.id,channel_id:channelId,sender_id:userId,body:clean}).select("id,sender_id,body,created_at,attachment_path,attachment_name,attachment_type,attachment_size").single();
   if(error)setNotice(error.message);else{setBody("");if(data)setMessages(old=>old.some(m=>m.id===data.id)?old:[...old,{...data,display_name:members.find(m=>m.user_id===userId)?.display_name,username:members.find(m=>m.user_id===userId)?.username}]);}
   setBusy(false);
  }
- async function saveServerSettings(e:FormEvent){
+
+ async function uploadChannelFile(file:File){
+  if(!supabase||!community||!channelId||!userId||uploadingFile)return;
+  if(file.size>50*1024*1024){setNotice(text("حداکثر حجم فایل ۵۰ مگابایت است.","Maximum file size is 50 MB."));return}
+  setUploadingFile(true);setNotice("");
+  const safeName=file.name.replace(/[^\p{L}\p{N}._-]+/gu,"-").slice(-100)||"attachment";
+  const path=community.id+"/"+channelId+"/"+userId+"/"+crypto.randomUUID()+"-"+safeName;
+  const {error:uploadError}=await supabase.storage.from("chera-community-files").upload(path,file,{contentType:file.type||"application/octet-stream",upsert:false});
+  if(uploadError){setNotice(uploadError.message);setUploadingFile(false);return}
+  const {data,error}=await supabase.from("messages").insert({community_id:community.id,channel_id:channelId,sender_id:userId,body:"",attachment_path:path,attachment_name:file.name,attachment_type:file.type||"application/octet-stream",attachment_size:file.size}).select("id,sender_id,body,created_at,attachment_path,attachment_name,attachment_type,attachment_size").single();
+  if(error){setNotice(error.message);await supabase.storage.from("chera-community-files").remove([path])}
+  else if(data){setMessages(old=>old.some(m=>m.id===data.id)?old:[...old,{...data,display_name:members.find(m=>m.user_id===userId)?.display_name,username:members.find(m=>m.user_id===userId)?.username}])}
+  setUploadingFile(false);setFileInputKey(x=>x+1);
+ }
+ function insertEmoji(emoji:string){setBody(old=>old+emoji);setShowEmojiPicker(false)}
+ function attachmentUrl(path:string){return supabase?.storage.from("chera-community-files").getPublicUrl(path).data.publicUrl||""}
+\n async function saveServerSettings(e:FormEvent){
   e.preventDefault();
   if(!supabase||!community||!isCommunityOwner||!serverName.trim())return;
   setSavingServer(true);setNotice("");
@@ -195,9 +215,9 @@ export default function CommunityPage(){
     <div className="communityTopic"><Sparkles size={15}/>{text("اینجا درباره فیلم‌ها، اکران‌های بعدی و پیشنهادهای تماشا صحبت کنید.","Talk movies, upcoming premieres and what everyone should watch next.")}</div>
     <div className="communityMessages">
      <div className="communityChannelIntro"><div className="communityBigHash"><Hash size={30}/></div><h2>{current?.name||"general"}</h2><p>{text("این شروع کانال است. اولین پیام را بفرست!","This is the beginning of this channel. Send the first message!")}</p></div>
-     {messages.map(m=><article className="communityMessage" key={m.id}><button type="button" className="communityMessageAvatar" onClick={()=>void showProfile(m.sender_id)}>{m.avatar_path?<img src={supabase?.storage.from("avatars").getPublicUrl(m.avatar_path).data.publicUrl} alt=""/>:(m.display_name||m.username||"U").slice(0,1).toUpperCase()}</button><div className="communityMessageContent"><div><button type="button" className="communityMessageProfileLink" onClick={()=>void showProfile(m.sender_id)}><strong>{m.display_name||m.username||(m.sender_id===userId?text("شما","You"):text("عضو","Member"))} {m.is_verified&&<BadgeCheck className="cheraVerifiedBadge" size={14} aria-label="Verified user"/>}</strong></button><time>{new Date(m.created_at).toLocaleString()}</time></div><p>{m.body}</p></div></article>)}
+     {messages.map(m=><article className="communityMessage" key={m.id}><button type="button" className="communityMessageAvatar" onClick={()=>void showProfile(m.sender_id)}>{m.avatar_path?<img src={supabase?.storage.from("avatars").getPublicUrl(m.avatar_path).data.publicUrl} alt=""/>:(m.display_name||m.username||"U").slice(0,1).toUpperCase()}</button><div className="communityMessageContent"><div><button type="button" className="communityMessageProfileLink" onClick={()=>void showProfile(m.sender_id)}><strong>{m.display_name||m.username||(m.sender_id===userId?text("شما","You"):text("عضو","Member"))} {m.is_verified&&<BadgeCheck className="cheraVerifiedBadge" size={14} aria-label="Verified user"/>}</strong></button><time>{new Date(m.created_at).toLocaleString()}</time></div><>{m.body&&<p>{m.body}</p>}{m.attachment_path&&<div className="communityAttachmentCard">{m.attachment_type?.startsWith("video/")?<div className="communityVideoFrame"><video controls playsInline preload="metadata" src={attachmentUrl(m.attachment_path)} aria-label={m.attachment_name||"Shared video"}/></div>:m.attachment_type?.startsWith("image/")?<a className="communityImageAttachment" href={attachmentUrl(m.attachment_path)} target="_blank" rel="noreferrer"><img src={attachmentUrl(m.attachment_path)} alt={m.attachment_name||"Shared image"}/></a>:m.attachment_type?.startsWith("audio/")?<audio className="communityAudioAttachment" controls src={attachmentUrl(m.attachment_path)}/>:<a className="communityFileAttachment" href={attachmentUrl(m.attachment_path)} target="_blank" rel="noreferrer" download={m.attachment_name||undefined}><FileText size={22}/><span><b>{m.attachment_name||"File"}</b><small>{m.attachment_size?Math.max(1,Math.round(m.attachment_size/1024))+" KB":"Attachment"}</small></span><Play size={15}/></a>}</div>}</></div></article>)}
     </div>
-    <form className="communityComposer" onSubmit={e=>void send(e)}><span><Hash size={18}/></span><input value={body} onChange={e=>setBody(e.target.value)} maxLength={2000} placeholder={text("پیام در #"+(current?.name||"general"),"Message #"+(current?.name||"general"))}/><button disabled={!body.trim()||busy} aria-label="Send"><Send size={18}/></button></form>
+    <form className="communityComposer" onSubmit={e=>void send(e)}><span className="communityComposerHash"><Hash size={18}/></span><input value={body} onChange={e=>setBody(e.target.value)} maxLength={2000} placeholder={uploadingFile?text("در حال ارسال فایل…","Uploading file…"):text("پیام در #"+(current?.name||"general"),"Message #"+(current?.name||"general"))}/><div className="communityComposerTools"><div className="communityEmojiWrap"><button type="button" className="communityToolButton" aria-label={text("انتخاب ایموجی","Choose emoji")} onClick={()=>setShowEmojiPicker(v=>!v)}><Smile size={19}/></button>{showEmojiPicker&&<div className="communityEmojiPicker" dir="ltr"><div className="communityEmojiPickerHead">{text("ایموجی‌ها","EMOJI")}</div><div className="communityEmojiGrid">{emojiChoices.map((emoji,i)=><button type="button" key={i} onClick={()=>insertEmoji(emoji)}>{emoji}</button>)}</div></div>}</div><label className={"communityToolButton communityFileButton "+(uploadingFile?"isUploading":"")} title={text("ارسال فایل","Attach file")}><input key={fileInputKey} type="file" onChange={e=>{const f=e.target.files?.[0];if(f)void uploadChannelFile(f)}} disabled={uploadingFile}/><Plus size={20}/></label></div><button className="communitySendButton" disabled={(!body.trim()&&uploadingFile)||!body.trim()||busy} aria-label="Send"><Send size={18}/></button></form>
     {notice&&<p className="communityNotice">{notice}</p>}
    </section>
    <aside className="communityMembers"><div className="communityMembersHead"><strong>{text("اعضا","MEMBERS")}</strong><span>{members.length}</span></div><div className="communityMemberGroup">{text("اعضای کامیونیتی","COMMUNITY MEMBERS")}</div>{sortedMembers.map(m=><div className="communityMember" key={m.user_id}><button type="button" className="communityAvatar" onClick={()=>void showProfile(m.user_id)}>{m.avatar_path?<img src={supabase?.storage.from("avatars").getPublicUrl(m.avatar_path).data.publicUrl} alt=""/>:(m.display_name||m.username||"U").slice(0,1).toUpperCase()}</button><div><button type="button" className="communityMessageProfileLink" onClick={()=>void showProfile(m.user_id)}><strong>{m.display_name||m.username||"Viewer"} {m.is_verified&&<BadgeCheck className="cheraVerifiedBadge" size={17} strokeWidth={2.8} aria-label="Verified user"/>}</strong></button><small>{roleLabel(m.member_role)}</small></div><i/></div>)}</aside>
