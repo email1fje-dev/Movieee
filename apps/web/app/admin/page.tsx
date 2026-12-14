@@ -8,7 +8,7 @@ type Movie = { id: string; title: string; duration_minutes: number | null; creat
 type Screening = { id: string; movie_title: string; cinema_slug: string; starts_at: string; ends_at: string; status: string };
 type Announcement = { id: string; title: string; body: string; audience: string; publish_at: string | null; published_at: string | null };
 
-const halls = ["Grand Hall", "Moonlight Hall", "Royal Hall"];
+const halls = ["Watch Together Room"];
 const field = "field";
 
 export default function Admin() {
@@ -135,7 +135,7 @@ export default function Admin() {
 
   return <main className="adminShell"><div className="adminWrap">
     <div className="adminTop"><a className="brand" href="/"><span className="mark">✦</span>CHERA <ShieldCheck color="#72a9e8" /></a><div style={{ display: "flex", gap: 10, alignItems: "center" }}><span className="adminTag">OWNER ACCESS</span><button className="btn" onClick={() => void refresh()} disabled={loading}><RefreshCw size={15}/> Refresh</button><a className="btn" href="/app">Open cinema ↗</a></div></div>
-    <section className="adminHero"><p style={{ color: "#e9c987", letterSpacing: ".18em", fontSize: 11, margin: 0 }}>CHERA · CONTROL ROOM</p><h1 style={{ fontSize: "clamp(34px,5vw,54px)", margin: "13px 0 8px" }}>Premiere Control</h1><p style={{ color: "#c0ccdc", maxWidth: 650, lineHeight: 1.8, margin: 0 }}>Your cinema, your schedule. Manage the movie library, upcoming premieres and messages from one place.</p>
+    <section className="adminHero"><p style={{ color: "#e9c987", letterSpacing: ".18em", fontSize: 11, margin: 0 }}>CHERA · CONTROL ROOM</p><h1 style={{ fontSize: "clamp(34px,5vw,54px)", margin: "13px 0 8px" }}>Premiere Control</h1><p style={{ color: "#c0ccdc", maxWidth: 650, lineHeight: 1.8, margin: 0 }}>One shared room for everyone. Upload a film, schedule the countdown, then watch together with synchronized playback and live chat.</p>
       <div className="adminStats"><div className="adminStat"><Film size={18} color="#e9c987"/><strong>{movies.length}</strong><small>Recent movies</small></div><div className="adminStat"><Radio size={18} color="#e9c987"/><strong>{liveCount}</strong><small>Live screenings</small></div><div className="adminStat"><CalendarClock size={18} color="#e9c987"/><strong>{upcomingCount}</strong><small>Upcoming premieres</small></div></div>
     </section>
     <div className="adminGrid">
@@ -146,7 +146,7 @@ export default function Admin() {
         <label>Poster image<input className={field} type="file" accept="image/png,image/jpeg,image/webp" onChange={e => setPosterFile(e.target.files?.[0] ?? null)}/></label>
         <button className="btn primary" style={{ marginTop: 10 }} onClick={() => void uploadMovie()}><Upload size={15}/> Upload movie</button>{uploadMsg && <p role="status">{uploadMsg}</p>}
       </section>
-      <section className="adminPanel"><h2><CalendarClock size={19} style={{ verticalAlign: "middle", color: "#e9c987" }}/> Schedule a premiere</h2><p>Choose a hall and set the opening time for your next screening.</p>
+      <section className="adminPanel"><h2><CalendarClock size={19} style={{ verticalAlign: "middle", color: "#e9c987" }}/> Schedule a premiere</h2><p>Choose a film and set the shared room start time.</p>
         <label>Movie from library<select className={field} value={selectedMovieId} onChange={e => setSelectedMovieId(e.target.value)}><option value="">Choose an uploaded movie</option>{movies.map(m => <option key={m.id} value={m.id}>{m.title}</option>)}</select></label>
         <label>Cinema hall<select className={field} value={hall} onChange={e => setHall(e.target.value)}>{halls.map(h => <option key={h}>{h}</option>)}</select></label>
         <label>Start time<input className={field} type="datetime-local" value={starts} onChange={e => setStarts(e.target.value)}/></label>
