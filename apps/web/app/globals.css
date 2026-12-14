@@ -148,3 +148,67 @@
 }
 #chera-theater-viewport:fullscreen{height:100dvh;width:100vw;border:0;border-radius:0;touch-action:none}
 #chera-theater-viewport:fullscreen canvas{height:100dvh;touch-action:none}
+
+
+/* CHERA Watch Together — flat shared-screen experience */
+.watchApp{min-height:100vh;background:radial-gradient(ellipse at 12% -10%,#25344a 0,#111a2a 36%,#090d16 78%);color:#f3f5fa;padding:0 0 28px}
+.watchLoading{min-height:100vh;display:grid;place-items:center;background:#0b101a;color:#e8c98f;font-weight:800}
+.watchTopbar{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,4vw,58px);border-bottom:1px solid #ffffff12;background:#0a101bd9;backdrop-filter:blur(18px);position:sticky;top:0;z-index:20}
+.watchBrand{display:flex;align-items:center;gap:8px;color:#f6f1e8;text-decoration:none;font-size:19px;font-weight:950;letter-spacing:.08em}
+.watchBrand>span{color:#e6c58d;font-size:24px}.watchBrand small{font-size:9px;color:#8998ad;letter-spacing:.16em;margin-inline-start:8px}
+.watchTopActions{display:flex;align-items:center;gap:10px}.watchEmail{font-size:11px;color:#8998ad;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.watchIconBtn{width:38px;height:38px;border:1px solid #ffffff18;border-radius:12px;background:#ffffff08;color:#cbd5e1;display:grid;place-items:center;cursor:pointer}
+.watchAdminLink{padding:10px 14px;border:1px solid #e8c98d66;border-radius:11px;color:#f1d7a4;text-decoration:none;font-size:11px;font-weight:800}
+.watchIntro{max-width:1440px;margin:0 auto;padding:36px clamp(16px,4vw,58px) 25px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+.watchEyebrow{font-size:10px;font-weight:900;letter-spacing:.16em;color:#d9b879}
+.watchIntro h1{font-size:clamp(32px,5vw,54px);letter-spacing:-.05em;margin:8px 0 5px}
+.watchIntro p{color:#9eabc0;margin:0;font-size:13px}
+.watchPeople{display:flex;align-items:center;gap:9px;padding:10px 14px;border:1px solid #ffffff17;border-radius:999px;background:#ffffff08;color:#d7e1ef;font-size:10px;font-weight:900;letter-spacing:.08em}
+.watchLiveDot{width:8px;height:8px;border-radius:50%;background:#56d6a0;box-shadow:0 0 14px #56d6a088}
+.watchScreeningPicker{max-width:1324px;margin:0 auto 16px;padding:0 16px;display:flex;align-items:center;gap:10px;color:#d8bc86}
+.watchScreeningPicker select{max-width:480px;background:#111b2b;border:1px solid #ffffff1b;border-radius:10px;color:#e8edf5;padding:10px 14px}
+.watchLayout{max-width:1324px;margin:0 auto;padding:0 16px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:stretch}
+.watchMainColumn{min-width:0}
+.watchMovieHeading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.watchMovieHeading h2{font-size:21px;margin:5px 0 0}
+.watchStatus{font-size:9px;font-weight:950;letter-spacing:.1em;color:#e7c68c;border:1px solid #e7c68c55;border-radius:999px;padding:8px 11px}
+.watchStatus.live{color:#69e0ad;border-color:#69e0ad55;background:#69e0ad0c}
+.watchPlayerShell{position:relative;aspect-ratio:16/9;min-height:230px;max-height:72vh;background:#03060b;border:1px solid #ffffff18;border-radius:17px;overflow:hidden;display:grid;place-items:center;box-shadow:0 22px 65px #0006}
+.watchVideo{width:100%;height:100%;object-fit:contain;background:#03060b}
+.watchPlayerPlaceholder{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#9daec4;text-align:center;padding:24px}
+.watchPlayerPlaceholder svg{color:#d8b879}.watchPlayerPlaceholder strong{font-size:15px;color:#eef3fb}.watchPlayerPlaceholder span{font-size:11px;max-width:360px;line-height:1.7}
+.watchCountdownOverlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(180deg,#07101bd9,#0c1627c9);text-align:center;padding:22px;pointer-events:none}
+.watchCountdownOverlay>span{font-size:10px;letter-spacing:.2em;color:#e5c58b;font-weight:900}
+.watchCountdownOverlay strong{font-size:clamp(44px,9vw,88px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.06em}
+.watchCountdownOverlay small{max-width:500px;color:#bdc9d8;font-size:12px;line-height:1.7}
+.watchTapToSync{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);border:1px solid #e8ca91;background:#e8ca91;color:#171923;padding:11px 17px;border-radius:999px;font-weight:900;z-index:4}
+.watchControls{height:60px;display:flex;align-items:center;gap:12px;padding:0 12px;background:#111a29;border:1px solid #ffffff12;border-top:0;border-radius:0 0 14px 14px}
+.watchPlayBtn{width:38px;height:38px;border:0;border-radius:50%;background:#e8ca91;color:#151923;display:grid;place-items:center;cursor:pointer}
+.watchPlayBtn:disabled{opacity:.35;cursor:not-allowed}
+.watchTime{font-size:10px;color:#b9c5d6;font-variant-numeric:tabular-nums;white-space:nowrap}
+.watchSeek{flex:1;min-width:0;accent-color:#e8ca91}
+.watchAdminControls{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#172236;border:1px solid #ffffff12;border-radius:0 0 12px 12px;font-size:10px;color:#aab8ca}
+.watchAdminControls span{margin-inline-end:auto}
+.watchSmallBtn{border:1px solid #ffffff20;background:#ffffff08;color:#e8d2a8;border-radius:8px;padding:7px 10px;font-size:10px}
+.watchSyncNote{display:flex;align-items:center;gap:8px;color:#86c9a9;font-size:10px;margin:12px 2px}
+.watchChatPanel{min-width:0;min-height:440px;max-height:calc(72vh + 75px);display:flex;flex-direction:column;background:#111a29;border:1px solid #ffffff17;border-radius:16px;overflow:hidden}
+.watchChatHeader{height:62px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid #ffffff12}
+.watchChatHeader>div{display:flex;align-items:center;gap:9px;color:#e8ca91}.watchChatHeader strong{color:#f0f3f8;font-size:13px}.watchChatHeader>span{color:#8393a9;font-size:9px}
+.watchChatMessages{flex:1;min-height:0;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.watchChatEmpty{flex:1;min-height:210px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;text-align:center;color:#718199}
+.watchChatEmpty svg{color:#d7b87f}.watchChatEmpty strong{font-size:12px;color:#d8e0ec}.watchChatEmpty span{font-size:10px;max-width:190px;line-height:1.6}
+.watchChatMessage{max-width:92%;align-self:flex-start;background:#1a2639;border:1px solid #ffffff0d;border-radius:12px 12px 12px 3px;padding:9px 11px}
+.watchChatMessage.mine{align-self:flex-end;background:#293044;border-color:#d8b97c22;border-radius:12px 12px 3px 12px}
+.watchChatMeta{display:flex;align-items:center;gap:10px}.watchChatMeta b{font-size:10px;color:#e6c68e}.watchChatMeta time{font-size:8px;color:#8190a6}
+.watchChatMessage p{font-size:11px;line-height:1.6;color:#e3eaf4;margin:5px 0 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.watchChatComposer{display:flex;align-items:center;gap:8px;padding:11px;border-top:1px solid #ffffff12}
+.watchChatComposer input{flex:1;min-width:0;border:1px solid #ffffff18;border-radius:10px;background:#0b1220;color:#f2f5fa;padding:12px;font-size:11px;outline:none}
+.watchChatComposer input:focus{border-color:#d9b97988}
+.watchChatComposer button{width:40px;height:40px;border:0;border-radius:10px;background:#e8ca91;color:#151923;display:grid;place-items:center}
+.watchChatComposer button:disabled{opacity:.4}
+.watchEmptyRoom{max-width:850px;margin:30px auto;padding:65px 22px;text-align:center;border:1px solid #ffffff17;border-radius:20px;background:#111a29}
+.watchEmptyRoom svg{color:#e6c58d}.watchEmptyRoom h2{font-size:23px;margin:16px 0 8px}.watchEmptyRoom p{color:#9aaac0;font-size:12px;line-height:1.8;max-width:520px;margin:0 auto 20px}
+.watchNotice{max-width:1324px;margin:14px auto;padding:11px 16px;color:#f1d5a1;background:#d9b97912;border:1px solid #d9b97933;border-radius:10px;font-size:11px}
+.watchFooter{max-width:1324px;margin:30px auto 0;padding:16px;color:#6e7c91;display:flex;justify-content:space-between;gap:12px;font-size:9px;letter-spacing:.1em;border-top:1px solid #ffffff10}
+@media(max-width:900px){.watchLayout{grid-template-columns:minmax(0,1fr) 300px;gap:12px}.watchChatPanel{min-height:400px}.watchIntro{padding-top:27px}}
+@media(max-width:700px){.watchTopbar{height:62px;padding:0 12px}.watchEmail{display:none}.watchBrand{font-size:16px}.watchBrand small{font-size:8px}.watchTopActions{gap:7px}.watchIconBtn{width:34px;height:34px}.watchIntro{padding:25px 15px 20px;align-items:flex-start;flex-direction:column;gap:13px}.watchIntro h1{font-size:34px}.watchIntro p{font-size:11px}.watchLayout{grid-template-columns:1fr;padding:0 10px}.watchChatPanel{max-height:480px;min-height:360px}.watchPlayerShell{min-height:190px;border-radius:12px}.watchControls{height:54px;padding:0 8px;gap:8px}.watchMovieHeading h2{font-size:18px}.watchCountdownOverlay strong{font-size:48px}.watchFooter{margin:24px 12px 0;flex-direction:column}.watchScreeningPicker{padding:0 10px}.watchScreeningPicker select{min-width:0;flex:1}.watchNotice{margin:12px 10px}}
