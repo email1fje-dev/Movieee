@@ -832,3 +832,24 @@ html,body,*,*::before,*::after{-webkit-tap-highlight-color:transparent}
  }
  .communityEmojiGrid{grid-template-columns:repeat(7,minmax(0,1fr))!important}
 }
+
+/* Discord-like server switching: keep the rail fixed; animate only chat content */
+.communityWorkspace.serverSwitching{animation:none!important;transform:none!important;filter:none!important}
+.communityServers .communityServer{
+ transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease!important;
+ transform:none!important;
+ position:relative;
+}
+.communityServers .communityServer.active{
+ background:#e50914!important;
+ border-color:#e50914!important;
+ color:#fff!important;
+ box-shadow:0 0 0 2px #e5091420!important;
+ transform:none!important;
+}
+.communityServers .communityServer:not(.active){background:#1b1b1b!important;border-color:#ffffff20!important}
+.communityChat.serverSwitching{animation:cheraChatSwitch .22s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cheraChatSwitch{
+ 0%{opacity:.72;transform:translateX(5px);filter:blur(1px)}
+ 100%{opacity:1;transform:translateX(0);filter:blur(0)}
+}
