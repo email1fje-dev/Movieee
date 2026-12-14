@@ -176,6 +176,7 @@ export default function Admin() {
         <a href="#library"><Film size={17}/>Movie library</a>
         <a href="#premieres"><CalendarClock size={17}/>Premieres</a>
         <a href="#announcements"><Megaphone size={17}/>Announcements</a>
+        <a href="#verification"><BadgeCheck size={17}/>Verification</a>
         <a href="/community"><Users size={17}/>Community</a>
         <div className="adminStudioSideBottom"><div className="adminStudioLock"><LockKeyhole size={17}/></div><b>Protected workspace</b><span>Owner access is verified by Supabase.</span></div>
       </aside>
