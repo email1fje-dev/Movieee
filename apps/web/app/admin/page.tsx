@@ -13,7 +13,7 @@ const field = "field";
 
 export default function Admin() {
   const [title, setTitle] = useState("");
-  const [hall, setHall] = useState("Grand Hall");
+  const [hall, setHall] = useState("Watch Together Room");
   const [starts, setStarts] = useState("");
   const [duration, setDuration] = useState("120");
   const [notice, setNotice] = useState("");
@@ -133,45 +133,81 @@ export default function Admin() {
   const liveCount = screenings.filter((s) => s.status === "live").length;
   const upcomingCount = screenings.filter((s) => s.status === "scheduled").length;
 
-  return <main className="adminShell"><div className="adminWrap">
-    <div className="adminTop"><a className="brand" href="/"><span className="mark">✦</span>CHERA <ShieldCheck color="#72a9e8" /></a><div style={{ display: "flex", gap: 10, alignItems: "center" }}><span className="adminTag">OWNER ACCESS</span><button className="btn" onClick={() => void refresh()} disabled={loading}><RefreshCw size={15}/> Refresh</button><a className="btn" href="/app">Open cinema ↗</a></div></div>
-    <section className="adminHero"><p style={{ color: "#e9c987", letterSpacing: ".18em", fontSize: 11, margin: 0 }}>CHERA · CONTROL ROOM</p><h1 style={{ fontSize: "clamp(34px,5vw,54px)", margin: "13px 0 8px" }}>Premiere Control</h1><p style={{ color: "#c0ccdc", maxWidth: 650, lineHeight: 1.8, margin: 0 }}>One shared room for everyone. Upload a film, schedule the countdown, then watch together with synchronized playback and live chat.</p>
-      <div className="adminStats"><div className="adminStat"><Film size={18} color="#e9c987"/><strong>{movies.length}</strong><small>Recent movies</small></div><div className="adminStat"><Radio size={18} color="#e9c987"/><strong>{liveCount}</strong><small>Live screenings</small></div><div className="adminStat"><CalendarClock size={18} color="#e9c987"/><strong>{upcomingCount}</strong><small>Upcoming premieres</small></div></div>
-    </section>
-    <div className="adminGrid">
-      <section className="adminPanel"><h2><Upload size={19} style={{ verticalAlign: "middle", color: "#e9c987" }}/> Add to movie library</h2><p>Upload films and artwork that you own or are authorized to distribute.</p>
-        <label>Movie title<input className={field} value={title} onChange={e => setTitle(e.target.value)} placeholder="The Magic Kingdom"/></label>
-        <label>Duration (minutes)<input className={field} type="number" min="1" value={movieDuration} onChange={e => setMovieDuration(e.target.value)}/></label>
-        <label>Video file<input className={field} type="file" accept="video/mp4,video/webm,video/quicktime" onChange={e => setMovieFile(e.target.files?.[0] ?? null)}/></label>
-        <label>Poster image<input className={field} type="file" accept="image/png,image/jpeg,image/webp" onChange={e => setPosterFile(e.target.files?.[0] ?? null)}/></label>
-        <button className="btn primary" style={{ marginTop: 10 }} onClick={() => void uploadMovie()}><Upload size={15}/> Upload movie</button>{uploadMsg && <p role="status">{uploadMsg}</p>}
-      </section>
-      <section className="adminPanel"><h2><CalendarClock size={19} style={{ verticalAlign: "middle", color: "#e9c987" }}/> Schedule a premiere</h2><p>Choose a film and set the shared room start time.</p>
-        <label>Movie from library<select className={field} value={selectedMovieId} onChange={e => setSelectedMovieId(e.target.value)}><option value="">Choose an uploaded movie</option>{movies.map(m => <option key={m.id} value={m.id}>{m.title}</option>)}</select></label>
-        <label>Cinema hall<select className={field} value={hall} onChange={e => setHall(e.target.value)}>{halls.map(h => <option key={h}>{h}</option>)}</select></label>
-        <label>Start time<input className={field} type="datetime-local" value={starts} onChange={e => setStarts(e.target.value)}/></label>
-        <label>Duration (minutes)<input className={field} type="number" min="1" value={duration} onChange={e => setDuration(e.target.value)}/></label>
-        <label>Screening note<textarea className={field} rows={3} value={notice} onChange={e => setNotice(e.target.value)} placeholder="A short message shown with the premiere."/></label>
-        <button className="btn primary" style={{ marginTop: 10 }} disabled={!selectedMovieId} onClick={() => void saveScreening()}><Clapperboard size={15}/> Create screening</button>{msg && <p role="status">{msg}</p>}
-      </section>
-      <section className="adminPanel"><h2><Megaphone size={19} style={{ verticalAlign: "middle", color: "#e9c987" }}/> Announcements</h2><p>Send a message to everyone or target a specific cinema.</p>
-        <label>Announcement title<input className={field} value={announcementTitle} onChange={e => setAnnouncementTitle(e.target.value)} placeholder="Movie night is coming!"/></label>
-        <label>Message<textarea className={field} rows={3} value={announcementBody} onChange={e => setAnnouncementBody(e.target.value)} placeholder="Write your announcement..."/></label>
-        <label>Audience<select className={field} value={audience} onChange={e => setAudience(e.target.value)}><option value="all">Everyone</option><option value="cinema">Selected cinema hall</option></select></label>
-        {audience === "cinema" && <label>Hall<select className={field} value={hall} onChange={e => setHall(e.target.value)}>{halls.map(h => <option key={h}>{h}</option>)}</select></label>}
-        <label>Publish later (optional)<input className={field} type="datetime-local" value={announcementTime} onChange={e => setAnnouncementTime(e.target.value)}/></label>
-        <button className="btn primary" style={{ marginTop: 10 }} onClick={() => void publishAnnouncement()}><Megaphone size={15}/> Save announcement</button>{announceMsg && <p role="status">{announceMsg}</p>}
-      </section>
-      <section className="adminPanel"><h2><Users size={19} style={{ verticalAlign: "middle", color: "#e9c987" }}/> Recent activity</h2><p>Quick overview of your latest content and events.</p>
-        {loading ? <p>Loading dashboard…</p> : <div className="adminList">{announcements.slice(0,4).map(a => <div className="adminListItem" key={a.id}><div><strong>{a.title}</strong><small>{a.audience === "all" ? "Everyone" : "Cinema audience"} · {a.published_at ? "Published" : "Scheduled"}</small></div><span className="adminTag">{a.published_at ? "LIVE" : "QUEUED"}</span></div>)}{announcements.length === 0 && <p>No announcements yet.</p>}</div>}
-      </section>
+  return <main className="cheraAdmin" dir="ltr">
+    <header className="cheraAdminTop">
+      <a className="watchBrand" href="/"><span>✦</span> CHERA <small>ADMIN STUDIO</small></a>
+      <nav><a href="/app">Watch room ↗</a><a href="/community">Community ↗</a><button className="watchIconBtn" onClick={() => void refresh()} disabled={loading}><RefreshCw size={16}/></button></nav>
+    </header>
+    <div className="cheraAdminBody">
+      <aside className="cheraAdminSide">
+        <span className="cheraAdminOverline">WORKSPACE</span>
+        <a className="active" href="#overview"><ShieldCheck size={16}/> Overview</a>
+        <a href="#library"><Film size={16}/> Movie library</a>
+        <a href="#premiere"><CalendarClock size={16}/> Premieres</a>
+        <a href="#announcements"><Megaphone size={16}/> Announcements</a>
+        <a href="/community"><Users size={16}/> Community</a>
+        <div className="cheraAdminSideFoot"><LockKeyhole size={15}/> Owner access<br/><small>Protected by Supabase policies</small></div>
+      </aside>
+      <div className="cheraAdminContent">
+        <section className="cheraAdminWelcome" id="overview">
+          <div><span className="cheraAdminOverline">CHERA CONTROL CENTER</span><h1>Good to see you.</h1><p>Your command center for films, premieres and the CHERA community.</p></div>
+          <div className="cheraAdminWelcomeActions"><span className="cheraAdminSecure"><span/> SYSTEM SECURE</span><a className="cheraAdminGoldBtn" href="/app">Open watch room ↗</a></div>
+        </section>
+        {msg&&<div className="cheraAdminNotice" role="status">{msg}</div>}
+        <div className="cheraAdminStats">
+          <article><span>LIBRARY</span><Film size={18}/><strong>{movies.length}</strong><small>Recent movies</small></article>
+          <article><span>ON AIR</span><Radio size={18}/><strong>{liveCount}</strong><small>Live premieres</small></article>
+          <article><span>UP NEXT</span><CalendarClock size={18}/><strong>{upcomingCount}</strong><small>Scheduled premieres</small></article>
+        </div>
+        <div className="cheraAdminSectionHead" id="library"><div><span className="cheraAdminOverline">CONTENT</span><h2>Movie library</h2><p>Upload films and artwork you own or are authorized to distribute.</p></div><span className="cheraAdminCount">{movies.length} ITEMS</span></div>
+        <div className="cheraAdminGrid">
+          <section className="cheraAdminCard">
+            <div className="cheraAdminCardHead"><div className="cheraAdminIcon"><Upload size={19}/></div><div><h3>Add a film</h3><p>Build your CHERA catalog</p></div></div>
+            <label>Movie title<input className="cheraAdminField" value={title} onChange={e=>setTitle(e.target.value)} placeholder="Enter movie title"/></label>
+            <label>Duration · minutes<input className="cheraAdminField" type="number" min="1" value={movieDuration} onChange={e=>setMovieDuration(e.target.value)}/></label>
+            <label>Video file<input className="cheraAdminField cheraAdminFile" type="file" accept="video/mp4,video/webm,video/quicktime" onChange={e=>setMovieFile(e.target.files?.[0]??null)}/></label>
+            <label>Poster artwork · optional<input className="cheraAdminField cheraAdminFile" type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>setPosterFile(e.target.files?.[0]??null)}/></label>
+            <button className="cheraAdminGoldBtn" onClick={()=>void uploadMovie()} disabled={!title.trim()||!movieFile||!!busyId}><Upload size={15}/> Upload to library</button>
+            {uploadMsg&&<p className="cheraAdminFeedback">{uploadMsg}</p>}
+          </section>
+          <section className="cheraAdminCard" id="premiere">
+            <div className="cheraAdminCardHead"><div className="cheraAdminIcon"><CalendarClock size={19}/></div><div><h3>Schedule a premiere</h3><p>Set the shared room countdown</p></div></div>
+            <label>Select a film<select className="cheraAdminField" value={selectedMovieId} onChange={e=>setSelectedMovieId(e.target.value)}><option value="">Choose from your library</option>{movies.map(m=><option key={m.id} value={m.id}>{m.title}</option>)}</select></label>
+            <label>Room<select className="cheraAdminField" value={hall} onChange={e=>setHall(e.target.value)}>{halls.map(h=><option key={h}>{h}</option>)}</select></label>
+            <label>Premiere date & time<input className="cheraAdminField" type="datetime-local" value={starts} onChange={e=>setStarts(e.target.value)}/></label>
+            <label>Duration · minutes<input className="cheraAdminField" type="number" min="1" value={duration} onChange={e=>setDuration(e.target.value)}/></label>
+            <label>Room message<textarea className="cheraAdminField" rows={3} value={notice} onChange={e=>setNotice(e.target.value)} placeholder="A short message shown with the countdown."/></label>
+            <button className="cheraAdminGoldBtn" disabled={!selectedMovieId} onClick={()=>void saveScreening()}><Clapperboard size={15}/> Schedule premiere</button>
+          </section>
+        </div>
+        <section className="cheraAdminWideCard">
+          <div className="cheraAdminSectionHead compact"><div><span className="cheraAdminOverline">SCHEDULE</span><h2>Premiere timeline</h2><p>Manage the shared screening room.</p></div><span className="cheraAdminCount">{screenings.length} EVENTS</span></div>
+          {loading?<p className="cheraAdminMuted">Loading schedule…</p>:<div className="cheraAdminRows">{screenings.map(s=><div className="cheraAdminRow" key={s.id}><div className="cheraAdminMovieMark"><Film size={18}/></div><div className="cheraAdminRowInfo"><strong>{s.movie_title}</strong><small>{new Date(s.starts_at).toLocaleString()} · {s.cinema_slug.replaceAll("-"," ")}</small></div><span className={"cheraAdminStatus "+s.status}>{s.status}</span><div className="cheraAdminRowActions">{s.status==="scheduled"&&<><button disabled={busyId===s.id} onClick={()=>void setScreeningStatus(s.id,"live")}><Radio size={13}/> Go live</button><button disabled={busyId===s.id} onClick={()=>void cancelScreening(s.id)}><XCircle size={13}/> Cancel</button></>}{s.status==="live"&&<button disabled={busyId===s.id} onClick={()=>void setScreeningStatus(s.id,"completed")}>Finish</button>}</div></div>)}{screenings.length===0&&<p className="cheraAdminMuted">No premieres yet. Schedule your first one above.</p>}</div>}
+        </section>
+        <div className="cheraAdminSectionHead" id="announcements"><div><span className="cheraAdminOverline">COMMUNICATION</span><h2>Announcements</h2><p>Publish updates to everyone in CHERA.</p></div></div>
+        <div className="cheraAdminGrid">
+          <section className="cheraAdminCard">
+            <div className="cheraAdminCardHead"><div className="cheraAdminIcon"><Megaphone size={19}/></div><div><h3>Compose announcement</h3><p>Send now or schedule for later</p></div></div>
+            <label>Headline<input className="cheraAdminField" value={announcementTitle} onChange={e=>setAnnouncementTitle(e.target.value)} placeholder="Movie night is coming!"/></label>
+            <label>Message<textarea className="cheraAdminField" rows={4} value={announcementBody} onChange={e=>setAnnouncementBody(e.target.value)} placeholder="Write an update for the community…"/></label>
+            <label>Audience<select className="cheraAdminField" value={audience} onChange={e=>setAudience(e.target.value)}><option value="all">Everyone</option><option value="cinema">Watch Together room</option></select></label>
+            {audience==="cinema"&&<label>Room<select className="cheraAdminField" value={hall} onChange={e=>setHall(e.target.value)}>{halls.map(h=><option key={h}>{h}</option>)}</select></label>}
+            <label>Publish later · optional<input className="cheraAdminField" type="datetime-local" value={announcementTime} onChange={e=>setAnnouncementTime(e.target.value)}/></label>
+            <button className="cheraAdminGoldBtn" onClick={()=>void publishAnnouncement()}><Megaphone size={15}/> Publish announcement</button>
+            {announceMsg&&<p className="cheraAdminFeedback">{announceMsg}</p>}
+          </section>
+          <section className="cheraAdminCard">
+            <div className="cheraAdminCardHead"><div className="cheraAdminIcon"><Users size={19}/></div><div><h3>Recent announcements</h3><p>Latest community updates</p></div></div>
+            <div className="cheraAdminRows">{announcements.map(a=><div className="cheraAdminRow" key={a.id}><div className="cheraAdminMovieMark"><Megaphone size={16}/></div><div className="cheraAdminRowInfo"><strong>{a.title}</strong><small>{a.audience==="all"?"Everyone":"Watch room"} · {a.published_at?"Published":"Scheduled"}</small></div><span className={"cheraAdminStatus "+(a.published_at?"live":"scheduled")}>{a.published_at?"LIVE":"QUEUED"}</span></div>)}{announcements.length===0&&<p className="cheraAdminMuted">No announcements yet.</p>}</div>
+          </section>
+        </div>
+        <section className="cheraAdminWideCard">
+          <div className="cheraAdminSectionHead compact"><div><span className="cheraAdminOverline">CATALOG</span><h2>Recently added films</h2></div><span className="cheraAdminCount">{movies.length} ITEMS</span></div>
+          <div className="cheraAdminRows">{movies.map(m=><div className="cheraAdminRow" key={m.id}><div className="cheraAdminMovieMark"><Film size={18}/></div><div className="cheraAdminRowInfo"><strong>{m.title}</strong><small>{m.duration_minutes?m.duration_minutes+" minutes":"Duration not set"}</small></div><span className="cheraAdminStatus live">IN LIBRARY</span></div>)}{movies.length===0&&<p className="cheraAdminMuted">Your library is empty. Upload your first film to get started.</p>}</div>
+        </section>
+        <footer className="cheraAdminFooter"><LockKeyhole size={14}/> CHERA ADMIN · Owner permissions are enforced by Supabase. Never expose a service-role key in the browser.</footer>
+      </div>
     </div>
-    <section className="adminPanel" style={{ marginTop: 18 }}><h2><CalendarClock size={19} style={{ verticalAlign: "middle", color: "#e9c987" }}/> Screening schedule</h2><p>Review upcoming events and cancel a screening if plans change.</p>
-      {loading ? <p>Loading screenings…</p> : <div className="adminList">{screenings.map(s => <div className="adminListItem" key={s.id}><div><strong>{s.movie_title}</strong><small>{s.cinema_slug.replaceAll("-", " ")} · {new Date(s.starts_at).toLocaleString()} · {s.status}</small></div><div style={{ display: "flex", gap: 8, alignItems: "center" }}><span className="adminTag">{s.status.toUpperCase()}</span>{s.status === "scheduled" && <><button className="adminAction" disabled={busyId === s.id} onClick={() => void setScreeningStatus(s.id,"live")}><Radio size={13} style={{ verticalAlign: "middle" }}/> Go live</button><button className="adminAction" disabled={busyId === s.id} onClick={() => void cancelScreening(s.id)}><XCircle size={13} style={{ verticalAlign: "middle" }}/> Cancel</button></>}{s.status === "live" && <button className="adminAction" disabled={busyId === s.id} onClick={() => void setScreeningStatus(s.id,"completed")}>Finish</button>}</div></div>)}{screenings.length === 0 && <p>No screenings created yet.</p>}</div>}
-    </section>
-    <section className="adminPanel" style={{ marginTop: 18 }}><h2><Film size={19} style={{ verticalAlign: "middle", color: "#e9c987" }}/> Movie library</h2>
-      {loading ? <p>Loading movies…</p> : <div className="adminList">{movies.map(m => <div className="adminListItem" key={m.id}><div><strong>{m.title}</strong><small>{m.duration_minutes ? m.duration_minutes + " minutes" : "Duration not set"}</small></div><span className="adminTag">LIBRARY</span></div>)}{movies.length === 0 && <p>Your library is empty. Upload your first film above.</p>}</div>}
-    </section>
-    <p style={{ color: "#8998af", fontSize: 12, marginTop: 24, display: "flex", alignItems: "center", gap: 8 }}><LockKeyhole size={14}/> Owner permissions are enforced by Supabase policies. Never expose a service-role key in the browser.</p>
-  </div></main>;
+  </main>;
+}
 }
