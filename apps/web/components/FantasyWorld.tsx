@@ -55,6 +55,7 @@ function HumanAvatar({joystick,seated,walkingToSeat,seatPosition,onPositionChang
   const {scene,animations}=useGLTF(HUMAN_MODEL_URL);
   const {actions}=useAnimations(animations,root);
   const model=useMemo(()=>clone(scene),[scene]);
+  const poseBones=useMemo(()=>{const found:Record<string,THREE.Bone>={};model.traverse(o=>{if((o as THREE.Bone).isBone){const n=o.name.toLowerCase();if(n.includes("leftupleg"))found.leftThigh=o as THREE.Bone;else if(n.includes("rightupleg"))found.rightThigh=o as THREE.Bone;else if(n.includes("leftleg"))found.leftShin=o as THREE.Bone;else if(n.includes("rightleg"))found.rightShin=o as THREE.Bone;else if(n.includes("spine"))found.spine=o as THREE.Bone;}});return found;},[model]);
   const seatTarget=useMemo(()=>seatPosition?resolveCollision(seatPosition[0],seatPosition[1],.36):null,[seatPosition]);
   useEffect(()=>{
     const down=(e:KeyboardEvent)=>{if(["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code)){e.preventDefault();keys.current[e.code]=true;}};
@@ -80,10 +81,21 @@ function HumanAvatar({joystick,seated,walkingToSeat,seatPosition,onPositionChang
     if(walkingToSeat&&seatTarget&&!seated){const dx=seatTarget.x-player.position.x,dz=seatTarget.z-player.position.z,dist=Math.hypot(dx,dz);if(dist>.42){autoX=dx/dist;autoZ=dz/dist;}}
     const moving=!seated&&(len>.08||Math.hypot(autoX,autoZ)>.01);
     if(seated&&seatTarget){
+      model.position.y=THREE.MathUtils.damp(model.position.y,-.28,10,dt);
+      if(poseBones.leftThigh)poseBones.leftThigh.rotation.x=THREE.MathUtils.damp(poseBones.leftThigh.rotation.x,-1.05,9,dt);
+      if(poseBones.rightThigh)poseBones.rightThigh.rotation.x=THREE.MathUtils.damp(poseBones.rightThigh.rotation.x,-1.05,9,dt);
+      if(poseBones.leftShin)poseBones.leftShin.rotation.x=THREE.MathUtils.damp(poseBones.leftShin.rotation.x,1.05,9,dt);
+      if(poseBones.rightShin)poseBones.rightShin.rotation.x=THREE.MathUtils.damp(poseBones.rightShin.rotation.x,1.05,9,dt);
+      if(poseBones.spine)poseBones.spine.rotation.x=THREE.MathUtils.damp(poseBones.spine.rotation.x,.08,9,dt);
       player.position.x=THREE.MathUtils.damp(player.position.x,seatTarget.x,12,dt);
       player.position.z=THREE.MathUtils.damp(player.position.z,seatTarget.z,12,dt);
       player.rotation.y=0;
-    } else if(moving){
+    } else {
+      model.position.y=THREE.MathUtils.damp(model.position.y,0,10,dt);
+      Object.values(poseBones).forEach(b=>{b.rotation.x=THREE.MathUtils.damp(b.rotation.x,0,10,dt)});
+      if(moving){
+      const sin=
+      Object.values(poseBones).forEach(b=>{b.rotation.x=THREE.MathUtils.damp(b.rotation.x,0,10,dt)});
       const sin=Math.sin(azimuth),cos=Math.cos(azimuth);
       const moveSide=walkingToSeat&&seatTarget?autoX:side,moveForward=walkingToSeat&&seatTarget?autoZ:forward;
       const dx=(moveSide*cos+moveForward*sin)*dt*3.2;
@@ -91,6 +103,7 @@ function HumanAvatar({joystick,seated,walkingToSeat,seatPosition,onPositionChang
       const next=resolveCollision(player.position.x+dx,player.position.z+dz,.34);
       player.position.x=next.x;player.position.z=next.z;
       player.rotation.y=Math.atan2(dx,dz);
+      }
     }
     const target=new THREE.Vector3(player.position.x,seated?1.05:1.55,player.position.z);
     if(controlsRef.current){
