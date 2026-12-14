@@ -1,4 +1,4 @@
-name: Movieee CI
+name: CHERA CI
 on:
   push:
     branches: [main]
@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: 20
       - run: pnpm install --no-frozen-lockfile
-      - run: pnpm --filter @movieee/web typecheck
-      - run: pnpm --filter @movieee/web build
+      - run: pnpm --filter @chera/web typecheck
+      - run: pnpm --filter @chera/web build
       - name: Build Railway container image
-        run: docker build -t movieee-web:ci .
+        run: docker build -t chera-web:ci .
