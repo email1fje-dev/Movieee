@@ -641,3 +641,24 @@ html,body,*,*::before,*::after{-webkit-tap-highlight-color:transparent}
  .communityDmLayout .dmMessages{padding:12px}
 }
 @media(prefers-reduced-motion:reduce){.communityPanelLayer{animation:none!important}}
+
+
+/* CHERA verification */
+.cheraVerifiedBadge,.adminBlueCheck{display:inline-block;vertical-align:-3px;color:#2998ff;flex:none}
+.adminStudioCount svg{vertical-align:-3px;color:#2998ff}
+.adminVerifyRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.adminVerifyRow:last-child{border-bottom:0}
+.adminVerifyIdentity{display:flex;align-items:center;gap:10px;min-width:0}
+.adminVerifyIdentity>div{min-width:0;display:grid;gap:4px}
+.adminVerifyIdentity b{display:flex;align-items:center;gap:5px;font-size:13px;overflow-wrap:anywhere}
+.adminVerifyIdentity small{color:#92939e;font-size:11px}
+.adminVerifyAvatar{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#252b3b,#151821);display:grid;place-items:center;color:#dfe8ff;font-weight:800;flex:none}
+.adminVerifyButton{border:1px solid rgba(41,152,255,.42);background:rgba(41,152,255,.12);color:#65b5ff;border-radius:9px;padding:8px 11px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;transition:background .18s,transform .18s}
+.adminVerifyButton:hover{background:rgba(41,152,255,.22);transform:translateY(-1px)}
+.adminVerifyButton.remove{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#b4b6c0}
+.adminVerifyButton:disabled{opacity:.55;cursor:wait;transform:none}
+.adminVerifySearch{display:flex;align-items:center;gap:8px;color:#9da1af;margin:10px 0}
+.adminVerifySearch .adminStudioField{flex:1;min-width:0}
+.adminVerifyList{max-height:430px;overflow:auto;padding-right:2px}
+.adminStudioSidebar a[href="#verification"]{display:flex;align-items:center;gap:10px}
+@media(max-width:680px){.adminVerifyRow{align-items:flex-start}.adminVerifyButton{padding:7px 9px}.adminVerifyList{max-height:360px}}
