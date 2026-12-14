@@ -47,7 +47,7 @@
 .formLabel{display:block;font-size:12px;color:#c5c0b8;margin:16px 0}
 .seatMapWrap{border:1px solid #ffffff13;background:radial-gradient(ellipse at 50% 0,#3c3040,#12121d 68%);padding:19px;border-radius:18px;margin:18px 0}
 .seatMapScreen{width:75%;margin:0 auto 24px;text-align:center;padding:11px;border:1px solid #f1d9a5;border-radius:50% 50% 7px 7px/30% 30% 7px 7px;background:linear-gradient(180deg,#c7d4e5,#56677e);color:#202638;box-shadow:0 0 28px #c7d4e555;font-size:10px;letter-spacing:.3em}
-.seatMap{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px;max-width:510px;margin:auto}
+.seatMap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 18px repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,auto);gap:7px;max-width:510px;margin:auto}
 .seat{min-width:0;padding:9px 2px;border:1px solid #876b55;border-radius:8px 8px 5px 5px;background:linear-gradient(180deg,#9b3c58,#5d2037);color:#fff1df;font-size:10px;font-weight:800;box-shadow:0 4px 0 #301725;transition:.15s}
 .seat:not(:disabled):hover{transform:translateY(-2px);filter:brightness(1.25)}
 .seat.taken{background:#393a44;border-color:#575965;color:#92939b;box-shadow:0 4px 0 #25252c;cursor:not-allowed}
