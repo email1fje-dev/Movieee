@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
-import {ArrowUpRight,Languages,MessageCircle,Play,Radio,Users,Clock3,MonitorPlay,Sparkles,Film,CalendarDays,ChevronDown} from "lucide-react";
+import {ArrowUpRight,Languages,MessageCircle,Play,Radio,Users,Clock3,Sparkles,Film,ChevronDown} from "lucide-react";
 type Lang="en"|"fa";
 const words={
  en:{
