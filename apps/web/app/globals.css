@@ -853,3 +853,13 @@ html,body,*,*::before,*::after{-webkit-tap-highlight-color:transparent}
  0%{opacity:.72;transform:translateX(5px);filter:blur(1px)}
  100%{opacity:1;transform:translateX(0);filter:blur(0)}
 }
+
+/* Final header alignment: center each control against the header's actual height */
+.communityTop{display:flex!important;align-items:center!important;min-height:66px!important}
+.communityTop>.communityBrand{align-self:center!important;display:flex!important;align-items:center!important;min-height:38px!important}
+.communityTop>.communityTopActions{align-self:center!important;display:flex!important;align-items:center!important;justify-content:center!important;height:100%!important;min-height:66px!important;gap:9px!important;transform:none!important;margin:0!important;padding:0!important}
+.communityTopActions>.communityBack,.communityTopActions>.communityIcon{align-self:center!important;position:relative!important;top:0!important;transform:none!important;margin-block:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;line-height:1!important}
+.communityTopActions>.communityBack{min-height:38px!important;padding-block:0!important}
+.communityTopActions>.communityIcon{height:38px!important;width:38px!important;min-height:38px!important;padding:0!important}
+.communityTopActions svg{display:block!important;flex:none!important;vertical-align:middle!important}
+@media(max-width:700px){.communityTop{height:66px!important;min-height:66px!important}.communityTopActions{min-height:66px!important}}
