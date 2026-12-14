@@ -23,6 +23,27 @@ Movieee is a bilingual fantasy-cinema platform monorepo. It contains a responsiv
 4. Copy `apps/mobile/.env.example` into the Expo environment and set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY`.
 5. Start the web app with `pnpm dev:web`; start Expo with `pnpm dev:mobile`.
 
+## Deploy the website and web app to Railway
+
+The repository includes a root `Dockerfile` for the monorepo web service. Railway can build it directly from the repository root.
+
+1. Create a new Railway project and add a service from the GitHub repository `email1fje-dev/Movieee`, branch `main`.
+2. Leave the service root directory empty (repository root) so the Docker build can access the pnpm workspace.
+3. Railway detects the root `Dockerfile`. The container builds `@movieee/web` and starts Next.js on Railway's injected `PORT`.
+4. Add these public web variables to the Railway service:
+   - `NEXT_PUBLIC_SUPABASE_URL` — URL of the dedicated Movieee Supabase project.
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` — that project's publishable/anon key.
+5. Set the Railway healthcheck path to `/api/health`. The endpoint returns a small JSON health response.
+6. Generate a Railway domain and open it to verify the landing page, then test `/app`, `/login` and `/admin`.
+
+The same web service serves the public marketing homepage at `/`, the web app at `/app`, the Owner console at `/admin`, and the download page at `/download`.
+
+Do not add a Supabase service-role key to `NEXT_PUBLIC_*` variables or expose it in the browser. The service-role key belongs only in a trusted server-side secret if a future server feature explicitly requires it. Do not reuse another app's Supabase project.
+
+## Mobile app
+
+The Expo app is part of this monorepo but is not a Railway web service. Build and distribute it with an Expo-compatible native build workflow (for example, EAS Build). Configure `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` in the Expo build environment.
+
 ## Supabase setup
 
 Use a new, dedicated Supabase project. Do not apply these migrations to another app's database.
@@ -48,6 +69,6 @@ GitHub Actions runs the web TypeScript check and production build on pushes and 
 
 ## Production integrations still required
 
-The repository is a working development foundation, not a fully launched streaming service. Before a public launch, configure the dedicated Supabase project and verify migrations, auth redirect URLs, storage limits, backup policies and Owner claims. A production media pipeline (transcoding/adaptive streaming/CDN), synchronized video player integration, full multiplayer avatar movement, complete realtime messaging/friend UI, native mobile auth/data screens, moderation/reporting, load testing and app-store signing/release still need implementation and deployment.
+The repository is a deployable web foundation, not yet a fully launched streaming service. Before a public launch, configure the dedicated Supabase project and verify migrations, auth redirect URLs, storage limits, backup policies and Owner claims. A production media pipeline (transcoding/adaptive streaming/CDN), synchronized video player integration, full multiplayer avatar movement, complete realtime messaging/friend UI, native mobile auth/data screens, moderation/reporting, load testing and app-store signing/release still need implementation and deployment.
 
 Only upload films and media that you own or are authorized to distribute.
