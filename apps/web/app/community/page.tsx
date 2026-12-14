@@ -29,7 +29,8 @@ export default function CommunityPage(){
  const [lang,setLang]=useState<"fa"|"en">("fa");
  const [languageSwitching,setLanguageSwitching]=useState(false);
  const [mobilePane,setMobilePane]=useState<"channels"|"chat">("channels");
- const [activePanel,setActivePanel]=useState<"settings"|"messages"|null>(null);\n const [serverSwitching,setServerSwitching]=useState(false);
+ const [activePanel,setActivePanel]=useState<"settings"|"messages"|null>(null);
+ const [serverSwitching,setServerSwitching]=useState(false);
  const fa=lang==="fa";
  const current=channels.find(c=>c.id===channelId)??null;
  const text=useCallback((faText:string,enText:string)=>fa?faText:enText,[fa]);
@@ -105,7 +106,8 @@ export default function CommunityPage(){
   if(error)setNotice(error.message);else{setChannels(old=>[...old,data as Channel]);setChannelId(data.id);setNewChannel("");setShowCreate(false)}
  }
  async function signOut(){await supabase?.auth.signOut();router.replace("/login")}
- const roleLabel=(role:string)=>role==="owner"?"OWNER":role==="admin"?"ADMIN":"MEMBER";\n function switchToCommunity(){setActivePanel(null);setMobilePane("channels");setServerSwitching(true);window.setTimeout(()=>setServerSwitching(false),420)}
+ const roleLabel=(role:string)=>role==="owner"?"OWNER":role==="admin"?"ADMIN":"MEMBER";
+ function switchToCommunity(){setActivePanel(null);setMobilePane("channels");setServerSwitching(true);window.setTimeout(()=>setServerSwitching(false),420)}
  const sortedMembers=useMemo(()=>members.slice().sort((a,b)=>(a.display_name||a.username||"").localeCompare(b.display_name||b.username||"")),[members]);
 
  if(loading)return <main className="communityLoading" dir={fa?"rtl":"ltr"}><div className="communityLoadingBackdrop"><i/><i/><i/></div><section className="communityLoadingCard"><div className="communityLoadingBrand"><span>✦</span><b>CHERA</b><small>COMMUNITY</small></div><div className="communityLoadingOrb"><div className="communityLoadingRing"/><div className="communityLoadingCore"><span>✦</span></div><i/><i/><i/></div><div className="communityLoadingCopy"><span className="communityLoadingEyebrow">{text("یک جمع، هزار گفت‌وگو","ONE COMMUNITY · MANY STORIES")}</span><h1>{text("داریم فضا رو برات آماده می‌کنیم","Your people are just around the corner")}</h1><p>{text("اتصال به کامیونیتی CHERA…","Connecting you to the CHERA community…")}</p></div><div className="communityLoadingProgress"><span/><span/><span/></div><small className="communityLoadingFoot">{text("لحظه‌ای صبر کن","JUST A MOMENT")}</small></section></main>;
