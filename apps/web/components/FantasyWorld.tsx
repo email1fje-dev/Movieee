@@ -128,8 +128,9 @@ function Player({enabled,seated,joystick,seatPosition,onPositionChange,inHall}:{
   const pointerMove=(e:PointerEvent)=>{if(e.buttons===0 && e.pointerType==="mouse")return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw.current-=dx*.004;pitch.current=THREE.MathUtils.clamp(pitch.current-dy*.003,-.42,.28);};
   window.addEventListener("keydown",down);window.addEventListener("keyup",up);
   canvas.addEventListener("pointerdown",pointerDown);canvas.addEventListener("pointermove",pointerMove);
+  player.current?.position.set(0,0,9);
   return()=>{window.removeEventListener("keydown",down);window.removeEventListener("keyup",up);canvas.removeEventListener("pointerdown",pointerDown);canvas.removeEventListener("pointermove",pointerMove)};
-  const resetScene=()=>{player.current?.position.set(0,0,9);};\n  resetScene();\n  return()=>{window.removeEventListener("keydown",down);window.removeEventListener("keyup",up);canvas.removeEventListener("pointerdown",pointerDown);canvas.removeEventListener("pointermove",pointerMove)};\n },[gl,inHall]);
+ },[gl,inHall]);
  useFrame((_,dt)=>{
   if(!player.current)return;
   const p=player.current.position;
