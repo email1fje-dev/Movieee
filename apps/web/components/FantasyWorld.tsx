@@ -39,7 +39,12 @@ function WallLamp({position}:{position:[number,number,number]}){
   <pointLight position={[0,0,.35]} color="#ffbd72" intensity={2.2} distance={4}/>
  </group>
 }
-function VideoScreen({url,playing}:{url:string;playing:boolean}){\n const texture=useVideoTexture(url,{start:false,muted:false,playsInline:true});\n useEffect(()=>{const video=texture.image as HTMLVideoElement;if(playing){void video.play().catch(()=>{});}else video.pause();},[texture,playing]);\n return <mesh position={[0,3,-10.73]}><planeGeometry args={[10.85,5.72]}/><meshBasicMaterial map={texture} toneMapped={false}/></mesh>;\n}\nfunction TheaterRoom({occupied,videoUrl,playing}:{occupied:Set<string>;videoUrl?:string|null;playing:boolean}){
+function VideoScreen({url,playing}:{url:string;playing:boolean}){
+ const texture=useVideoTexture(url,{start:false,muted:false,playsInline:true});
+ useEffect(()=>{const video=texture.image as HTMLVideoElement;if(playing){void video.play().catch(()=>{});}else video.pause();},[texture,playing]);
+ return <mesh position={[0,3,-10.73]}><planeGeometry args={[10.85,5.72]}/><meshBasicMaterial map={texture} toneMapped={false}/></mesh>;
+}
+function TheaterRoom({occupied,videoUrl,playing}:{occupied:Set<string>;videoUrl?:string|null;playing:boolean}){
  return <group>
   {/* raised carpeted floor and side aisles */}
   <mesh position={[0,-.18,1]} rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[19,27]}/><meshStandardMaterial color="#211a23" roughness={.95}/></mesh>
