@@ -15,6 +15,7 @@ export default function CommunityPage(){
  const router=useRouter();
  const [userId,setUserId]=useState("");
  const [isAdmin,setIsAdmin]=useState(false);
+ const [isOwner,setIsOwner]=useState(false);
  const [community,setCommunity]=useState<Community|null>(null);
  const [channels,setChannels]=useState<Channel[]>([]);
  const [channelId,setChannelId]=useState("");
@@ -57,7 +58,7 @@ export default function CommunityPage(){
   const {data:{session}}=await supabase.auth.getSession();
   const user=session?.user;
   if(!user){router.replace("/login");return;}
-  setUserId(user.id);setIsAdmin(["owner","admin"].includes(user.app_metadata?.role));
+  setUserId(user.id);setIsAdmin(["owner","admin"].includes(user.app_metadata?.role));setIsOwner(user.app_metadata?.role==="owner");
   const {data:c,error:cError}=await supabase.from("communities").select("id,name,description,slug,is_verified,is_public,owner_id").eq("slug","chera-community").single();
   if(cError||!c){setNotice(cError?.message||"Community not found");setLoading(false);return;}
   setCommunity(c as Community);setServerName(c.name);setServerDescription(c.description||"");setServerPublic(c.is_public);
@@ -106,7 +107,7 @@ export default function CommunityPage(){
  }
  async function saveServerSettings(e:FormEvent){
   e.preventDefault();
-  if(!supabase||!community||!isAdmin||!serverName.trim())return;
+  if(!supabase||!community||!isOwner||!serverName.trim())return;
   setSavingServer(true);setNotice("");
   const {data,error}=await supabase.from("communities").update({name:serverName.trim().slice(0,60),description:serverDescription.trim().slice(0,240),is_public:serverPublic}).eq("id",community.id).select("id,name,description,slug,is_verified,is_public,owner_id").single();
   if(error)setNotice(error.message);else{setCommunity(data as Community);setShowServerSettings(false);setNotice(text("تنظیمات سرور ذخیره شد.","Server settings saved."));}
@@ -127,7 +128,7 @@ export default function CommunityPage(){
  return <main className={"communityPage "+(languageSwitching?"languageSwitching":"")} dir={fa?"rtl":"ltr"}>
   <header className="communityTop"><a className="communityBrand" href="/"><span>✦</span> CHERA <small>COMMUNITY</small></a><div className="communityTopActions"><button type="button" className="communityBack" onClick={()=>setActivePanel("messages")}><MessageCircle size={15}/>{text("پیام‌ها","Messages")}</button><button type="button" className="communityBack" onClick={()=>setActivePanel("settings")}><UserCircle size={15}/>{text("تنظیمات","Settings")}</button><a href="/app" className="communityBack"><Film size={15}/>{text("اتاق تماشا","Watch room")}</a>{isAdmin&&<a href="/admin" className="communityBack"><ShieldCheck size={15}/>{text("مدیریت","Admin")}</a>}<button className="communityIcon" onClick={()=>{setLanguageSwitching(true);setLang(fa?"en":"fa");window.setTimeout(()=>setLanguageSwitching(false),720)}} aria-label="Language"><Languages size={17}/></button><button className="communityIcon" onClick={()=>void signOut()} aria-label="Sign out"><LogOut size={17}/></button></div></header>
   <div className={"communityWorkspace "+(mobilePane==="chat"?"mobileChat":"mobileChannels")+(serverSwitching?" serverSwitching":"")} dir="ltr">
-   <aside className="communityServers"><button className="communityDmButton" type="button" onClick={()=>setActivePanel("messages")} aria-label={text("پیام‌های خصوصی","Direct messages")} title={text("پیام‌های خصوصی","Direct messages")}><MessageCircle size={20}/></button><i/><a className="communityServerHome" href="/app"><Film size={21}/></a><i/><button className="communityServer active" type="button" title="CHERA Community" aria-label="Switch to CHERA Community" onClick={switchToCommunity}>C</button>{isAdmin&&<button className="communityServerGear" type="button" title={text("تنظیمات سرور","Server settings")} aria-label={text("تنظیمات سرور","Server settings")} onClick={()=>setShowServerSettings(v=>!v)}><Settings size={17}/></button>}<button className="communityServer add" title="More communities"><Plus size={19}/></button></aside>
+   <aside className="communityServers"><button className="communityDmButton" type="button" onClick={()=>setActivePanel("messages")} aria-label={text("پیام‌های خصوصی","Direct messages")} title={text("پیام‌های خصوصی","Direct messages")}><MessageCircle size={20}/></button><i/><a className="communityServerHome" href="/app"><Film size={21}/></a><i/><button className="communityServer active" type="button" title="CHERA Community" aria-label="Switch to CHERA Community" onClick={switchToCommunity}>C</button>{isOwner&&<button className="communityServerGear" type="button" title={text("تنظیمات سرور","Server settings")} aria-label={text("تنظیمات سرور","Server settings")} onClick={()=>setShowServerSettings(v=>!v)}><Settings size={17}/></button>}<button className="communityServer add" title="More communities"><Plus size={19}/></button></aside>
    <aside className="communityChannels" dir={fa?"rtl":"ltr"}>
     <div className="communityServerHead"><div><strong>{community?.name||"CHERA Community"} {community?.is_verified&&<BadgeCheck className="cheraVerifiedBadge" size={16} aria-label="Verified community"/>}</strong><small>{text("فضای رسمی تماشاگرها","Official viewer space")}</small></div><Sparkles size={17}/></div>
     <div className="communityWelcome"><span>{text("به جمع ما خوش اومدی","WELCOME IN")}</span><p>{community?.description}</p></div>
