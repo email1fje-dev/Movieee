@@ -477,3 +477,9 @@ html,body{background:#080808;color:#f5f5f1}
 @keyframes communityGlowFloat{to{transform:translate(24px,-20px) scale(1.15);opacity:.65}}@keyframes communityRingPulse{50%{transform:scale(1.06);opacity:.7}}@keyframes communityOrbit{to{transform:rotate(360deg)}}@keyframes communityCoreFloat{50%{transform:rotate(0) translateY(-5px)}}@keyframes communityDotPulse{0%,80%,100%{opacity:.3;transform:scale(.75)}40%{opacity:1;transform:scale(1.25)}}
 @media(max-width:600px){.communityLoading{padding:16px}.communityLoadingCard{min-height:min(610px,calc(100svh - 32px));padding:28px 22px 24px;border-radius:25px}.communityLoadingBrand{top:22px;left:22px}.communityLoadingOrb{width:145px;height:145px;margin:6px 0 27px}.communityLoadingCore{width:68px;height:68px;border-radius:22px}.communityLoadingCopy h1{font-size:27px}.communityLoadingCopy p{font-size:11px}.communityLoadingFoot{bottom:20px}}
 @media(prefers-reduced-motion:reduce){.communityLoadingBackdrop i,.communityLoadingRing,.communityLoadingRing:before,.communityLoadingRing:after,.communityLoadingCore,.communityLoadingOrb>i,.communityLoadingProgress span{animation:none!important}}
+
+
+/* Remove the browser's default blue tap flash across the entire app */
+html,body,*,*::before,*::after{-webkit-tap-highlight-color:transparent}
+:focus:not(:focus-visible){outline:none}
+:focus-visible{outline:2px solid #e50914;outline-offset:3px}
