@@ -25,7 +25,7 @@ export default function CommunityPage(){
  const [busy,setBusy]=useState(false);
  const [loading,setLoading]=useState(true);
  const [notice,setNotice]=useState("");
- const [lang,setLang]=useState<"fa"|"en">("fa");
+ const [lang,setLang]=useState<"fa"|"en">("fa");\n const [languageSwitching,setLanguageSwitching]=useState(false);
  const [mobilePane,setMobilePane]=useState<"channels"|"chat">("channels");
  const fa=lang==="fa";
  const current=channels.find(c=>c.id===channelId)??null;
@@ -103,8 +103,8 @@ export default function CommunityPage(){
  const sortedMembers=useMemo(()=>members.slice().sort((a,b)=>(a.display_name||a.username||"").localeCompare(b.display_name||b.username||"")),[members]);
 
  if(loading)return <main className="communityLoading" dir={fa?"rtl":"ltr"}><div className="communityLoadingBackdrop"><i/><i/><i/></div><section className="communityLoadingCard"><div className="communityLoadingBrand"><span>✦</span><b>CHERA</b><small>COMMUNITY</small></div><div className="communityLoadingOrb"><div className="communityLoadingRing"/><div className="communityLoadingCore"><span>✦</span></div><i/><i/><i/></div><div className="communityLoadingCopy"><span className="communityLoadingEyebrow">{text("یک جمع، هزار گفت‌وگو","ONE COMMUNITY · MANY STORIES")}</span><h1>{text("داریم فضا رو برات آماده می‌کنیم","Your people are just around the corner")}</h1><p>{text("اتصال به کامیونیتی CHERA…","Connecting you to the CHERA community…")}</p></div><div className="communityLoadingProgress"><span/><span/><span/></div><small className="communityLoadingFoot">{text("لحظه‌ای صبر کن","JUST A MOMENT")}</small></section></main>;
- return <main className="communityPage" dir={fa?"rtl":"ltr"}>
-  <header className="communityTop"><a className="communityBrand" href="/"><span>✦</span> CHERA <small>COMMUNITY</small></a><div className="communityTopActions"><a href="/app" className="communityBack"><Film size={15}/>{text("اتاق تماشا","Watch room")}</a>{isAdmin&&<a href="/admin" className="communityBack"><ShieldCheck size={15}/>{text("مدیریت","Admin")}</a>}<button className="communityIcon" onClick={()=>setLang(fa?"en":"fa")} aria-label="Language"><Languages size={17}/></button><button className="communityIcon" onClick={()=>void signOut()} aria-label="Sign out"><LogOut size={17}/></button></div></header>
+ return <main className={"communityPage "+(languageSwitching?"languageSwitching":"")} dir={fa?"rtl":"ltr"}>
+  <header className="communityTop"><a className="communityBrand" href="/"><span>✦</span> CHERA <small>COMMUNITY</small></a><div className="communityTopActions"><a href="/app" className="communityBack"><Film size={15}/>{text("اتاق تماشا","Watch room")}</a>{isAdmin&&<a href="/admin" className="communityBack"><ShieldCheck size={15}/>{text("مدیریت","Admin")}</a>}<button className="communityIcon" onClick={()=>{setLanguageSwitching(true);setLang(fa?"en":"fa");window.setTimeout(()=>setLanguageSwitching(false),620)}} aria-label="Language"><Languages size={17}/></button><button className="communityIcon" onClick={()=>void signOut()} aria-label="Sign out"><LogOut size={17}/></button></div></header>
   <div className={"communityWorkspace "+(mobilePane==="chat"?"mobileChat":"mobileChannels")} dir="ltr">
    <aside className="communityServers"><button className="communityDmButton" type="button" onClick={()=>setMobilePane("channels")} aria-label={text("پیام‌ها","Messages")} title={text("پیام‌ها","Messages")}><Users size={20}/></button><i/><a className="communityServerHome" href="/app"><Film size={21}/></a><i/><button className="communityServer active" title="CHERA Community">C</button><button className="communityServer add" title="More communities"><Plus size={19}/></button></aside>
    <aside className="communityChannels" dir={fa?"rtl":"ltr"}>
