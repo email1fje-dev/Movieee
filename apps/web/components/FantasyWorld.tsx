@@ -53,7 +53,7 @@ function TheaterRoom({occupied}:{occupied:Set<string>}){
   </group>)}
   <mesh position={[0,6.15,0]}><boxGeometry args={[18.5,.4,26]}/><meshStandardMaterial color="#15131d" roughness={1}/></mesh>
   {/* ceiling coffers */}
-  {[-6,-2,2,6].map(x=><mesh key={x} position={[x,5.92,-.2]}><boxGeometry args={[.12,.12,23]}/><meshStandardMaterial color="#806044" metalness:.35 roughness:.5/></mesh>)}
+  {[-6,-2,2,6].map(x=><mesh key={x} position={[x,5.92,-.2]}><boxGeometry args={[.12,.12,23]}/><meshStandardMaterial color="#806044" metalness={.35} roughness={.5}/></mesh>)}
   {/* proscenium, screen and velvet curtains */}
   <mesh position={[0,3,-11.2]}><boxGeometry args={[12.5,7.2,.55]}/><meshStandardMaterial color="#6d263d" roughness={.88}/></mesh>
   <mesh position={[0,3,-10.86]}><boxGeometry args={[11.3,6.15,.16]}/><meshStandardMaterial color="#b28b55" metalness={.65} roughness={.32}/></mesh>
@@ -75,9 +75,9 @@ function TheaterRoom({occupied}:{occupied:Set<string>}){
   <Text position={[0,3.56,12.4]} fontSize={.14} color="#07150e">EXIT</Text>
  </group>
 }
-function Player({enabled,seated,joystickRef}:{enabled:boolean;seated:boolean;joystickRef:React.MutableRefObject<{x:number;y:number}>}){
+function Player({enabled,seated,joystick,seatPosition,onPositionChange}:{enabled:boolean;seated:boolean;joystick:{x:number;y:number};seatPosition?:[number,number];onPositionChange?:(p:{x:number;z:number})=>void}){
  const player=useRef<THREE.Group>(null);const keys=useRef<Record<string,boolean>>({});
- const yaw=useRef(0);const pitch=useRef(-.08);const {camera,gl}=useThree();
+ const yaw=useRef(0);const pitch=useRef(-.08);const {camera,gl}=useThree();const report=useRef(0);
  useEffect(()=>{
   const down=(e:KeyboardEvent)=>{const k=e.key.toLowerCase();if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)){keys.current[k]=true;e.preventDefault();}};
   const up=(e:KeyboardEvent)=>{keys.current[e.key.toLowerCase()]=false;};
@@ -93,7 +93,7 @@ function Player({enabled,seated,joystickRef}:{enabled:boolean;seated:boolean;joy
   if(!player.current)return;
   const p=player.current.position;
   if(enabled&&!seated){
-   const k=keys.current,j=joystickRef.current;
+   const k=keys.current,j=joystick;
    const forward=Number(!!(k.w||k.arrowup))+Math.max(0,-j.y)-Number(!!(k.s||k.arrowdown))-Math.max(0,j.y);
    const side=Number(!!(k.d||k.arrowright))+Math.max(0,j.x)-Number(!!(k.a||k.arrowleft))-Math.max(0,-j.x);
    const fx=-Math.sin(yaw.current),fz=-Math.cos(yaw.current),rx=Math.cos(yaw.current),rz=-Math.sin(yaw.current);
@@ -101,7 +101,7 @@ function Player({enabled,seated,joystickRef}:{enabled:boolean;seated:boolean;joy
    p.x=THREE.MathUtils.clamp(p.x,-7.7,7.7);p.z=THREE.MathUtils.clamp(p.z,-1.4,11.4);
    if(forward||side)player.current.rotation.y=Math.atan2(fx*forward+rx*side,fz*forward+rz*side)+Math.PI;
   }
-  const behind=seated?2.3:5.8;
+  report.current+=dt;if(onPositionChange&&report.current>.15){report.current=0;onPositionChange({x:p.x,z:p.z});}\n  const behind=seated?2.3:5.8;
   const target=new THREE.Vector3(p.x+Math.sin(yaw.current)*behind,p.y+(seated?2.8:3.1),p.z+Math.cos(yaw.current)*behind);
   camera.position.lerp(target,1-Math.exp(-dt*5));
   const look=new THREE.Vector3(p.x,p.y+(seated?1.45:1.6)+pitch.current*4,p.z-3.2);
@@ -120,6 +120,6 @@ export default function FantasyWorld({interactive=true,occupiedSeats=[],seated=f
  return <Canvas shadows dpr={[1,1.7]} camera={{position:[0,3,15],fov:64}} gl={{antialias:true,powerPreference:"high-performance"}} onCreated={({gl})=>{gl.toneMapping=THREE.ACESFilmicToneMapping;gl.toneMappingExposure=1.05;}}>
   <color attach="background" args={["#09080d"]}/><fog attach="fog" args={["#09080d",18,38]}/>
   <ambientLight intensity={.24} color="#a8b8d8"/><hemisphereLight args={["#d7e2ff","#21121c",.55]}/>
-  <Suspense fallback={null}><Environment preset="night"/><TheaterRoom occupied={occupied}/><Player enabled={interactive} seated={seated} joystickRef={joystick}/><ContactShadows position={[0,-.16,0]} opacity={.3} scale={22} blur={2.4} far={5}/></Suspense>
+  <Suspense fallback={null}><Environment preset="night"/><TheaterRoom occupied={occupied}/><Player enabled={interactive} seated={seated} joystick={joystick} seatPosition={seatPosition} onPositionChange={onPositionChange}/><ContactShadows position={[0,-.16,0]} opacity={.3} scale={22} blur={2.4} far={5}/></Suspense>
  </Canvas>
 }
