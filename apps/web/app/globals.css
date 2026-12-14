@@ -723,3 +723,12 @@ html,body,*,*::before,*::after{-webkit-tap-highlight-color:transparent}
  .communityTopActions .communityIcon{width:36px!important;min-width:36px!important;height:36px!important;flex:0 0 36px!important;border-radius:11px!important}
  .communityProfile{background:transparent!important;border:0!important;border-top:1px solid #ffffff18!important;border-radius:0!important;box-shadow:none!important}
 }
+
+
+/* Owner controls live beside the server title, never in the server rail */
+.communityServerHeadActions{display:flex;align-items:center;gap:12px;flex:0 0 auto}
+.communityServerHeadActions>.communityServerGear{width:32px;height:32px;border-radius:9px;background:#1b1b1b;border:1px solid #ffffff24;color:#ddd;display:grid;place-items:center}
+.communityServerHeadActions>.communityServerGear svg{color:#ddd!important;width:16px;height:16px}
+.communityServerHeadActions>.communityServerGear:hover{background:#292929;color:#fff;transform:rotate(25deg)}
+.communityServerTitleBlock{min-width:0;flex:1}
+@media(max-width:650px){.communityServerHeadActions{gap:8px}.communityServerHeadActions>.communityServerGear{width:29px;height:29px}}
