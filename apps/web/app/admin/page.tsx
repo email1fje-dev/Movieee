@@ -110,7 +110,16 @@ export default function Admin() {
     if (!error) { setAnnouncementTitle(""); setAnnouncementBody(""); setAnnouncementTime(""); await refresh(); }
   }
 
-  async function setScreeningStatus(id: string,status:"live"|"completed") {\n    if (!supabase || busyId) return;\n    setBusyId(id);\n    const { error } = await supabase.from("screenings").update({ status }).eq("id", id);\n    setMsg(error ? error.message : status === "live" ? "The screening is live. Ticket holders can watch." : "Screening completed.");\n    await refresh();\n    setBusyId("");\n  }\n\n  async function cancelScreening(id: string) {
+  async function setScreeningStatus(id: string,status:"live"|"completed") {
+    if (!supabase || busyId) return;
+    setBusyId(id);
+    const { error } = await supabase.from("screenings").update({ status }).eq("id", id);
+    setMsg(error ? error.message : status === "live" ? "The screening is live. Ticket holders can watch." : "Screening completed.");
+    await refresh();
+    setBusyId("");
+  }
+
+  async function cancelScreening(id: string) {
     if (!supabase || busyId) return;
     setBusyId(id);
     const { error } = await supabase.from("screenings").update({ status: "cancelled" }).eq("id", id);
