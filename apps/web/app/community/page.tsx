@@ -25,7 +25,8 @@ export default function CommunityPage(){
  const [busy,setBusy]=useState(false);
  const [loading,setLoading]=useState(true);
  const [notice,setNotice]=useState("");
- const [lang,setLang]=useState<"fa"|"en">("fa");\n const [languageSwitching,setLanguageSwitching]=useState(false);
+ const [lang,setLang]=useState<"fa"|"en">("fa");
+ const [languageSwitching,setLanguageSwitching]=useState(false);
  const [mobilePane,setMobilePane]=useState<"channels"|"chat">("channels");
  const fa=lang==="fa";
  const current=channels.find(c=>c.id===channelId)??null;
