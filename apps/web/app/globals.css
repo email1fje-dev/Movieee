@@ -135,7 +135,7 @@
  .hubHeader .btn{white-space:nowrap}
  .socialPage{padding:14px 10px 32px}
  .chatMessages{min-height:160px}
- .theaterTopbar .adminEntry{display:none}
+
 }
 @media(max-width:390px){
  .discordShell{grid-template-columns:42px minmax(0,1fr);grid-template-rows:minmax(145px,auto) minmax(280px,50vh)}
