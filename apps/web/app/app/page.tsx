@@ -44,11 +44,13 @@ export default function WatchTogetherPage(){
   const isUpcoming=!!current&&current.status==="scheduled"&&remaining>0;
   const isLive=!!current&&current.status==="live";
   const canControl=isAdmin||!!current;
+  const schedulePlaying=!!current&&(current.status==="live"||(current.status==="scheduled"&&remaining<=0));
+  const watchIsPlaying=watch?watch.is_playing:schedulePlaying;
   const watchPosition=useMemo(()=>{
-    if(!watch)return 0;
+    if(!watch)return schedulePlaying&&current?Math.max(0,(now-new Date(current.starts_at).getTime())/1000):0;
     const base=Number(watch.media_time_seconds)||0;
     return watch.is_playing?base+Math.max(0,(now-new Date(watch.updated_at).getTime())/1000):base;
-  },[watch,now]);
+  },[watch,schedulePlaying,current?.starts_at,now]);
 
   const loadScreenings=useCallback(async()=>{
     if(!supabase)return;
@@ -119,16 +121,16 @@ export default function WatchTogetherPage(){
 
   useEffect(()=>{
     const v=videoRef.current;
-    if(!v||!watch||!videoUrl)return;
+    if(!v||!videoUrl)return;
     const target=Math.max(0,watchPosition);
     if(Number.isFinite(v.duration)&&v.duration>0&&Math.abs(v.currentTime-target)>1.8){
       try{v.currentTime=Math.min(target,Math.max(0,v.duration-0.25))}catch{}
     }
-    if(watch.is_playing){
+    if(watchIsPlaying){
       void v.play().then(()=>setNeedsTap(false)).catch(()=>setNeedsTap(true));
     }else if(!v.paused){v.pause()}
     setLocalTime(target);
-  },[watch,watchPosition,videoUrl]);
+  },[watch,watchIsPlaying,watchPosition,videoUrl]);
 
   useEffect(()=>{chatEndRef.current?.scrollIntoView({behavior:"smooth"})},[messages.length]);
 
@@ -143,8 +145,8 @@ export default function WatchTogetherPage(){
 
   async function togglePlayback(){
     const v=videoRef.current;if(!v||!current)return;
-    if(!isAdmin){if(watch?.is_playing){void v.play().then(()=>setNeedsTap(false)).catch(()=>setNeedsTap(true));}return;}
-    const next=!watch?.is_playing;
+    if(!isAdmin){if(watchIsPlaying){void v.play().then(()=>setNeedsTap(false)).catch(()=>setNeedsTap(true));}return;}
+    const next=!watchIsPlaying;
     const at=v.currentTime||watchPosition;
     if(next){try{await v.play()}catch{setNeedsTap(true)}}
     else v.pause();
@@ -207,7 +209,7 @@ export default function WatchTogetherPage(){
           {needsTap&&<button className="watchTapToSync" onClick={()=>{const v=videoRef.current;if(v)void v.play().then(()=>setNeedsTap(false)).catch(()=>setNotice(fa?"برای پخش، یک بار روی دکمهٔ پخش بزن.":"Tap play to enable playback."))}}>{fa?"برای هماهنگ‌شدن ضربه بزن":"Tap to sync playback"}</button>}
         </div>
         <div className="watchControls">
-          <button className="watchPlayBtn" disabled={!videoUrl||(!isAdmin&&!watch?.is_playing)} onClick={()=>void togglePlayback()}>{watch?.is_playing?<Pause size={18}/>:<Play size={18}/>}</button>
+          <button className="watchPlayBtn" disabled={!videoUrl||(!isAdmin&&!watchIsPlaying)} onClick={()=>void togglePlayback()}>{watchIsPlaying?<Pause size={18}/>:<Play size={18}/>}</button>
           <span className="watchTime">{fmt(localTime)} / {fmt(duration)}</span>
           <input className="watchSeek" type="range" min="0" max={duration||1} step="0.1" value={Math.min(localTime,duration||1)} disabled={!videoUrl||!isAdmin} onChange={e=>void seekTo(Number(e.target.value))} onPointerUp={()=>void commitSeek()} onTouchEnd={()=>void commitSeek()} onKeyUp={()=>void commitSeek()}/>
           <button className="watchIconBtn" onClick={()=>setMuted(v=>!v)} aria-label="Toggle mute">{muted?<VolumeX size={18}/>:<Volume2 size={18}/>}</button>
