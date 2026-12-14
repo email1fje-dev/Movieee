@@ -46,32 +46,35 @@ export default function CommunityPage(){
  const load=useCallback(async()=>{
   if(!supabase){router.replace("/login");return;}
   setLoading(true);
-  const {data:{user}}=await supabase.auth.getUser();
+  const {data:{session}}=await supabase.auth.getSession();
+  const user=session?.user;
   if(!user){router.replace("/login");return;}
   setUserId(user.id);setIsAdmin(["owner","admin"].includes(user.app_metadata?.role));
   const {data:c,error:cError}=await supabase.from("communities").select("id,name,description,slug").eq("slug","chera-community").single();
   if(cError||!c){setNotice(cError?.message||"Community not found");setLoading(false);return;}
   setCommunity(c as Community);
-  const {data:membership}=await supabase.from("community_members").select("user_id").eq("community_id",c.id).eq("user_id",user.id).maybeSingle();
-  if(!membership){
-   const {error:joinError}=await supabase.from("community_members").insert({community_id:c.id,user_id:user.id,member_role:"member"});
-   if(joinError){setNotice(joinError.message);setLoading(false);return;}
-  }
-  const [ch,mem]=await Promise.all([
+  const [membershipResult,ch,mem]=await Promise.all([
+   supabase.from("community_members").select("user_id").eq("community_id",c.id).eq("user_id",user.id).maybeSingle(),
    supabase.from("community_channels").select("id,community_id,name,channel_type,position").eq("community_id",c.id).order("position"),
    supabase.from("community_members").select("user_id,member_role").eq("community_id",c.id).limit(100)
   ]);
+  if(!membershipResult.data){
+   const {error:joinError}=await supabase.from("community_members").insert({community_id:c.id,user_id:user.id,member_role:"member"});
+   if(joinError)setNotice(joinError.message);
+  }
   if(ch.error)setNotice(ch.error.message);
   const channelRows=(ch.data??[]) as Channel[];setChannels(channelRows);
   const first=channelRows.find(x=>x.channel_type==="text")??channelRows[0];setChannelId(first?.id??"");setMobilePane("channels");
+  // Render the usable community as soon as its channels are ready; member profiles hydrate afterward.
+  setLoading(false);
   const memberRows=(mem.data??[]) as Member[];
   if(memberRows.length){
    const ids=memberRows.map(x=>x.user_id);
-   const p=await supabase.from("profiles").select("id,display_name,username").in("id",ids);
-   const map=new Map((p.data??[]).map((x:any)=>[x.id,x]));
-   setMembers(memberRows.map(m=>({...m,display_name:map.get(m.user_id)?.display_name,username:map.get(m.user_id)?.username})));
+   void supabase.from("profiles").select("id,display_name,username").in("id",ids).then(({data:p})=>{
+    const map=new Map((p??[]).map((x:any)=>[x.id,x]));
+    setMembers(memberRows.map(m=>({...m,display_name:map.get(m.user_id)?.display_name,username:map.get(m.user_id)?.username})));
+   });
   }
-  setLoading(false);
  },[router]);
 
  useEffect(()=>{void load()},[load]);
