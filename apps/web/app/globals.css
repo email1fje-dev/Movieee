@@ -16,3 +16,80 @@
 [dir=rtl] body{font-family:"Vazirmatn","DM Sans",sans-serif}[dir=rtl] .nav,[dir=rtl] .hero{direction:rtl}[dir=rtl] .sceneLabel{left:auto;right:24px}[dir=rtl] .sidebar{border-right:0;border-left:1px solid var(--line)}[dir=rtl] .adminListItem{direction:rtl}
 
 .cinemaBooking{position:relative;overflow:hidden}.cinemaBooking:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#e9c987aa,transparent)}.cinemaStage{display:flex;flex-direction:column;align-items:center;gap:8px;margin:28px auto 22px;padding:20px 14px 14px;max-width:560px;border:1px solid #d9b97930;border-radius:20px;background:radial-gradient(ellipse at 50% 0,#33476588,#0a1220 70%);box-shadow:inset 0 0 40px #0005}.cinemaStage>span,.cinemaStage>small{font-size:9px;letter-spacing:.24em;color:#d9bd82}.cinemaScreen{width:min(86%,430px);padding:25px 10px;text-align:center;border:2px solid #e8ca87;border-radius:50% 50% 8px 8px/18% 18% 8px 8px;background:linear-gradient(180deg,#7089ad,#1c2b45 85%);box-shadow:0 0 34px #8ca9d955,inset 0 -18px 30px #080f1c;color:#f5e5c4;font-family:Georgia,serif;font-size:12px;letter-spacing:.28em;text-shadow:0 2px 8px #000}.seatGrid{max-width:620px;margin:0 auto;padding:18px;border:1px solid #ffffff12;border-radius:18px;background:linear-gradient(145deg,#0b1425aa,#ffffff05)}.seatGrid button{box-shadow:inset 0 1px 0 #ffffff12,0 5px 12px #0003}.seatGrid button:not(:disabled):hover{transform:translateY(-2px);border-color:#e9c987!important;background:#755b36!important}.cinemaBooking label{font-size:13px}.cinemaBooking .field{background:#0b1425}
+
+/* CHERA immersive theater */
+.theaterApp{min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#2b1d2c 0,#111321 42%,#080a11 100%);color:#f7f0e5;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+.theaterApp input,.theaterApp textarea,.theaterApp select{user-select:text;-webkit-user-select:text}
+.theaterTopbar{height:72px;padding:0 clamp(16px,4vw,54px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d5b57824;background:#0b0c14d9;backdrop-filter:blur(20px);position:sticky;top:0;z-index:20}
+.topUser{display:flex;align-items:center;gap:10px;color:#aab1c1;font-size:12px}.topUser .btn{padding:9px 13px}
+.theaterNav{display:flex;gap:8px;padding:15px clamp(16px,4vw,54px);border-bottom:1px solid #d5b57818;background:#0b0c1499}
+.theaterNavBtn{display:flex;align-items:center;gap:9px;border:1px solid transparent;background:transparent;color:#aab1c1;padding:11px 16px;border-radius:12px;font-size:13px;font-weight:700}
+.theaterNavBtn.active{color:#f3d9a1;background:#d8b46c16;border-color:#d8b46c3d}
+.theaterPage,.socialPage{max-width:1540px;margin:auto;padding:28px clamp(14px,3vw,42px) 60px}
+.theaterHeading{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin:6px 0 22px}
+.theaterHeading h1{font-size:clamp(27px,4vw,42px);letter-spacing:-.04em;margin:8px 0}
+.theaterHeading p{color:#a7adbb;margin:0;font-size:14px}
+.hubEyebrow{font-size:10px;letter-spacing:.2em;color:#d9b979;font-weight:800}
+.gameViewport{height:min(68vh,760px);min-height:440px;position:relative;overflow:hidden;border:1px solid #b98c584c;border-radius:24px;background:#09080d;box-shadow:0 28px 90px #0008,inset 0 0 70px #d9b9790b;touch-action:pan-y}
+.gameViewport canvas{display:block;width:100%;height:100%;touch-action:none;outline:none;-webkit-tap-highlight-color:transparent}
+.gameHud{position:absolute;inset:16px 16px auto;display:flex;align-items:center;gap:12px;pointer-events:none}
+.hudPill{border:1px solid #dfc58b66;border-radius:99px;background:#0b0b12c9;padding:9px 12px;color:#e5cc98;font-size:10px;letter-spacing:.12em;backdrop-filter:blur(12px)}
+.hudHint{font-size:11px;color:#e8dfd0;background:#090a11a8;padding:9px 12px;border-radius:99px;backdrop-filter:blur(10px)}
+.hudExpand{margin-inline-start:auto;pointer-events:auto;border:1px solid #e6d0a455;background:#090a11c9;color:#f1dfbd;width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+.mobileJoystick{display:none;position:absolute;left:22px;bottom:22px;width:116px;height:116px;border-radius:50%;border:1px solid #e6d0a477;background:#0809119c;backdrop-filter:blur(8px);touch-action:none;align-items:center;justify-content:center}
+.joystickKnob{width:48px;height:48px;border-radius:50%;background:linear-gradient(145deg,#e8d1a0,#987447);border:1px solid #fff4d5;box-shadow:0 6px 22px #0008;pointer-events:none}
+.lookHint{position:absolute;right:18px;bottom:18px;padding:9px 12px;background:#090a11b8;border:1px solid #ffffff20;border-radius:10px;color:#c7c0b5;font-size:9px;letter-spacing:.12em;pointer-events:none}
+.theaterGrid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-top:20px}
+.theaterPanel{background:linear-gradient(145deg,#1b1b2a,#11121d);border:1px solid #d9b9792a;border-radius:22px;padding:23px;box-shadow:0 16px 45px #0003;min-width:0}
+.panelTitle{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:16px}
+.panelTitle h2{display:flex;align-items:center;gap:9px;font-size:20px;margin:7px 0 0}
+.panelTitle h2 svg{color:#d9b979}.panelIcon{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;background:#d9b97917;color:#e8c98c}
+.formLabel{display:block;font-size:12px;color:#c5c0b8;margin:16px 0}
+.seatMapWrap{border:1px solid #ffffff13;background:radial-gradient(ellipse at 50% 0,#3c3040,#12121d 68%);padding:19px;border-radius:18px;margin:18px 0}
+.seatMapScreen{width:75%;margin:0 auto 24px;text-align:center;padding:11px;border:1px solid #f1d9a5;border-radius:50% 50% 7px 7px/30% 30% 7px 7px;background:linear-gradient(180deg,#c7d4e5,#56677e);color:#202638;box-shadow:0 0 28px #c7d4e555;font-size:10px;letter-spacing:.3em}
+.seatMap{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px;max-width:510px;margin:auto}
+.seat{min-width:0;padding:9px 2px;border:1px solid #876b55;border-radius:8px 8px 5px 5px;background:linear-gradient(180deg,#9b3c58,#5d2037);color:#fff1df;font-size:10px;font-weight:800;box-shadow:0 4px 0 #301725;transition:.15s}
+.seat:not(:disabled):hover{transform:translateY(-2px);filter:brightness(1.25)}
+.seat.taken{background:#393a44;border-color:#575965;color:#92939b;box-shadow:0 4px 0 #25252c;cursor:not-allowed}
+.seat.own{background:#c59a54;border-color:#f6dfa8;color:#211b16;box-shadow:0 4px 0 #75522d}
+.seat.chosen{background:#356e67;border-color:#9bd5c5;box-shadow:0 4px 0 #1b403d}
+.seatLegend{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:18px;color:#aaa9b2;font-size:10px}
+.seatLegend span{display:flex;align-items:center;gap:6px}.seatLegend i{width:8px;height:8px;border-radius:3px;display:inline-block}.freeDot{background:#9b3c58}.takenDot{background:#62636d}.ownDot{background:#c59a54}
+.muted{color:#a7a7b3;font-size:13px;line-height:1.8}
+.ticketStatus{border:1px solid #d8b46c42;border-radius:15px;padding:16px;background:#d8b46c0c}
+.ticketStatus strong{color:#f0d7a1}.ticketStatus p{color:#aaaeb8;font-size:12px}
+.ticketActions{display:flex;gap:8px;flex-wrap:wrap}.ticketActions .btn{padding:10px 13px}
+.snackList{display:grid;gap:10px;margin-top:15px}
+.snackItem{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #ffffff12;background:#ffffff06;border-radius:15px}
+.snackThumb{width:44px;height:44px;border-radius:13px;background:#d9b97918;display:grid;place-items:center;font-size:23px}
+.snackInfo{display:grid;gap:3px;flex:1;min-width:0}.snackInfo strong{font-size:13px}.snackInfo small{font-size:10px;color:#999eac}.snackInfo b{font-size:11px;color:#e6c88e}
+.snackAdd{padding:9px 13px}
+.gameNotice{margin:16px 0;color:#f1d8a3;background:#d9b97914;border:1px solid #d9b97935;padding:13px 16px;border-radius:13px;font-size:13px}
+#chera-theater-viewport:fullscreen{height:100vh;width:100vw;border:0;border-radius:0}
+#chera-theater-viewport:fullscreen canvas{height:100vh}
+.communityHub{min-width:0}.hubHeader{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:18px}.hubHeader h2{margin:7px 0;font-size:29px}.hubHeader p{margin:0;color:#a7adbb;font-size:13px}
+.discordShell{height:min(72vh,760px);min-height:500px;display:grid;grid-template-columns:68px 260px minmax(0,1fr);overflow:hidden;border:1px solid #d9b9792a;border-radius:20px;background:#11131e;box-shadow:0 20px 70px #0005}
+.discordRail{background:#0b0d16;border-right:1px solid #ffffff10;display:flex;align-items:center;flex-direction:column;gap:11px;padding:14px 8px;overflow:auto}
+.railBtn,.communityBubble{width:44px;height:44px;border-radius:15px;border:1px solid #ffffff12;background:#191c2a;color:#c9c4bb;display:grid;place-items:center;flex-shrink:0}
+.railBtn.active,.communityBubble.active{background:#70523a;color:#fff0d0;border-color:#e5c27d88;border-radius:13px}
+.railDivider{height:1px;width:28px;background:#ffffff20}
+.communityBubble{border-radius:50%;font-weight:800;font-size:11px}.communityBubble.add{color:#d8bd84;background:#25202a}
+.discordChannels{background:#171925;border-right:1px solid #ffffff10;padding:17px 12px;overflow:auto}
+.discordCommunityTitle{font-weight:800;padding:7px 8px 18px;border-bottom:1px solid #ffffff12;margin-bottom:12px;color:#eee4d3}
+.channelSection{font-size:9px;letter-spacing:.15em;color:#838798;padding:14px 8px 7px;font-weight:800}
+.channelBtn{width:100%;display:flex;align-items:center;gap:9px;padding:10px 9px;border:0;border-radius:9px;background:transparent;color:#aeb2c0;text-align:left;font-size:12px}
+.channelBtn.selected,.channelBtn:hover{background:#ffffff0b;color:#f2d9a8}.channelBtn.voice{color:#93b5a2}.voiceLive{margin-left:auto;font-size:9px;color:#b5cda9}
+.discoverTitle{margin-top:16px}.discoverCommunity{display:flex;align-items:center;gap:7px;padding:8px;border-radius:9px}.discoverCommunity:hover{background:#ffffff08}.discoverCommunity>div{min-width:0;flex:1}.discoverCommunity strong{font-size:11px;display:block}.discoverCommunity small{font-size:9px;color:#8f95a4;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.discoverCommunity button{background:#d9b9791a;border:1px solid #d9b97940;color:#e8ce9a;border-radius:7px;padding:6px 8px;font-size:10px}
+.hubMuted{color:#858b9a;font-size:11px;line-height:1.7;padding:8px}
+.discordChat{min-width:0;display:flex;flex-direction:column;background:#11131e}
+.chatTop{height:64px;border-bottom:1px solid #ffffff12;display:flex;justify-content:space-between;align-items:center;padding:0 20px;gap:10px}
+.chatTop strong{display:block;font-size:14px}.chatTop small{display:block;color:#8d94a4;font-size:10px;margin-top:3px}.onlinePill{font-size:9px;color:#8db69c}
+.chatMessages{padding:18px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:17px}
+.emptyChat{margin:auto;text-align:center;color:#8e94a4;max-width:300px}.emptyChat svg{color:#d9b979}.emptyChat h3{color:#e7dfd1;font-size:16px}.emptyChat p{font-size:11px;line-height:1.7}
+.chatMessage{display:flex;gap:11px;align-items:flex-start}.messageAvatar,.friendAvatar{width:32px;height:32px;border-radius:50%;background:#57403c;color:#f4d8a1;display:grid;place-items:center;font-size:12px;font-weight:800;flex-shrink:0}.chatMessage>div:last-child{min-width:0}.messageMeta{display:flex;gap:10px;align-items:center}.messageMeta b{font-size:11px;color:#e7d4b0}.messageMeta time{font-size:9px;color:#777f90}.chatMessage p{margin:5px 0 0;color:#c4c6cf;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.chatComposer{display:flex;gap:9px;margin:0 16px 16px;padding:8px;border:1px solid #ffffff17;border-radius:13px;background:#1a1d2a}
+.chatComposer input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#f4ecdf;font-size:12px;padding:8px}.chatComposer button{width:38px;height:38px;border:0;border-radius:10px;background:#d5b578;color:#201b18;display:grid;place-items:center}.chatComposer button:disabled{opacity:.35}
+.createCommunity{display:flex;gap:9px;max-width:560px;margin:14px auto}.createCommunity .field{margin:0;flex:1}.hubNotice{color:#e7c98e;font-size:12px;margin:12px 0}
+@media(max-width:850px){.theaterGrid{grid-template-columns:1fr}.discordShell{grid-template-columns:58px 205px minmax(0,1fr)}}
+@media(max-width:640px){.theaterTopbar{height:62px;padding:0 12px}.topUser>span{display:none}.topUser .btn{padding:8px 10px;font-size:10px}.theaterNav{padding:10px 12px}.theaterPage,.socialPage{padding:20px 12px 45px}.theaterHeading{align-items:flex-start}.theaterHeading h1{font-size:26px}.gameViewport{height:64vh;min-height:390px;border-radius:16px}.gameHud{inset:10px 10px auto}.hudHint{display:none}.mobileJoystick{display:flex}.lookHint{right:10px;bottom:12px;font-size:8px}.theaterPanel{padding:17px}.seatMap{gap:5px}.seat{padding:8px 1px;font-size:9px}.discordShell{height:75vh;min-height:530px;grid-template-columns:48px 145px minmax(0,1fr);border-radius:14px}.discordRail{padding:10px 4px;gap:8px}.railBtn,.communityBubble{width:36px;height:36px;border-radius:12px}.discordChannels{padding:12px 7px}.channelBtn{font-size:10px;padding:9px 5px}.discordCommunityTitle{font-size:11px;padding:7px 4px 14px}.discoverCommunity{padding:6px 3px}.discoverCommunity strong{font-size:10px}.discoverCommunity button{font-size:9px;padding:5px}.chatTop{height:58px;padding:0 10px}.chatTop strong{font-size:12px}.onlinePill{display:none}.chatMessages{padding:12px 9px}.chatComposer{margin:0 8px 9px}.messageMeta{gap:6px}.messageMeta b{font-size:10px}.chatMessage p{font-size:11px}.hubHeader h2{font-size:22px}.hubHeader .btn{padding:8px 10px}}
+@media(max-width:380px){.discordShell{grid-template-columns:42px 122px minmax(0,1fr)}.railBtn,.communityBubble{width:32px;height:32px}.channelBtn{font-size:9px}.chatComposer input{font-size:10px}}
