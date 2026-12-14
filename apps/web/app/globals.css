@@ -707,3 +707,19 @@ html,body,*,*::before,*::after{-webkit-tap-highlight-color:transparent}
 .communityServerSave:disabled{opacity:.55;cursor:wait}
 .cheraVerifiedBadge,.adminBlueCheck{display:inline-block;vertical-align:-3px;color:#2998ff;flex:none;fill:none!important;stroke:currentColor!important}
 @media(max-width:650px){.communityServerSettingsLayer{inset:58px 0 0 52px;padding:12px}.communityServerSettings{padding:18px}.communityServerSettings h2{font-size:18px}.communityServerGear{width:36px;height:36px}}
+
+
+/* Mobile community polish: remove browser button face and declutter header */
+.communityProfile{appearance:none!important;-webkit-appearance:none!important;background:transparent!important;border:0!important;border-top:1px solid #ffffff18!important;box-shadow:none!important;color:#eee!important}
+.communityProfile:focus-visible{outline:2px solid #e50914!important;outline-offset:-2px}
+.communityTopActions .mobileHideAction{display:inline-flex}
+.cheraVerifiedBadge,.adminBlueCheck{fill:none!important;stroke:#2998ff!important;stroke-width:2.8!important;color:#2998ff!important;overflow:visible}
+.communityServerHead .cheraVerifiedBadge{color:#2998ff!important;stroke:#2998ff!important;fill:none!important}
+@media(max-width:700px){
+ .communityTop{display:flex!important;justify-content:space-between!important;gap:10px!important;padding-inline:12px!important}
+ .communityBrand{flex:0 0 auto!important;white-space:nowrap!important}
+ .communityTopActions{flex:0 0 auto!important;gap:7px!important;overflow:visible!important}
+ .communityTopActions .mobileHideAction{display:none!important}
+ .communityTopActions .communityIcon{width:36px!important;min-width:36px!important;height:36px!important;flex:0 0 36px!important;border-radius:11px!important}
+ .communityProfile{background:transparent!important;border:0!important;border-top:1px solid #ffffff18!important;border-radius:0!important;box-shadow:none!important}
+}
