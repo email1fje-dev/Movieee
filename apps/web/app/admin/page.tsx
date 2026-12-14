@@ -9,7 +9,6 @@ type Screening = { id: string; movie_title: string; cinema_slug: string; starts_
 type Announcement = { id: string; title: string; body: string; audience: string; publish_at: string | null; published_at: string | null };
 
 const halls = ["Watch Together Room"];
-const field = "field";
 
 export default function Admin() {
   const [title, setTitle] = useState("");
