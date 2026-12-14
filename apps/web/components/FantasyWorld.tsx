@@ -4,6 +4,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, OrbitControls, useAnimations, useGLTF, useVideoTexture } from "@react-three/drei";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { Suspense, useEffect, useMemo, useRef } from "react";
+import type { RefObject } from "react";
 import * as THREE from "three";
 
 export const THEATER_SEATS = Array.from({length:5},(_,row)=>Array.from({length:8},(_,col)=>({
@@ -57,9 +58,8 @@ function HumanAvatar({joystick,onPositionChange,controlsRef}:{joystick:{x:number
   });
   return <group ref={root} position={[0,0,5.5]}><primitive object={model} scale={1.35} castShadow/></group>;
 }
-function VideoScreenPlaceholder(){}
-function Auditorium({videoUrl,playing,joystick,onPositionChange}:{videoUrl?:string|null;playing:boolean;joystick:{x:number;y:number};onPositionChange?:(p:{x:number;z:number})=>void}) {
-  return <group><CinemaAsset videoUrl={videoUrl} playing={playing}/><HumanAvatar joystick={joystick} onPositionChange={onPositionChange}/></group>;
+function Auditorium({videoUrl,playing,joystick,onPositionChange,controlsRef}:{videoUrl?:string|null;playing:boolean;joystick:{x:number;y:number};onPositionChange?:(p:{x:number;z:number})=>void;controlsRef:RefObject<any>}) {
+  return <group><CinemaAsset videoUrl={videoUrl} playing={playing}/><HumanAvatar joystick={joystick} onPositionChange={onPositionChange} controlsRef={controlsRef}/></group>;
 }
 export default function FantasyWorld({interactive=true,occupiedSeats=[],seated=false,seatPosition,joystick={x:0,y:0},onPositionChange,videoUrl=null,playing=false,hallSlug="grand-hall",inHall=true}:{interactive?:boolean;occupiedSeats?:string[];seated?:boolean;seatPosition?:[number,number];joystick?:{x:number;y:number};onPositionChange?:(p:{x:number;z:number})=>void;videoUrl?:string|null;playing?:boolean;hallSlug?:string;inHall?:boolean}) {
   const controls=useRef<any>(null);
