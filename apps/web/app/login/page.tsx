@@ -15,7 +15,7 @@ export default function Login(){
   if(lower.includes("email address not authorized")||lower.includes("email_address_not_authorized")){
    return "Email delivery is not configured for this address. CHERA needs a custom SMTP sender in Supabase Auth before confirmation emails and sign-in links can reach everyone.";
   }
-  if(lower.includes("rate limit")||lower.includes("too many requests")){
+  if(lower.includes("rate limit")||lower.includes("too many requests")||lower.includes("only request this after")){
    return "Too many email attempts. Please wait a little before trying again.";
   }
   return raw||"Something went wrong. Please try again.";
