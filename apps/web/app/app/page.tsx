@@ -1,65 +1,221 @@
 "use client";
-import dynamic from "next/dynamic";
-import {useCallback,useEffect,useMemo,useState} from "react";
-import {useRouter} from "next/navigation";
-import {Armchair,Expand,Languages,LogOut,Maximize2,Popcorn,Ticket,Users} from "lucide-react";
-import {supabase} from "../../lib/supabase";
-import {THEATER_SEATS} from "../../components/FantasyWorld";
-import CommunityHub from "../../components/CommunityHub";
-const World=dynamic(()=>import("../../components/FantasyWorld"),{ssr:false});
-type Screening={id:string;movie_id:string|null;movie_title:string;cinema_slug:string;starts_at:string;status:string;ticket_price_cents:number;seat_rows:number;seats_per_row:number};
-type Attendee={user_id:string;seat_label:string};
-type Snack={id:string;name:string;description:string;price_cents:number};
-const faqs={en:{world:"THE GRAND THEATER",subtitle:"Walk in. Find your hall. Make it your movie night.",lobby:"Theater floor",tickets:"Tickets & seats",snacks:"Concession stand",social:"Community",signout:"Sign out",signin:"Checking your session…",noShows:"No scheduled screenings yet. Check back soon.",pick:"Choose your screening",screen:"SCREEN",book:"Get ticket",sit:"Sit down",stand:"Stand up",walk:"Walk to your seat",near:"You're close enough to take your seat.",far:"Walk closer to your reserved seat to sit down.",mine:"YOUR SEAT",occupied:"TAKEN",free:"AVAILABLE",noSeat:"Choose a free seat to reserve.",noUser:"You need to sign in first.",fullscreen:"Fullscreen",movement:"Move",look:"Drag anywhere in the theater to look around.",ticketDone:"Your seat is reserved. Find it in the hall and sit down.",ticketError:"That seat was just taken. Choose another.",paywall:"Online payment is not connected yet. No payment was taken.",snackAdded:"Added to your concession order. Pay at the counter.",noSnacks:"The concession stand is getting ready."},fa:{world:"سینمای بزرگ CHERA",subtitle:"وارد شو، سالن خودت رو پیدا کن و شب فیلمت رو بساز.",lobby:"محیط سینما",tickets:"بلیط و صندلی",snacks:"بوفه سینما",social:"انجمن‌ها",signout:"خروج از حساب",signin:"در حال بررسی ورود…",noShows:"فعلاً اکران برنامه‌ریزی‌شده‌ای وجود ندارد.",pick:"انتخاب سانس",screen:"پرده سینما",book:"دریافت بلیت",sit:"نشستن",stand:"بلند شدن",walk:"رفتن به صندلی",near:"به صندلی‌ات نزدیک شدی؛ می‌تونی بشینی.",far:"برای نشستن باید به صندلی رزروشده‌ات نزدیک‌تر بشی.",mine:"صندلی تو",occupied:"اشغال",free:"آزاد",noSeat:"برای رزرو یک صندلی آزاد انتخاب کن.",noUser:"اول باید وارد حساب شوی.",fullscreen:"تمام‌صفحه",movement:"حرکت",look:"با کشیدن انگشت روی سالن، دوربین رو بچرخون.",ticketDone:"صندلی برایت رزرو شد. داخل سالن پیدایش کن و بنشین.",ticketError:"این صندلی همین الان رزرو شد. یکی دیگه انتخاب کن.",paywall:"پرداخت آنلاین هنوز متصل نشده؛ هیچ پولی دریافت نشد.",snackAdded:"به سفارش بوفه اضافه شد؛ هزینه را هنگام تحویل پرداخت کن.",noSnacks:"بوفه در حال آماده‌سازی است."}};
-export default function WebApp(){
- const router=useRouter();const [lang,setLang]=useState<"en"|"fa">("fa");const t=faqs[lang];
- const [checking,setChecking]=useState(true);const [userId,setUserId]=useState("");const [email,setEmail]=useState("");const [isAdmin,setIsAdmin]=useState(false);
- const [screenings,setScreenings]=useState<Screening[]>([]);const [selected,setSelected]=useState("");const [attendees,setAttendees]=useState<Attendee[]>([]);
- const [chosenSeat,setChosenSeat]=useState("");const [busy,setBusy]=useState(false);const [notice,setNotice]=useState("");
- const [snacks,setSnacks]=useState<Snack[]>([]);const [videoUrl,setVideoUrl]=useState<string|null>(null);const [playing,setPlaying]=useState(false);const [seated,setSeated]=useState(false);const [walkingToSeat,setWalkingToSeat]=useState(false);const [position,setPosition]=useState({x:0,z:5.5});const [joystick,setJoystick]=useState({x:0,y:0});
- const [section,setSection]=useState<"theater"|"social">("theater");const [inHall,setInHall]=useState(true);
- const [fullscreen,setFullscreen]=useState(false);
- const current=screenings.find(s=>s.id===selected);const mine=attendees.find(a=>a.user_id===userId);
- const occupied=useMemo(()=>new Set(attendees.map(a=>a.seat_label)),[attendees]);
- const seat=THEATER_SEATS.find(s=>s.label===mine?.seat_label);
- const closeEnough=!!seat&&Math.hypot(position.x-seat.x,position.z-seat.z)<1.05;
- const hallSlug=current?.cinema_slug??"grand-hall";
- const loadAttendees=useCallback(async(id:string)=>{if(!supabase||!id)return;const {data,error}=await supabase.from("screening_attendees").select("user_id,seat_label").eq("screening_id",id);if(!error)setAttendees((data??[]) as Attendee[])},[]);
- const loadScreenings=useCallback(async()=>{if(!supabase)return;const {data}=await supabase.from("screenings").select("id,movie_id,movie_title,cinema_slug,starts_at,status,ticket_price_cents,seat_rows,seats_per_row").in("status",["scheduled","live"]).order("starts_at");setScreenings((data??[]) as Screening[]);setSelected(old=>old||data?.[0]?.id||"")},[]);
- useEffect(()=>{if(!supabase){router.replace("/login");return}let active=true;supabase.auth.getSession().then(({data})=>{if(!active)return;const user=data.session?.user;if(!user){router.replace("/login");return}setUserId(user.id);setEmail(user.email??"");setIsAdmin(user.app_metadata?.role==="owner"||user.app_metadata?.role==="admin");setChecking(false);void loadScreenings();});const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{if(!session){router.replace("/login")}else{setUserId(session.user.id);setEmail(session.user.email??"");setIsAdmin(session.user.app_metadata?.role==="owner"||session.user.app_metadata?.role==="admin");setChecking(false)}});return()=>{active=false;subscription.unsubscribe()}},[router,loadScreenings]);
- useEffect(()=>{if(selected)void loadAttendees(selected)},[selected,loadAttendees]);
- useEffect(()=>{if(!supabase||!selected)return;const ch=supabase.channel("chera-seat-map-"+selected).on("postgres_changes",{event:"*",schema:"public",table:"screening_attendees",filter:"screening_id=eq."+selected},()=>void loadAttendees(selected)).subscribe();return()=>{void supabase?.removeChannel(ch)}},[selected,loadAttendees]);
- useEffect(()=>{setVideoUrl(null);setPlaying(false);if(!supabase||!current?.movie_id||!mine||current.status!=="live")return;let active=true;supabase.from("movies").select("media_path").eq("id",current.movie_id).single().then(async({data})=>{if(!data?.media_path)return;const{data:signed}=await supabase!.storage.from("movie-media").createSignedUrl(data.media_path,3600);if(active)setVideoUrl(signed?.signedUrl??null)});return()=>{active=false}},[selected,userId,attendees,current?.status,current?.movie_id]);
- useEffect(()=>{if(!supabase)return;supabase.from("concession_items").select("id,name,description,price_cents").eq("is_available",true).then(({data})=>setSnacks((data??[]) as Snack[]))},[]);
- async function getTicket(){if(!supabase||!current||!chosenSeat||busy)return;if(current.ticket_price_cents>0){setNotice(t.paywall);return}setBusy(true);setNotice("");const {error}=await supabase.from("screening_attendees").insert({screening_id:selected,user_id:userId,seat_label:chosenSeat});if(error){setNotice(error.code==="23505"?t.ticketError:error.message)}else{setNotice(t.ticketDone);setChosenSeat("")}await loadAttendees(selected);setBusy(false)}
- async function cancelTicket(){if(!supabase||!mine||busy)return;setBusy(true);const {error}=await supabase.from("screening_attendees").delete().eq("screening_id",selected).eq("user_id",userId);setNotice(error?error.message:"Reservation cancelled.");setSeated(false);await loadAttendees(selected);setBusy(false)}
- async function orderSnack(item:Snack){if(!supabase||busy)return;setBusy(true);const {error}=await supabase.from("concession_orders").insert({user_id:userId,screening_id:selected||null,item_id:item.id,quantity:1,unit_price_cents:item.price_cents});setNotice(error?error.message:t.snackAdded);setBusy(false)}
- async function signOut(){await supabase?.auth.signOut();router.replace("/login")}
- function setStick(e:any){const rect=e.currentTarget.getBoundingClientRect();const x=(e.clientX-rect.left-rect.width/2)/(rect.width/2);const y=(e.clientY-rect.top-rect.height/2)/(rect.height/2);const mag=Math.max(1,Math.hypot(x,y));setJoystick({x:Math.max(-1,Math.min(1,x/mag)),y:Math.max(-1,Math.min(1,y/mag))})}
- function toggleFullscreen(){const el=document.getElementById("chera-theater-viewport");if(!document.fullscreenElement){void el?.requestFullscreen?.().then(()=>{setFullscreen(true);void (screen.orientation as any)?.lock?.("landscape")?.catch?.(()=>{})}).catch(()=>setNotice("Fullscreen is not available in this browser."))}else{void document.exitFullscreen?.().then(()=>{setFullscreen(false);(screen.orientation as any)?.unlock?.()})}}
- if(checking)return <main className="shell" style={{minHeight:"100vh",display:"grid",placeItems:"center"}}><div className="card">CHERA · {t.signin}</div></main>;
- return <div className="theaterApp" dir={lang==="fa"?"rtl":"ltr"} onCopy={e=>e.preventDefault()} onCut={e=>e.preventDefault()} onContextMenu={e=>e.preventDefault()}>
-  <header className="theaterTopbar"><a className="brand" href="/"><span className="mark">✦</span>CHERA</a><div className="topUser"><span>{email}</span>{isAdmin&&<a className="btn adminEntry" href="/admin">Admin panel</a>}<button className="btn" onClick={()=>setLang(lang==="fa"?"en":"fa")}><Languages size={15}/>{lang==="fa"?"EN":"FA"}</button><button className="btn" onClick={()=>void signOut()}><LogOut size={15}/>{t.signout}</button></div></header>
-  <div className="theaterNav"><button className={section==="theater"?"theaterNavBtn active":"theaterNavBtn"} onClick={()=>setSection("theater")}>✦ {t.lobby}</button><button className={section==="social"?"theaterNavBtn active":"theaterNavBtn"} onClick={()=>setSection("social")}><Users size={16}/>{t.social}</button></div>
-  {section==="social"?<main className="socialPage"><CommunityHub/></main>:<main className="theaterPage">
-   <div className="theaterHeading"><div><div className="hubEyebrow">CHERA · IMMERSIVE CINEMA</div><h1>{t.world}</h1><p>{current?current.cinema_slug.replaceAll("-"," ").toUpperCase()+" · "+current.movie_title:t.subtitle}</p></div><div className="theaterActions"><button className="btn" onClick={toggleFullscreen}><Expand size={15}/>{t.fullscreen}</button></div></div>
-   <div id="chera-theater-viewport" className="gameViewport">
-    <World interactive occupiedSeats={[...occupied]} seated={seated} walkingToSeat={walkingToSeat} seatPosition={seat?[seat.x,seat.z]:undefined} joystick={joystick} onPositionChange={p=>{setPosition(p);if(seat&&Math.hypot(p.x-seat.x,p.z-seat.z)<.55)setWalkingToSeat(false)}} videoUrl={videoUrl} playing={playing} hallSlug={hallSlug} inHall={inHall}/>
-    <div className="gameHud"><span className="hudPill">● LIVE AUDITORIUM</span><span className="hudHint">WASD / joystick · drag to look</span><button className="hudExpand" onClick={toggleFullscreen}><Maximize2 size={17}/></button></div>
-    <div className="mobileJoystick" onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);setStick(e)}} onPointerMove={e=>{if(e.buttons)setStick(e)}} onPointerUp={()=>setJoystick({x:0,y:0})} onPointerCancel={()=>setJoystick({x:0,y:0})}><div className="joystickKnob" style={{transform:"translate("+joystick.x*25+"px,"+joystick.y*25+"px)"}}/></div>
-    <div className="lookHint">WASD / DRAG TO LOOK</div>
-   </div>
-   <div className="theaterGrid">
-    <section className="theaterPanel ticketPanel"><div className="panelTitle"><div><span className="hubEyebrow">YOUR NIGHT OUT</span><h2><Ticket size={20}/> {t.tickets}</h2></div><span className="panelIcon"><Armchair/></span></div>
-     {screenings.length===0?<p className="muted">{t.noShows}</p>:<>
-      <label className="formLabel">{t.pick}<select className="field" value={selected} onChange={e=>{setSelected(e.target.value);setChosenSeat("");setSeated(false);setWalkingToSeat(false);setInHall(true)}}>{screenings.map(s=><option key={s.id} value={s.id}>{s.movie_title} · {new Date(s.starts_at).toLocaleString()}</option>)}</select></label>
-      <div className="seatMapWrap"><div className="seatMapScreen">{t.screen}</div><div className="seatMap">{THEATER_SEATS.map(s=>{const taken=occupied.has(s.label);const own=mine?.seat_label===s.label;return <button key={s.label} style={{gridColumn:s.col>=4?s.col+2:s.col+1,gridRow:s.row+1}} className={own?"seat own":taken?"seat taken":chosenSeat===s.label?"seat chosen":"seat"} disabled={taken&&!own} onClick={()=>setChosenSeat(s.label)} title={s.label}>{s.label}</button>})}</div><div className="seatLegend"><span><i className="freeDot"/> {t.free}</span><span><i className="takenDot"/> {t.occupied}</span><span><i className="ownDot"/> {t.mine}</span></div></div>
-      {mine?<div className="ticketStatus"><strong>✦ {t.mine}: {mine.seat_label}</strong><p>{seated?"You are seated. Enjoy the show.":closeEnough?t.near:t.far}</p><div className="ticketActions">{seated?<button className="btn primary" onClick={()=>{setSeated(false);setWalkingToSeat(false);setPlaying(false)}}>{t.stand}</button>:<><button className="btn" onClick={()=>setWalkingToSeat(true)} disabled={!seat||closeEnough}>{t.walk}</button><button className="btn primary" disabled={!closeEnough} onClick={()=>{setWalkingToSeat(false);setSeated(true)}}>{t.sit}</button></>}{seated&&videoUrl&&<button className="btn" onClick={()=>setPlaying(v=>!v)}>{playing?"Pause film":"Play film"}</button>}<button className="btn" onClick={()=>void cancelTicket()} disabled={busy}>Cancel</button></div></div>:<><p className="muted">{chosenSeat?"Selected seat "+chosenSeat:t.noSeat}</p><button className="btn primary" disabled={!chosenSeat||busy} onClick={()=>void getTicket()}>{busy?"…":t.book}</button></>}
-     </>}
+
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { supabase } from "../../lib/supabase";
+import { CalendarClock, Check, Clock3, Film, Languages, LogOut, MessageCircle, Pause, Play, Send, Settings2, Volume2, VolumeX } from "lucide-react";
+
+type Screening = { id:string; movie_id:string|null; movie_title:string; starts_at:string; ends_at:string|null; status:string; announcement:string; cinema_slug:string };
+type WatchState = { screening_id:string; media_time_seconds:number; is_playing:boolean; updated_at:string; updated_by:string|null };
+type ChatMessage = { id:string; user_id:string; body:string; created_at:string; profiles?:{display_name?:string;username?:string}|null };
+
+const fmt = (seconds:number) => {
+  const s = Math.max(0, Math.floor(seconds));
+  return [Math.floor(s/3600), Math.floor((s%3600)/60), s%60].map((n,i)=>i===0?String(n).padStart(2,"0"):String(n).padStart(2,"0")).join(":");
+};
+
+export default function WatchTogetherPage(){
+  const router=useRouter();
+  const videoRef=useRef<HTMLVideoElement>(null);
+  const chatEndRef=useRef<HTMLDivElement>(null);
+  const [userId,setUserId]=useState("");
+  const [email,setEmail]=useState("");
+  const [isAdmin,setIsAdmin]=useState(false);
+  const [checking,setChecking]=useState(true);
+  const [lang,setLang]=useState<"fa"|"en">("fa");
+  const [screenings,setScreenings]=useState<Screening[]>([]);
+  const [selected,setSelected]=useState("");
+  const [videoUrl,setVideoUrl]=useState("");
+  const [watch,setWatch]=useState<WatchState|null>(null);
+  const [messages,setMessages]=useState<ChatMessage[]>([]);
+  const [message,setMessage]=useState("");
+  const [notice,setNotice]=useState("");
+  const [now,setNow]=useState(Date.now());
+  const [duration,setDuration]=useState(0);
+  const [localTime,setLocalTime]=useState(0);
+  const [muted,setMuted]=useState(false);
+  const [busy,setBusy]=useState(false);
+  const [needsTap,setNeedsTap]=useState(false);
+  const [showSettings,setShowSettings]=useState(false);
+  const current=screenings.find(s=>s.id===selected)??null;
+  const fa=lang==="fa";
+  const remaining=current?Math.max(0,new Date(current.starts_at).getTime()-now):0;
+  const isUpcoming=!!current&&current.status==="scheduled"&&remaining>0;
+  const isLive=!!current&&current.status==="live";
+  const canControl=isAdmin||!!current;
+  const watchPosition=useMemo(()=>{
+    if(!watch)return 0;
+    const base=Number(watch.media_time_seconds)||0;
+    return watch.is_playing?base+Math.max(0,(now-new Date(watch.updated_at).getTime())/1000):base;
+  },[watch,now]);
+
+  const loadScreenings=useCallback(async()=>{
+    if(!supabase)return;
+    const {data,error}=await supabase.from("screenings").select("id,movie_id,movie_title,starts_at,ends_at,status,announcement,cinema_slug").in("status",["scheduled","live"]).order("starts_at",{ascending:true});
+    if(error){setNotice(error.message);return;}
+    const rows=(data??[]) as Screening[];
+    setScreenings(rows);
+    setSelected(old=>rows.some(s=>s.id===old)?old:(rows.find(s=>s.status==="live")??rows[0])?.id??"");
+  },[]);
+
+  useEffect(()=>{
+    if(!supabase){router.replace("/login");return;}
+    let active=true;
+    supabase.auth.getSession().then(({data})=>{
+      if(!active)return;
+      const user=data.session?.user;
+      if(!user){router.replace("/login");return;}
+      setUserId(user.id);setEmail(user.email??"");
+      setIsAdmin(["owner","admin"].includes(String(user.app_metadata?.role??"")));
+      setChecking(false);void loadScreenings();
+    });
+    const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{
+      if(!session){router.replace("/login");return;}
+      setUserId(session.user.id);setEmail(session.user.email??"");
+      setIsAdmin(["owner","admin"].includes(String(session.user.app_metadata?.role??"")));
+    });
+    return()=>{active=false;subscription.unsubscribe()};
+  },[router,loadScreenings]);
+
+  useEffect(()=>{const id=window.setInterval(()=>setNow(Date.now()),500);return()=>window.clearInterval(id)},[]);
+
+  useEffect(()=>{
+    if(!supabase||!selected)return;
+    let active=true;
+    setVideoUrl("");setWatch(null);setMessages([]);setNeedsTap(false);
+    const load=async()=>{
+      const [stateResult,chatResult,movieResult]=await Promise.all([
+        supabase!.from("screening_watch_state").select("*").eq("screening_id",selected).maybeSingle(),
+        supabase!.from("screening_chat_messages").select("id,user_id,body,created_at,profiles(display_name,username)").eq("screening_id",selected).order("created_at",{ascending:true}).limit(150),
+        supabase!.from("screenings").select("movie_id,status").eq("id",selected).single()
+      ]);
+      if(!active)return;
+      if(stateResult.data)setWatch(stateResult.data as WatchState);
+      setMessages((chatResult.data??[]) as unknown as ChatMessage[]);
+      if(movieResult.data?.movie_id&&["scheduled","live"].includes(movieResult.data.status)){
+        const {data:movie}=await supabase!.from("movies").select("media_path").eq("id",movieResult.data.movie_id).single();
+        if(movie?.media_path){
+          const {data:signed,error}=await supabase!.storage.from("movie-media").createSignedUrl(movie.media_path,21600);
+          if(active){if(signed?.signedUrl)setVideoUrl(signed.signedUrl);else if(error)setNotice(error.message);}
+        }
+      }
+    };
+    void load();
+    const channel=supabase.channel("watch-together-"+selected)
+      .on("postgres_changes",{event:"*",schema:"public",table:"screening_watch_state",filter:"screening_id=eq."+selected},payload=>{
+        if(payload.new&&Object.keys(payload.new).length)setWatch(payload.new as WatchState);
+      })
+      .on("postgres_changes",{event:"INSERT",schema:"public",table:"screening_chat_messages",filter:"screening_id=eq."+selected},async()=>{
+        const {data}=await supabase!.from("screening_chat_messages").select("id,user_id,body,created_at,profiles(display_name,username)").eq("screening_id",selected).order("created_at",{ascending:true}).limit(150);
+        if(active)setMessages((data??[]) as unknown as ChatMessage[]);
+      })
+      .subscribe();
+    const screeningChannel=supabase.channel("watch-screening-status-"+selected)
+      .on("postgres_changes",{event:"UPDATE",schema:"public",table:"screenings",filter:"id=eq."+selected},()=>void loadScreenings())
+      .subscribe();
+    return()=>{active=false;void supabase!.removeChannel(channel);void supabase!.removeChannel(screeningChannel)};
+  },[selected,loadScreenings]);
+
+  useEffect(()=>{
+    const v=videoRef.current;
+    if(!v||!watch||!videoUrl)return;
+    const target=Math.max(0,watchPosition);
+    if(Number.isFinite(v.duration)&&v.duration>0&&Math.abs(v.currentTime-target)>1.8){
+      try{v.currentTime=Math.min(target,Math.max(0,v.duration-0.25))}catch{}
+    }
+    if(watch.is_playing){
+      void v.play().then(()=>setNeedsTap(false)).catch(()=>setNeedsTap(true));
+    }else if(!v.paused){v.pause()}
+    setLocalTime(target);
+  },[watch,watchPosition,videoUrl]);
+
+  useEffect(()=>{chatEndRef.current?.scrollIntoView({behavior:"smooth"})},[messages.length]);
+
+  async function publishState(is_playing:boolean,media_time_seconds:number){
+    if(!supabase||!current||!isAdmin)return;
+    setBusy(true);setNotice("");
+    const payload={screening_id:current.id,media_time_seconds:Math.max(0,media_time_seconds),is_playing,updated_by:userId,updated_at:new Date().toISOString()};
+    const {error}=await supabase.from("screening_watch_state").upsert(payload,{onConflict:"screening_id"});
+    if(error)setNotice(error.message);else setWatch(payload as WatchState);
+    setBusy(false);
+  }
+
+  async function togglePlayback(){
+    const v=videoRef.current;if(!v||!current)return;
+    if(!isAdmin){if(watch?.is_playing){void v.play().then(()=>setNeedsTap(false)).catch(()=>setNeedsTap(true));}return;}
+    const next=!watch?.is_playing;
+    const at=v.currentTime||watchPosition;
+    if(next){try{await v.play()}catch{setNeedsTap(true)}}
+    else v.pause();
+    await publishState(next,at);
+  }
+
+  async function seekTo(value:number){
+    const v=videoRef.current;if(v)v.currentTime=value;
+    setLocalTime(value);
+  }
+  async function commitSeek(){
+    const v=videoRef.current;if(v&&isAdmin)await publishState(!!watch?.is_playing,v.currentTime);
+  }
+
+  async function sendMessage(e:FormEvent){
+    e.preventDefault();
+    const body=message.trim();
+    if(!supabase||!current||!body||busy)return;
+    setBusy(true);
+    const {error}=await supabase.from("screening_chat_messages").insert({screening_id:current.id,user_id:userId,body});
+    if(error)setNotice(error.message);else setMessage("");
+    setBusy(false);
+  }
+
+  async function signOut(){await supabase?.auth.signOut();router.replace("/login")}
+
+  if(checking)return <main className="watchLoading">CHERA · {fa?"در حال آماده‌سازی اتاق تماشا…":"Preparing your watch room…"}</main>;
+
+  return <main className="watchApp" dir={fa?"rtl":"ltr"}>
+    <header className="watchTopbar">
+      <a className="watchBrand" href="/"><span>✦</span> CHERA <small>WATCH TOGETHER</small></a>
+      <div className="watchTopActions"><span className="watchEmail">{email}</span>{isAdmin&&<a className="watchAdminLink" href="/admin">{fa?"پنل مدیریت":"Admin panel"}</a>}<button className="watchIconBtn" onClick={()=>setLang(fa?"en":"fa")} aria-label="Change language"><Languages size={17}/></button><button className="watchIconBtn" onClick={()=>void signOut()} aria-label="Sign out"><LogOut size={17}/></button></div>
+    </header>
+
+    <section className="watchIntro">
+      <div><div className="watchEyebrow">{fa?"یک فیلم، یک زمان، همه با هم":"ONE MOVIE · ONE TIMELINE · EVERYONE TOGETHER"}</div><h1>{fa?"تماشای گروهی":"Watch Together"}</h1><p>{fa?"همه در یک اتاق، با پخش هماهنگ و گفت‌وگوی زنده.":"One shared room, synchronized playback and live chat."}</p></div>
+      <div className="watchPeople"><span className="watchLiveDot"/>{isLive?(fa?"در حال پخش":"LIVE"):(fa?"اتاق مشترک":"SHARED ROOM")}</div>
     </section>
-    <section className="theaterPanel snackPanel"><div className="panelTitle"><div><span className="hubEyebrow">FRESHLY MADE</span><h2><Popcorn size={20}/> {t.snacks}</h2></div><span className="panelIcon">🍿</span></div><p className="muted">Popcorn, drinks and cinema combos. Place an order and collect it at the counter.</p><div className="snackList">{snacks.map(item=><div className="snackItem" key={item.id}><div className="snackThumb">🍿</div><div className="snackInfo"><strong>{item.name}</strong><small>{item.description}</small><b>{(item.price_cents/100).toFixed(2)} USD</b></div><button className="btn snackAdd" onClick={()=>void orderSnack(item)} disabled={busy}>Add</button></div>)}</div>{!snacks.length&&<p className="muted">{t.noSnacks}</p>}</section>
-   </div>
-   {notice&&<p className="gameNotice" role="status">{notice}</p>}
-  </main>}
- </div>
+
+    {screenings.length>1&&<div className="watchScreeningPicker"><CalendarClock size={17}/><select value={selected} onChange={e=>setSelected(e.target.value)}>{screenings.map(s=><option key={s.id} value={s.id}>{s.movie_title} · {new Date(s.starts_at).toLocaleString()}</option>)}</select></div>}
+
+    {current?<section className="watchLayout">
+      <div className="watchMainColumn">
+        <div className="watchMovieHeading"><div><span className="watchEyebrow">{current.status==="live"?(fa?"اکران زنده":"NOW SHOWING"):(fa?"اکران بعدی":"UP NEXT")}</span><h2>{current.movie_title}</h2></div><span className={"watchStatus "+(isLive?"live":"")}>{isLive?(fa?"پخش زنده":"LIVE"):(fa?"به‌زودی":"UPCOMING")}</span></div>
+        <div className="watchPlayerShell">
+          {videoUrl?<video ref={videoRef} className="watchVideo" src={videoUrl} playsInline preload="metadata" muted={muted} onLoadedMetadata={e=>{setDuration(e.currentTarget.duration||0);setLocalTime(e.currentTarget.currentTime)}} onTimeUpdate={e=>{if(!isAdmin||!watch?.is_playing)setLocalTime(e.currentTarget.currentTime)}} onEnded={()=>{if(isAdmin)void publishState(false,e.currentTarget.currentTime)}}/>:<div className="watchPlayerPlaceholder"><Film size={42}/><strong>{isUpcoming?(fa?"فیلم برای شروع زمان‌بندی شده":"The film is scheduled"):(fa?"ویدئویی برای این اکران پیدا نشد":"No movie file is available for this screening")}</strong><span>{isUpcoming?(fa?"با رسیدن تایمر، اکران شروع می‌شود.":"The room opens when the countdown ends."):(fa?"ادمین باید فیلم را آپلود کند و اکران را فعال کند.":"An admin needs to upload a film and activate this screening.")}</span></div>}
+          {isUpcoming&&<div className="watchCountdownOverlay"><span>{fa?"شروع اکران در":"PREMIERE STARTS IN"}</span><strong>{fmt(remaining/1000)}</strong><small>{current.announcement|| (fa?"همه در همین اتاق منتظر شروع فیلم باشید.":"Stay in this room for the premiere.")}</small></div>}
+          {needsTap&&<button className="watchTapToSync" onClick={()=>{const v=videoRef.current;if(v)void v.play().then(()=>setNeedsTap(false)).catch(()=>setNotice(fa?"برای پخش، یک بار روی دکمهٔ پخش بزن.":"Tap play to enable playback."))}}>{fa?"برای هماهنگ‌شدن ضربه بزن":"Tap to sync playback"}</button>}
+        </div>
+        <div className="watchControls">
+          <button className="watchPlayBtn" disabled={!videoUrl||(!isAdmin&&!watch?.is_playing)} onClick={()=>void togglePlayback()}>{watch?.is_playing?<Pause size={18}/>:<Play size={18}/>}</button>
+          <span className="watchTime">{fmt(localTime)} / {fmt(duration)}</span>
+          <input className="watchSeek" type="range" min="0" max={duration||1} step="0.1" value={Math.min(localTime,duration||1)} disabled={!videoUrl||!isAdmin} onChange={e=>void seekTo(Number(e.target.value))} onPointerUp={()=>void commitSeek()} onTouchEnd={()=>void commitSeek()}/>
+          <button className="watchIconBtn" onClick={()=>setMuted(v=>!v)} aria-label="Toggle mute">{muted?<VolumeX size={18}/>:<Volume2 size={18}/>}</button>
+          {isAdmin&&<button className="watchIconBtn" onClick={()=>setShowSettings(v=>!v)} aria-label="Admin controls"><Settings2 size={18}/></button>}
+        </div>
+        {showSettings&&isAdmin&&<div className="watchAdminControls"><span>{fa?"کنترل پخش فقط برای ادمین":"Playback controls are admin-only"}</span><button className="watchSmallBtn" onClick={()=>void publishState(false,0)}>{fa?"از ابتدا":"Restart"}</button><button className="watchSmallBtn" onClick={()=>void loadScreenings()}>{fa?"به‌روزرسانی":"Refresh room"}</button></div>}
+        <div className="watchSyncNote"><Check size={15}/>{fa?"وضعیت پخش برای همه از یک ساعت مشترک هماهنگ می‌شود.":"Playback position is synchronized from one shared room clock."}</div>
+      </div>
+
+      <aside className="watchChatPanel">
+        <div className="watchChatHeader"><div><MessageCircle size={19}/><strong>{fa?"گفت‌وگوی زنده":"Live chat"}</strong></div><span>{messages.length} {fa?"پیام":"messages"}</span></div>
+        <div className="watchChatMessages">
+          {messages.length===0&&<div className="watchChatEmpty"><MessageCircle size={28}/><strong>{fa?"اولین پیام رو بفرست!":"Start the conversation"}</strong><span>{fa?"همهٔ تماشاگرها اینجا همدیگه رو می‌بینن.":"Everyone in the screening shares this chat."}</span></div>}
+          {messages.map(m=><article className={"watchChatMessage "+(m.user_id===userId?"mine":"")} key={m.id}><div className="watchChatMeta"><b>{m.profiles?.display_name||m.profiles?.username|| (m.user_id===userId?(fa?"شما":"You"):(fa?"تماشاگر":"Viewer"))}</b><time>{new Date(m.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</time></div><p>{m.body}</p></article>)}
+          <div ref={chatEndRef}/>
+        </div>
+        <form className="watchChatComposer" onSubmit={e=>void sendMessage(e)}><input value={message} onChange={e=>setMessage(e.target.value)} maxLength={1000} placeholder={fa?"پیامت رو بنویس…":"Say something…"} aria-label="Chat message"/><button disabled={!message.trim()||busy} aria-label="Send message"><Send size={17}/></button></form>
+      </aside>
+    </section>:<section className="watchEmptyRoom"><Film size={42}/><h2>{fa?"هنوز اکرانی برنامه‌ریزی نشده":"No screening scheduled yet"}</h2><p>{fa?"به‌محض اینکه ادمین فیلم و زمان اکران را ثبت کند، همه در همین صفحه جمع می‌شویم.":"When an admin schedules a film, everyone will meet here."}</p>{isAdmin&&<a href="/admin" className="watchAdminLink">{fa?"رفتن به پنل مدیریت":"Open admin panel"}</a>}</section>}
+
+    {notice&&<p className="watchNotice" role="status">{notice}</p>}
+    <footer className="watchFooter"><span>CHERA · WATCH TOGETHER</span><span>{fa?"یک صفحه، یک فیلم، یک زمان.":"One page. One film. One shared timeline."}</span></footer>
+  </main>;
 }
