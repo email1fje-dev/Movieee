@@ -596,3 +596,48 @@ html,body,*,*::before,*::after{-webkit-tap-highlight-color:transparent}
  .communityTopActions .communityBack{width:32px;height:32px;min-width:32px;padding:0;justify-content:center;gap:0;font-size:0;border-radius:9px}
  .communityTopActions .communityBack svg{width:15px;height:15px;flex:0 0 auto}
 }
+
+
+/* In-place community panels: preserve the server rail and animate only the workspace */
+.communityPage{position:relative}
+.communityWorkspace{position:relative}
+.communityServers{position:relative;z-index:42}
+.communityPanelLayer{position:absolute;z-index:35;top:66px;right:0;bottom:0;left:66px;overflow:hidden;background:#101116;animation:communityPanelEnter .34s cubic-bezier(.2,.8,.2,1) both;transform-origin:top right}
+.communityPanel{height:100%;min-height:0;display:flex;flex-direction:column;background:radial-gradient(ellipse at 70% 0,#28171b 0,#111216 46%,#0b0c10 100%);color:#f4f4f5;overflow:hidden}
+.communityPanelHead{height:70px;flex:0 0 70px;padding:0 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff14;background:#0b0c10c9}
+.communityPanelHead small{font-size:8px;letter-spacing:.18em;color:#e56a70;font-weight:900}
+.communityPanelHead h2{font-size:18px;margin:5px 0 0}
+.communityPanelHead>button{width:38px;height:38px;border:1px solid #ffffff1b;border-radius:12px;background:#ffffff09;color:#eee;display:grid;place-items:center;cursor:pointer;transition:background .2s,transform .2s}
+.communityPanelHead>button:hover{background:#e5091422;transform:translateX(-2px)}
+.communityPanel .accountCard{width:min(calc(100% - 36px),560px);margin:22px auto 28px;padding:28px;overflow:auto;max-height:calc(100% - 90px)}
+.communityPanel .accountCard h1{font-size:29px}
+.communityPanel .accountCard form{gap:13px}
+.communityDmLayout{height:auto;flex:1;min-height:0;max-width:none;width:100%;border:0;grid-template-columns:minmax(245px,320px) minmax(0,1fr)}
+.communityDmLayout .dmSidebar{min-height:0}
+.communityDmLayout .dmChat{min-height:0}
+.communityDmLayout .dmMessages{overscroll-behavior:contain}
+.communityDmLayout .dmComposer{margin-bottom:max(10px,env(safe-area-inset-bottom))}
+.communityDmLayout .dmBackMobile{display:none}
+.communityPanelLayer .dmTop{display:none}
+.communityPanelLayer .dmLayout{height:auto}
+.communityTopActions .communityBack{cursor:pointer;font:inherit}
+.communityProfile{font:inherit;text-align:inherit;cursor:pointer;width:100%}
+.communityDmButton{cursor:pointer}
+@keyframes communityPanelEnter{from{opacity:0;transform:translateX(18px) scale(.99);filter:blur(5px)}to{opacity:1;transform:translateX(0) scale(1);filter:blur(0)}}
+@media(max-width:650px){
+ .communityPanelLayer{top:58px;left:52px;right:0;bottom:0}
+ .communityPanelHead{height:58px;flex-basis:58px;padding:0 12px}
+ .communityPanelHead h2{font-size:14px}
+ .communityPanel .accountCard{width:calc(100% - 20px);margin:10px auto 18px;padding:20px 16px;max-height:calc(100% - 68px)}
+ .communityPanel .accountCard h1{font-size:25px}
+ .communityDmLayout{height:auto!important;min-height:0;grid-template-columns:minmax(0,1fr)!important}
+ .communityDmLayout .dmSidebar{grid-column:1;grid-row:1;display:block;min-height:0;overflow:auto;padding:12px}
+ .communityDmLayout .dmChat{grid-column:1;grid-row:1;display:none;min-height:0}
+ .communityDmLayout.dmMobileChat .dmSidebar{display:none}
+ .communityDmLayout.dmMobileChat .dmChat{display:flex}
+ .communityDmLayout .dmBackMobile{display:grid}
+ .communityDmLayout .dmChatHead{height:58px;flex-basis:58px;padding:0 10px}
+ .communityDmLayout .dmComposer{margin:0 9px max(8px,env(safe-area-inset-bottom))}
+ .communityDmLayout .dmMessages{padding:12px}
+}
+@media(prefers-reduced-motion:reduce){.communityPanelLayer{animation:none!important}}
