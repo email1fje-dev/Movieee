@@ -119,9 +119,19 @@ export default function CommunityPage(){
  async function send(e:FormEvent){
   e.preventDefault();const clean=body.trim();
   if(!supabase||!community||!channelId||!clean||busy)return;
-  setBusy(true);
-  const {data,error}=await supabase.from("messages").insert({community_id:community.id,channel_id:channelId,sender_id:userId,body:clean}).select("id,sender_id,body,created_at,attachment_path,attachment_name,attachment_type,attachment_size").single();
-  if(error)setNotice(error.message);else{setBody("");if(data)setMessages(old=>old.some(m=>m.id===data.id)?old:[...old,{...data,display_name:members.find(m=>m.user_id===userId)?.display_name,username:members.find(m=>m.user_id===userId)?.username}]);}
+  const targetCommunity=community.id,targetChannel=channelId;
+  const optimisticId="pending-"+crypto.randomUUID();
+  const optimistic:Message={id:optimisticId,sender_id:userId,body:clean,created_at:new Date().toISOString(),display_name:members.find(m=>m.user_id===userId)?.display_name,username:members.find(m=>m.user_id===userId)?.username};
+  setBusy(true);setBody("");setNotice("");
+  setMessages(old=>[...old,optimistic]);
+  const {data,error}=await supabase.from("messages").insert({community_id:targetCommunity,channel_id:targetChannel,sender_id:userId,body:clean}).select("id,sender_id,body,created_at,attachment_path,attachment_name,attachment_type,attachment_size").single();
+  if(error){
+   setMessages(old=>old.filter(m=>m.id!==optimisticId));
+   setBody(current=>current?current:clean);
+   setNotice(error.message);
+  }else if(data){
+   setMessages(old=>old.map(m=>m.id===optimisticId?{...data,display_name:optimistic.display_name,username:optimistic.username}:m));
+  }
   setBusy(false);
  }
 
