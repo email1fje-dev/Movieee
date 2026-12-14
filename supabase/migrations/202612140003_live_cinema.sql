@@ -105,6 +105,12 @@ create policy "Screening host controls playback"
     )
   );
 
+-- A new friend request must always begin as pending; clients cannot self-accept it.
+drop policy if exists "Send friend request" on public.friendships;
+create policy "Send friend request"
+  on public.friendships for insert to authenticated
+  with check (requester_id = auth.uid() and status = 'pending');
+
 -- Only the recipient may accept a pending friend request.
 create or replace function public.guard_friendship_transition()
 returns trigger
