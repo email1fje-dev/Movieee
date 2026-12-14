@@ -75,9 +75,9 @@ export default function LiveScreenings() {
     setBusy(false);
   }
 
-  return <section className="card" style={{ marginTop: 18 }}>
+  return <section className="card cinemaBooking" style={{ marginTop: 22 }}>
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-      <div><p style={{ color: "#d9b979", fontSize: 11, letterSpacing: ".14em" }}>LIVE CINEMA</p><h2 style={{ margin: "5px 0" }}>Choose your seat</h2><p style={{ color: "#9eacc2", margin: 0 }}>Seats update live as viewers join the screening.</p></div>
+      <div><p style={{ color: "#d9b979", fontSize: 11, letterSpacing: ".14em" }}>✦ LIVE CINEMA</p><h2 style={{ margin: "5px 0", fontSize: 25 }}>Choose your seat</h2><p style={{ color: "#9eacc2", margin: 0 }}>Pick your place before the lights go down.</p></div>
       <button className="btn" onClick={() => { void loadScreenings(); if (selected) void loadAttendees(selected); }}><RefreshCw size={15}/> Refresh</button>
     </div>
     {loading ? <p>Loading screenings…</p> : screenings.length === 0 ? <p style={{ color: "#a9b5ca" }}>No upcoming screenings yet. The next premiere will appear here.</p> : <>
@@ -86,12 +86,12 @@ export default function LiveScreenings() {
           {screenings.map((s) => <option key={s.id} value={s.id}>{s.movie_title} · {s.cinema_slug} · {new Date(s.starts_at).toLocaleString()}</option>)}
         </select>
       </label>
-      <div style={{ display: "flex", justifyContent: "center", margin: "24px 0 16px" }}><div style={{ border: "1px solid #d9b97988", borderRadius: "50% 50% 8px 8px", padding: "8px 28px", color: "#e5c27d", letterSpacing: ".2em", fontSize: 11 }}>SCREEN</div></div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(8,minmax(24px,1fr))", gap: 7 }}>
+      <div className="cinemaStage"><span>NOW SHOWING</span><div className="cinemaScreen">THE SILVER SCREEN</div><small>FRONT OF THE HALL</small></div>
+      <div className="seatGrid" style={{ display: "grid", gridTemplateColumns: "repeat(8,minmax(24px,1fr))", gap: 8 }}>
         {seats.map((seat) => {
           const isMine = mine?.seat_label === seat;
           const isTaken = occupied.has(seat) && !isMine;
-          return <button key={seat} disabled={isTaken || busy || !userId || !!mine} title={isTaken ? "Occupied" : isMine ? "Your seat" : `Choose seat ${seat}`} onClick={() => void chooseSeat(seat)} style={{ minWidth: 0, padding: "9px 2px", borderRadius: 8, border: isMine ? "1px solid #e5c27d" : "1px solid #35435e", background: isMine ? "#8c6b36" : isTaken ? "#293246" : "#17243a", color: isMine || !isTaken ? "#f5e6c6" : "#73819a", cursor: isTaken || busy || !userId || !!mine ? "not-allowed" : "pointer", fontSize: 11 }}>{seat}</button>;
+          return <button key={seat} disabled={isTaken || busy || !userId || !!mine} title={isTaken ? "Occupied" : isMine ? "Your seat" : `Choose seat ${seat}`} onClick={() => void chooseSeat(seat)} style={{ minWidth: 0, padding: "11px 2px", borderRadius: 9, border: isMine ? "1px solid #e5c27d" : "1px solid #35435e", background: isMine ? "#8c6b36" : isTaken ? "#293246" : "#17243a", color: isMine || !isTaken ? "#f5e6c6" : "#73819a", cursor: isTaken || busy || !userId || !!mine ? "not-allowed" : "pointer", fontSize: 11 }}>{seat}</button>;
         })}
       </div>
       <div style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 14, color: "#9eacc2", fontSize: 12 }}>
