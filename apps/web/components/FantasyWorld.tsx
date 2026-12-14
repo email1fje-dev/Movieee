@@ -94,8 +94,6 @@ function HumanAvatar({joystick,seated,walkingToSeat,seatPosition,onPositionChang
       model.position.y=THREE.MathUtils.damp(model.position.y,0,10,dt);
       Object.values(poseBones).forEach(b=>{b.rotation.x=THREE.MathUtils.damp(b.rotation.x,0,10,dt)});
       if(moving){
-      const sin=
-      Object.values(poseBones).forEach(b=>{b.rotation.x=THREE.MathUtils.damp(b.rotation.x,0,10,dt)});
       const sin=Math.sin(azimuth),cos=Math.cos(azimuth);
       const moveSide=walkingToSeat&&seatTarget?autoX:side,moveForward=walkingToSeat&&seatTarget?autoZ:forward;
       const dx=(moveSide*cos+moveForward*sin)*dt*3.2;
