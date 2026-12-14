@@ -779,3 +779,40 @@ html,body,*,*::before,*::after{-webkit-tap-highlight-color:transparent}
 .accountAvatarPicker input{width:100%;font-size:10px;color:#aaa}
 @media(max-width:650px){.communityDirectoryButton{width:36px;height:36px}.communityDirectoryItem{gap:8px;padding:9px}.communityDirectoryAvatar{width:36px;height:36px}.communityProfileModal{padding:27px 18px 20px}}
 @media(prefers-reduced-motion:reduce){.communityMessage{animation:none!important}}
+
+/* Header controls: true vertical centering, no optical offset */
+.communityTopActions{align-self:stretch!important;display:flex!important;align-items:center!important;justify-content:center!important;transform:none!important}
+.communityTopActions .communityBack,.communityTopActions .communityIcon{height:38px!important;min-height:38px!important;display:flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;box-sizing:border-box!important;padding-block:0!important}
+.communityTopActions .communityBack svg,.communityTopActions .communityIcon svg{display:block!important;align-self:center!important;flex:none!important;margin:0!important;transform:none!important}
+@media(max-width:760px){.communityTopActions{align-self:stretch!important;transform:none!important}.communityTopActions .communityBack,.communityTopActions .communityIcon{height:34px!important;min-height:34px!important}}
+/* CHERA composer tools and custom emoji panel */
+.communityComposer{position:relative!important;display:flex!important;align-items:center!important;gap:9px!important;direction:ltr!important;min-height:64px!important}
+.communityComposerHash{flex:0 0 22px;display:grid;place-items:center;color:#8f929d}
+.communityComposer>input{direction:auto!important;text-align:start!important;flex:1 1 auto!important;min-width:0!important;height:44px!important;align-self:center!important}
+.communityComposerTools{display:flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;direction:ltr}
+.communityToolButton{width:38px;height:38px;display:grid;place-items:center;border:1px solid #ffffff16;border-radius:11px;background:#ffffff08;color:#b9bbc5;cursor:pointer;transition:background .18s,color .18s,border-color .18s,transform .18s}
+.communityToolButton:hover{background:#e509141c;border-color:#e5091455;color:#fff;transform:translateY(-1px)}
+.communityFileButton{position:relative;overflow:hidden}
+.communityFileButton input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.communityFileButton.isUploading{opacity:.55;pointer-events:none}
+.communitySendButton{width:42px!important;height:42px!important;min-width:42px!important;flex:0 0 42px!important;display:grid!important;place-items:center!important;align-self:center!important;border:0!important;border-radius:12px!important;background:#e50914!important;color:#fff!important;cursor:pointer!important}
+.communitySendButton:disabled{opacity:.4;cursor:not-allowed!important}
+.communityEmojiWrap{position:relative;display:grid;place-items:center}
+.communityEmojiPicker{position:absolute;z-index:90;bottom:calc(100% + 13px);left:0;width:min(300px,calc(100vw - 90px));padding:12px;border:1px solid #ffffff20;border-radius:16px;background:#17181e;box-shadow:0 18px 55px #000b;animation:communityPanelEnter .18s ease both}
+.communityEmojiPickerHead{padding:2px 3px 10px;color:#aeb2c0;font-size:9px;font-weight:900;letter-spacing:.13em}
+.communityEmojiGrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.communityEmojiGrid button{height:31px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;font-size:19px;cursor:pointer}
+.communityEmojiGrid button:hover{background:#ffffff16;transform:scale(1.12)}
+.communityAttachmentCard{width:min(100%,420px);margin-top:9px;overflow:hidden;border:1px solid #ffffff18;border-radius:14px;background:#111319}
+.communityVideoFrame{width:100%;background:#050505}
+.communityVideoFrame video{display:block;width:100%;max-height:300px;aspect-ratio:16/9;object-fit:contain;background:#050505}
+.communityImageAttachment{display:block;max-width:100%;max-height:320px;background:#050505}
+.communityImageAttachment img{display:block;max-width:100%;max-height:320px;object-fit:contain}
+.communityAudioAttachment{display:block;width:min(100%,360px);padding:10px}
+.communityFileAttachment{min-height:70px;padding:12px;display:flex;align-items:center;gap:11px;color:#e8e9ee;text-decoration:none}
+.communityFileAttachment>svg:first-child{color:#e85b62;flex:none}
+.communityFileAttachment>span{display:grid;gap:4px;flex:1;min-width:0}
+.communityFileAttachment b{font-size:11px;overflow-wrap:anywhere}
+.communityFileAttachment small{font-size:9px;color:#969aa7}
+.communityFileAttachment>svg:last-child{color:#e85b62;flex:none}
+@media(max-width:650px){.communityComposer{gap:5px!important;min-height:58px!important;padding-inline:8px!important}.communityComposerHash{display:none}.communityComposer>input{height:42px!important;font-size:12px!important}.communityToolButton{width:34px;height:34px;border-radius:10px}.communitySendButton{width:38px!important;height:38px!important;min-width:38px!important;flex-basis:38px!important;border-radius:11px!important}.communityComposerTools{gap:3px}.communityEmojiPicker{left:auto;right:0;width:min(280px,calc(100vw - 76px))}.communityEmojiGrid{grid-template-columns:repeat(7,minmax(0,1fr))}.communityVideoFrame video{max-height:230px}}
