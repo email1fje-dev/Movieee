@@ -26,6 +26,8 @@ function VideoScreen({url,playing}:{url:string;playing:boolean}) {
 function HumanAvatar({joystick,onPositionChange}:{joystick:{x:number;y:number};onPositionChange?:(p:{x:number;z:number})=>void}) {
   const root=useRef<THREE.Group>(null);
   const keys=useRef<Record<string,boolean>>({});
+  const lastReported=useRef({x:0,z:5.5});
+  const lastMoving=useRef(false);
   const {scene,animations}=useGLTF(HUMAN_MODEL_URL);
   const {actions}=useAnimations(animations,root);
   const model=useMemo(()=>scene.clone(true),[scene]);
@@ -45,9 +47,11 @@ function HumanAvatar({joystick,onPositionChange}:{joystick:{x:number;y:number};o
     const moving=len>.08;
     root.current.position.x=THREE.MathUtils.clamp(root.current.position.x+x*dt*3.1,-7.2,7.2);
     root.current.position.z=THREE.MathUtils.clamp(root.current.position.z+z*dt*3.1,-5.5,9.5);
-    if(moving){root.current.rotation.y=Math.atan2(x,z);actions["Walk"]?.reset().fadeIn(.12).play();actions["Idle"]?.fadeOut(.12);}
-    else{actions["Walk"]?.fadeOut(.15);actions["Idle"]?.reset().fadeIn(.15).play();}
-    onPositionChange?.({x:root.current.position.x,z:root.current.position.z});
+    if(moving){root.current.rotation.y=Math.atan2(x,z);if(!lastMoving.current){actions["Idle"]?.fadeOut(.12);actions["Walk"]?.reset().fadeIn(.12).play();}}
+    else if(lastMoving.current){actions["Walk"]?.fadeOut(.15);actions["Idle"]?.reset().fadeIn(.15).play();}
+    lastMoving.current=moving;
+    const px=root.current.position.x,pz=root.current.position.z;
+    if(Math.hypot(px-lastReported.current.x,pz-lastReported.current.z)>.16){lastReported.current={x:px,z:pz};onPositionChange?.({x:px,z:pz});}
   });
   return <group ref={root} position={[0,0,5.5]}><primitive object={model} scale={1.35} castShadow/></group>;
 }
