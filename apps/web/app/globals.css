@@ -662,3 +662,27 @@ html,body,*,*::before,*::after{-webkit-tap-highlight-color:transparent}
 .adminVerifyList{max-height:430px;overflow:auto;padding-right:2px}
 .adminStudioSidebar a[href="#verification"]{display:flex;align-items:center;gap:10px}
 @media(max-width:680px){.adminVerifyRow{align-items:flex-start}.adminVerifyButton{padding:7px 9px}.adminVerifyList{max-height:360px}}
+
+
+/* Mobile community header: compact icon controls, never let RTL labels collide */
+@media(max-width:760px){
+ .communityTop{height:58px!important;min-height:58px!important;padding:0 8px!important;gap:8px!important;display:flex!important;align-items:center!important;overflow:hidden!important}
+ .communityBrand{flex:0 0 auto!important;white-space:nowrap!important;font-size:12px!important;letter-spacing:.04em!important;gap:5px!important}
+ .communityBrand small{display:none!important}
+ .communityBrand>span{font-size:17px!important}
+ .communityTopActions{display:flex!important;flex:1 1 auto!important;min-width:0!important;justify-content:flex-end!important;align-items:center!important;gap:4px!important;flex-wrap:nowrap!important;overflow:hidden!important}
+ .communityTopActions .communityBack,.communityTopActions>a.communityBack,.communityTopActions>button.communityBack{display:grid!important;place-items:center!important;flex:0 0 32px!important;width:32px!important;min-width:32px!important;height:32px!important;padding:0!important;gap:0!important;font-size:0!important;line-height:0!important;white-space:nowrap!important;overflow:hidden!important;border-radius:9px!important}
+ .communityTopActions .communityBack svg{display:block!important;width:15px!important;height:15px!important;min-width:15px!important;flex:none!important}
+ .communityTopActions .communityIcon{display:grid!important;place-items:center!important;flex:0 0 32px!important;width:32px!important;min-width:32px!important;height:32px!important;padding:0!important}
+ .communityTopActions .communityIcon svg{width:16px!important;height:16px!important}
+}
+@media(max-width:370px){
+ .communityBrand{font-size:10px!important}
+ .communityTop{padding-inline:6px!important;gap:5px!important}
+ .communityTopActions{gap:3px!important}
+ .communityTopActions .communityBack,.communityTopActions>a.communityBack,.communityTopActions>button.communityBack,.communityTopActions .communityIcon{flex-basis:29px!important;width:29px!important;min-width:29px!important;height:30px!important}
+}
+.communityServers{z-index:60!important;pointer-events:auto!important}
+.communityPanelLayer{z-index:45!important}
+.communityWorkspace.serverSwitching{animation:cheraServerSwitch .42s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cheraServerSwitch{0%{opacity:.55;filter:blur(5px);transform:translateX(-8px)}65%{opacity:.9;filter:blur(1px);transform:translateX(2px)}100%{opacity:1;filter:blur(0);transform:translateX(0)}}
