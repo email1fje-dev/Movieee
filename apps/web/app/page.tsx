@@ -11,7 +11,8 @@ const words={
  }
 } as const;
 export default function Home(){
- const [lang,setLang]=useState<Lang>("fa");\n const [languageSwitching,setLanguageSwitching]=useState(false);
+ const [lang,setLang]=useState<Lang>("fa");
+ const [languageSwitching,setLanguageSwitching]=useState(false);
  useEffect(()=>{const v=localStorage.getItem("chera-language");if(v==="fa"||v==="en")setLang(v)},[]);
  function toggle(){const next=lang==="fa"?"en":"fa";setLanguageSwitching(true);setLang(next);localStorage.setItem("chera-language",next);document.documentElement.lang=next;document.documentElement.dir=next==="fa"?"rtl":"ltr";window.setTimeout(()=>setLanguageSwitching(false),620)}
  const t=words[lang];
