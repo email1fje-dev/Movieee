@@ -93,3 +93,15 @@
 @media(max-width:850px){.theaterGrid{grid-template-columns:1fr}.discordShell{grid-template-columns:58px 205px minmax(0,1fr)}}
 @media(max-width:640px){.theaterTopbar{height:62px;padding:0 12px}.topUser>span{display:none}.topUser .btn{padding:8px 10px;font-size:10px}.theaterNav{padding:10px 12px}.theaterPage,.socialPage{padding:20px 12px 45px}.theaterHeading{align-items:flex-start}.theaterHeading h1{font-size:26px}.gameViewport{height:64vh;min-height:390px;border-radius:16px}.gameHud{inset:10px 10px auto}.hudHint{display:none}.mobileJoystick{display:flex}.lookHint{right:10px;bottom:12px;font-size:8px}.theaterPanel{padding:17px}.seatMap{gap:5px}.seat{padding:8px 1px;font-size:9px}.discordShell{height:75vh;min-height:530px;grid-template-columns:48px 145px minmax(0,1fr);border-radius:14px}.discordRail{padding:10px 4px;gap:8px}.railBtn,.communityBubble{width:36px;height:36px;border-radius:12px}.discordChannels{padding:12px 7px}.channelBtn{font-size:10px;padding:9px 5px}.discordCommunityTitle{font-size:11px;padding:7px 4px 14px}.discoverCommunity{padding:6px 3px}.discoverCommunity strong{font-size:10px}.discoverCommunity button{font-size:9px;padding:5px}.chatTop{height:58px;padding:0 10px}.chatTop strong{font-size:12px}.onlinePill{display:none}.chatMessages{padding:12px 9px}.chatComposer{margin:0 8px 9px}.messageMeta{gap:6px}.messageMeta b{font-size:10px}.chatMessage p{font-size:11px}.hubHeader h2{font-size:22px}.hubHeader .btn{padding:8px 10px}}
 @media(max-width:380px){.discordShell{grid-template-columns:42px 122px minmax(0,1fr)}.railBtn,.communityBubble{width:32px;height:32px}.channelBtn{font-size:9px}.chatComposer input{font-size:10px}}
+
+.loginShell{min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 0,#392538,#151421 48%,#080a11)}
+.loginCard{width:min(100%,470px);padding:clamp(24px,5vw,42px);border:1px solid #d9b97935;border-radius:26px;background:linear-gradient(145deg,#211d2b,#11121d);box-shadow:0 28px 90px #0008}
+.loginCard h1{font-size:35px;letter-spacing:-.04em;margin:12px 0}.loginCard>p{color:#a7adbb;font-size:13px;line-height:1.8}
+.loginTabs{display:grid;grid-template-columns:1fr 1fr;padding:4px;background:#0b0d16;border:1px solid #ffffff13;border-radius:13px;margin:22px 0 16px}
+.loginTabs button{border:0;background:transparent;color:#9da2af;border-radius:9px;padding:11px;font-size:12px;font-weight:800}
+.loginTabs button.active{background:#d9b97922;color:#f0d7a1}
+.loginCard label{display:block;color:#d2c7b5;font-size:12px;margin:14px 0}
+.loginSubmit{width:100%;margin-top:15px;padding:14px}
+.loginLink{display:block;margin:14px auto 0;background:none;border:0;color:#d8b979;font-size:11px}
+.loginMessage{padding:11px;border:1px solid #d9b97930;border-radius:10px;background:#d9b97910;color:#e8cf9f!important}
+.loginBack{display:block;margin-top:24px;color:#81899a;font-size:11px;text-align:center}
