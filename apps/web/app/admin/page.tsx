@@ -38,6 +38,7 @@ export default function Admin() {
     if (!supabase) { setMsg("Configure Supabase environment variables first."); return null; }
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { setMsg("Sign in with the Owner account first."); return null; }
+    if (user.app_metadata?.role !== "owner" && user.app_metadata?.role !== "admin") { setMsg("This account does not have CHERA admin permissions."); return null; }
     return user;
   }, []);
 
@@ -46,6 +47,7 @@ export default function Admin() {
     setLoading(true);
     const user = await supabase.auth.getUser();
     if (!user.data.user) { setLoading(false); setMsg("Sign in with the Owner account to view this dashboard."); return; }
+    if (user.data.user.app_metadata?.role !== "owner" && user.data.user.app_metadata?.role !== "admin") { setLoading(false); setMsg("This account does not have CHERA admin permissions."); return; }
     const [movieResult, screeningResult, announcementResult] = await Promise.all([
       supabase.from("movies").select("id,title,duration_minutes,created_at").order("created_at", { ascending: false }).limit(8),
       supabase.from("screenings").select("id,movie_title,cinema_slug,starts_at,ends_at,status").order("starts_at", { ascending: true }).limit(12),
