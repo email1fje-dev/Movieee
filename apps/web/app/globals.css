@@ -492,3 +492,100 @@ html,body,*,*::before,*::after{-webkit-tap-highlight-color:transparent}
 @keyframes cheraLanguageSweep{0%{opacity:0;transform:translateX(-8%) scale(1.02)}28%{opacity:1}100%{opacity:0;transform:translateX(8%) scale(1)}}
 @keyframes cheraLanguageContent{0%{opacity:.55;filter:blur(3px);transform:translateY(5px)}45%{opacity:.82;filter:blur(1px)}100%{opacity:1;filter:blur(0);transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.cheraHome.languageSwitching:after,.communityPage.languageSwitching:after,.cheraHome.languageSwitching>header,.cheraHome.languageSwitching>section,.cheraHome.languageSwitching>footer,.communityPage.languageSwitching>.communityTop,.communityPage.languageSwitching>.communityWorkspace{animation:none!important}}
+
+
+/* CHERA community fixes: true viewport app shell and a pinned mobile composer */
+.communityPage{height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.communityWorkspace{height:auto;min-height:0;flex:1;overflow:hidden}
+.communityChat{height:100%;min-height:0;overflow:hidden}
+.communityMessages{min-height:0;overscroll-behavior:contain;scrollbar-gutter:stable}
+.communityComposer{flex:0 0 auto;position:relative;z-index:3}
+.communityNotice{flex:0 0 auto}
+@media(max-width:650px){
+ .communityPage{height:100dvh;min-height:0;overflow:hidden}
+ .communityTop{flex:0 0 58px}
+ .communityWorkspace{height:auto!important;min-height:0!important;flex:1;grid-template-columns:52px minmax(0,1fr)!important;overflow:hidden}
+ .communityServers{min-height:0;overflow:hidden}
+ .communityChannels{height:100%;min-height:0;overscroll-behavior:contain}
+ .communityChat{height:100%;min-height:0;display:flex!important;flex-direction:column;overflow:hidden}
+ .communityChatTop{flex:0 0 60px}
+ .communityTopic{flex:0 0 auto}
+ .communityMessages{flex:1 1 0;min-height:0;overflow-y:auto!important;overflow-x:hidden;padding-bottom:18px!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ .communityComposer{flex:0 0 auto;position:sticky;bottom:0;margin:0 10px max(8px,env(safe-area-inset-bottom))!important;min-height:52px!important;padding-bottom:0}
+ .communityNotice{flex:0 0 auto;margin:0 10px 6px!important}
+}
+@supports not (height:100dvh){.communityPage{height:100vh}}
+/* Make the community language transition unmistakable on every device */
+.communityPage.languageSwitching>.communityTop{animation:cheraCommunityLanguage .68s cubic-bezier(.2,.8,.2,1) both}
+.communityPage.languageSwitching>.communityWorkspace{animation:cheraCommunityLanguage .68s cubic-bezier(.2,.8,.2,1) both}
+.communityPage.languageSwitching:after{background:linear-gradient(112deg,transparent 12%,#e5091410 34%,#ffffff18 49%,#e509143b 54%,transparent 78%),radial-gradient(ellipse at 50% 50%,#e5091428,transparent 65%);animation:cheraLanguageSweep .68s ease both}
+@keyframes cheraCommunityLanguage{0%{opacity:.35;filter:blur(7px);transform:translateY(9px) scale(.995)}42%{opacity:.8;filter:blur(2px);transform:translateY(2px)}100%{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}}
+
+/* Direct messages */
+.dmPage,.accountPage{min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#252d42,#10131d 50%,#090b11);color:#f4f4f5;font-family:"DM Sans","Vazirmatn",sans-serif}
+.dmTop,.accountTop{height:66px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff14;background:#0b0d13}
+.dmTop>a,.accountTop>a{display:flex;align-items:center;gap:8px;color:#cbd5e1;font-size:11px;text-decoration:none}
+.dmTop>strong{display:flex;align-items:center;gap:9px;font-size:13px}
+.dmLayout{height:calc(100vh - 66px);min-height:0;display:grid;grid-template-columns:320px minmax(0,1fr);max-width:1450px;margin:auto;border-inline:1px solid #ffffff0d}
+.dmSidebar{min-height:0;overflow:auto;background:#11141e;border-right:1px solid #ffffff12;padding:20px 14px}
+.dmSidebarTitle{display:flex;align-items:center;justify-content:space-between;padding:3px 7px 17px}
+.dmSidebarTitle small,.dmGroupLabel{font-size:8px;letter-spacing:.16em;color:#e0b7a0;font-weight:900}
+.dmSidebarTitle h1{font-size:24px;margin:6px 0 0;letter-spacing:-.05em}
+.dmSidebarTitle>svg{color:#e50914}
+.dmSearch{height:42px;border:1px solid #ffffff16;background:#1a1e2a;border-radius:12px;padding:0 12px;display:flex;align-items:center;gap:9px;color:#8490a4}
+.dmSearch input{width:100%;min-width:0;background:transparent;border:0;outline:0;color:white;font-size:10px}
+.dmGroupLabel{padding:21px 8px 8px;color:#758096}
+.dmPerson{width:100%;display:flex;align-items:center;gap:10px;padding:10px 8px;border:1px solid transparent;border-radius:12px;background:transparent;color:#e7eaf0;text-align:left;cursor:pointer}
+.dmPerson:hover,.dmPerson.active{background:#ffffff0b;border-color:#ffffff12}
+.dmPerson>span:nth-child(2){min-width:0;flex:1;display:grid;gap:4px}
+.dmPerson b{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dmPerson small{font-size:9px;color:#8590a3}
+.dmPerson>svg{color:#d1a17f}
+.dmPerson em{font-style:normal;color:#e50914}
+.dmAvatar{width:36px;height:36px;flex:0 0 36px;border-radius:13px;background:linear-gradient(145deg,#9a5c50,#343b58);display:grid;place-items:center;font-size:13px;font-weight:900;color:#fff}
+.dmAvatar.big{width:40px;height:40px;flex-basis:40px;border-radius:14px}
+.dmChat{min-width:0;min-height:0;display:flex;flex-direction:column;background:#151923;position:relative}
+.dmChatHead{height:68px;flex:0 0 68px;display:flex;align-items:center;gap:12px;padding:0 20px;border-bottom:1px solid #ffffff12}
+.dmChatHead>div{display:grid;gap:4px}.dmChatHead b{font-size:12px}.dmChatHead small{font-size:9px;color:#8490a3}
+.dmMessages{flex:1;min-height:0;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:11px;overscroll-behavior:contain}
+.dmBubble{max-width:min(76%,620px);align-self:flex-start;padding:11px 14px;border:1px solid #ffffff12;border-radius:15px 15px 15px 4px;background:#222838}
+.dmBubble.mine{align-self:flex-end;background:#5d2028;border-color:#e5091438;border-radius:15px 15px 4px 15px}
+.dmBubble p{margin:0;font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.dmBubble time{display:block;margin-top:6px;color:#aab1bf;font-size:8px;text-align:right}
+.dmComposer{flex:0 0 auto;display:flex;gap:10px;align-items:center;margin:0 18px max(15px,env(safe-area-inset-bottom));padding:7px 9px 7px 15px;min-height:54px;border:1px solid #ffffff16;border-radius:15px;background:#222838}
+.dmComposer input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font-size:11px}
+.dmComposer button{width:38px;height:38px;border:0;border-radius:11px;background:#e50914;color:white;display:grid;place-items:center}
+.dmComposer button:disabled{opacity:.4}
+.dmEmpty{margin:auto;text-align:center;color:#8e99ac;max-width:360px;padding:25px}
+.dmEmpty>svg{color:#e50914}.dmEmpty h2{color:#f4f4f5;font-size:22px;margin:15px 0 8px}.dmEmpty p{font-size:11px;line-height:1.8}
+.dmWelcomeIcon{width:66px;height:66px;margin:auto;border:1px solid #e5091440;border-radius:22px;background:#e5091418;display:grid;place-items:center;color:#ff737a}
+.dmNotice{position:absolute;bottom:70px;left:20px;color:#ff9da2;font-size:10px}
+.dmBackMobile{display:none}
+.accountTop>span{font-size:9px;letter-spacing:.16em;color:#8791a3}
+.accountCard{width:min(100% - 32px,560px);margin:55px auto;padding:34px;border:1px solid #ffffff17;border-radius:24px;background:linear-gradient(145deg,#1b202d,#11141d);box-shadow:0 25px 90px #0007}
+.accountIcon{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:#e509141c;color:#ff777d;border:1px solid #e5091438}
+.accountEyebrow{display:block;margin-top:24px;color:#ff858a;font-size:8px;font-weight:900;letter-spacing:.18em}
+.accountCard h1{font-size:34px;letter-spacing:-.05em;margin:8px 0}
+.accountIntro{font-size:11px;color:#929bad;margin:0 0 27px}
+.accountCard form{display:grid;gap:16px}
+.accountCard label{display:grid;gap:8px;color:#cbd2de;font-size:10px;font-weight:700}
+.accountCard label input,.accountCard textarea{width:100%;min-height:45px;padding:12px 13px;border:1px solid #ffffff1b;border-radius:12px;background:#0d111a;color:#fff;outline:0;font:inherit}
+.accountCard textarea{min-height:100px;resize:vertical}
+.accountCard label input:focus,.accountCard textarea:focus{border-color:#e50914}
+.accountCard label input[readonly]{color:#8993a5}
+.accountCard label small{color:#7c8799;font-size:8px;font-weight:400}
+.accountSave{height:46px;border:0;border-radius:12px;background:#e50914;color:#fff;display:flex;align-items:center;justify-content:center;gap:9px;font-size:11px;font-weight:900;cursor:pointer}
+.accountSave:disabled{opacity:.55}
+.accountNotice{padding:11px 13px;border-radius:10px;background:#ffffff0b;color:#e9c7a8;font-size:10px;line-height:1.6}
+.accountSignOut{margin-top:15px;padding:9px 0;border:0;background:transparent;color:#a4aaba;font-size:10px;cursor:pointer}
+@media(max-width:700px){
+ .dmTop{height:58px;padding:0 12px}.dmTop>strong{font-size:11px}.dmTop>a{font-size:9px}.dmTop>a:last-child span{display:none}
+ .dmLayout{height:calc(100dvh - 58px);grid-template-columns:1fr}
+ .dmSidebar{grid-column:1;grid-row:1;border:0;padding:14px 12px}
+ .dmChat{grid-column:1;grid-row:1;display:none}
+ .dmMobileChat .dmSidebar{display:none}.dmMobileChat .dmChat{display:flex}
+ .dmBackMobile{width:32px;height:32px;display:grid;place-items:center;border:1px solid #ffffff1b;border-radius:10px;background:#ffffff08;color:#fff}
+ .dmComposer{margin:0 10px max(9px,env(safe-area-inset-bottom));min-height:52px}
+ .dmMessages{padding:14px}.dmBubble{max-width:88%}
+ .accountCard{margin:22px auto;padding:25px 20px;border-radius:19px}
+}
