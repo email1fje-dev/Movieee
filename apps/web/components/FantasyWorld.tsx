@@ -44,7 +44,8 @@ function VideoScreen({url,playing}:{url:string;playing:boolean}){
  useEffect(()=>{const video=texture.image as HTMLVideoElement;if(playing){void video.play().catch(()=>{});}else video.pause();},[texture,playing]);
  return <mesh position={[0,3,-10.73]}><planeGeometry args={[10.85,5.72]}/><meshBasicMaterial map={texture} toneMapped={false}/></mesh>;
 }
-function TheaterRoom({occupied,videoUrl,playing}:{occupied:Set<string>;videoUrl?:string|null;playing:boolean}){
+function TheaterRoom({occupied,videoUrl,playing,hallSlug}:{occupied:Set<string>;videoUrl?:string|null;playing:boolean;hallSlug:string}){
+ const moon=hallSlug.includes("moon");const royal=hallSlug.includes("royal");const seatColor=moon?"#314d78":royal?"#28634f":"#7d253d";const carpetColor=moon?"#1b2b48":royal?"#142d27":"#42202f";const curtainColor=moon?"#172f55":royal?"#164b3b":"#6d263d";
  return <group>
   {/* raised carpeted floor and side aisles */}
   <mesh position={[0,-.18,1]} rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[19,27]}/><meshStandardMaterial color="#211a23" roughness={.95}/></mesh>
@@ -73,7 +74,7 @@ function TheaterRoom({occupied,videoUrl,playing}:{occupied:Set<string>;videoUrl?
     <pointLight position={[0,.3,0]} color="#d6a86b" intensity={1.4} distance={3}/>
   </group>)}</group>)}
   {/* seats face the screen at negative Z */}
-  {THEATER_SEATS.map(s=><Seat key={s.label} label={s.label} position={[s.x,0,s.z]} occupied={occupied.has(s.label)}/>)}
+  {THEATER_SEATS.map(s=><Seat key={s.label} label={s.label} position={[s.x,0,s.z]} occupied={occupied.has(s.label)} baseColor={seatColor}/>)}
   {/* rear entrance and glowing exit sign */}
   <mesh position={[0,1.6,12.7]}><boxGeometry args={[2.8,3.2,.28]}/><meshStandardMaterial color="#392b31" roughness={.8}/></mesh>
   <mesh position={[0,3.55,12.48]}><boxGeometry args={[1.3,.28,.08]}/><meshStandardMaterial color="#7abf9b" emissive="#40b879" emissiveIntensity={1.4}/></mesh>
