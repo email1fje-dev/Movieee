@@ -145,7 +145,7 @@ export default function Admin() {
         <button className="btn primary" style={{ marginTop: 10 }} onClick={() => void uploadMovie()}><Upload size={15}/> Upload movie</button>{uploadMsg && <p role="status">{uploadMsg}</p>}
       </section>
       <section className="adminPanel"><h2><CalendarClock size={19} style={{ verticalAlign: "middle", color: "#e9c987" }}/> Schedule a premiere</h2><p>Choose a hall and set the opening time for your next screening.</p>
-        <label>Movie title<input className={field} value={title} onChange={e => setTitle(e.target.value)} placeholder="The Magic Kingdom"/></label>
+        <label>Movie from library<select className={field} value={selectedMovieId} onChange={e => setSelectedMovieId(e.target.value)}><option value="">Choose an uploaded movie</option>{movies.map(m => <option key={m.id} value={m.id}>{m.title}</option>)}</select></label>
         <label>Cinema hall<select className={field} value={hall} onChange={e => setHall(e.target.value)}>{halls.map(h => <option key={h}>{h}</option>)}</select></label>
         <label>Start time<input className={field} type="datetime-local" value={starts} onChange={e => setStarts(e.target.value)}/></label>
         <label>Duration (minutes)<input className={field} type="number" min="1" value={duration} onChange={e => setDuration(e.target.value)}/></label>
