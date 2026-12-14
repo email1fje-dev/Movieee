@@ -744,3 +744,38 @@ html,body,*,*::before,*::after{-webkit-tap-highlight-color:transparent}
 @media(max-width:700px){
  .communityTopActions{transform:translateY(3px)!important}
 }
+
+
+/* Multi-community discovery and owner controls */
+.communityDirectoryButton{width:38px;height:38px;display:grid;place-items:center;border:1px solid #ffffff20;border-radius:12px;background:#17191f;color:#d9dce6;cursor:pointer;transition:.2s}
+.communityDirectoryButton:hover{background:#242833;color:#fff;transform:translateY(-2px)}
+.communityDirectoryPanel{max-height:min(82dvh,760px);overflow:hidden}
+.communityDirectoryList{display:grid;gap:8px;overflow:auto;min-height:0;padding:2px 3px 8px}
+.communityDirectoryItem{display:flex;align-items:center;gap:11px;padding:12px;border:1px solid #ffffff12;border-radius:12px;background:#ffffff06}
+.communityDirectoryAvatar{width:42px;height:42px;flex:none;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#e50914,#4b151b);font-weight:900;color:#fff}
+.communityDirectoryItem>div{flex:1;min-width:0;display:grid;gap:5px}
+.communityDirectoryItem b{display:flex;align-items:center;gap:5px;font-size:13px}
+.communityDirectoryItem small{font-size:10px;color:#999;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.communityDirectoryItem>button{padding:8px 11px;border:1px solid #e50914;border-radius:9px;background:#e50914;color:white;font-size:11px;font-weight:800;cursor:pointer}
+.communityDirectoryItem>button:disabled{opacity:.5}
+.communityProfileModal{position:relative;width:min(100%,380px);padding:30px 24px 24px;border:1px solid #ffffff20;border-radius:22px;background:linear-gradient(160deg,#201316,#111216 55%);color:#fff;text-align:center;box-shadow:0 28px 90px #000b;animation:communityPanelEnter .24s ease both}
+.communityProfileModalClose{position:absolute;top:12px;right:12px;width:34px;height:34px;display:grid;place-items:center;border:1px solid #ffffff1b;border-radius:10px;background:#ffffff0b;color:#fff}
+.communityProfileHero{width:96px;height:96px;margin:6px auto 16px;border:3px solid #e5091440;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(145deg,#a72b31,#352125);font-size:32px;font-weight:900}
+.communityProfileHero img,.communityAvatar img,.communityMessageAvatar img,.accountAvatarPreview img{width:100%;height:100%;object-fit:cover}
+.communityProfileModal h2{display:flex;align-items:center;justify-content:center;gap:7px;margin:0;font-size:21px}
+.communityProfileModal>p{color:#999;font-size:12px;margin:7px 0 15px}
+.communityProfileBio{padding:13px;margin:0 0 16px;border:1px solid #ffffff12;border-radius:12px;background:#ffffff06;color:#ccc;font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.communityProfileModal .communityServerSave{width:100%}
+.communityMessageAvatar,.communityAvatar{border:0;padding:0;cursor:pointer;overflow:hidden}
+.communityMessageProfileLink{display:inline-flex;align-items:center;padding:0;border:0;background:none;color:inherit;text-align:inherit;cursor:pointer}
+.communityMessageProfileLink:hover strong{text-decoration:underline;text-decoration-color:#e50914;text-underline-offset:3px}
+.communityMessage{animation:cheraMessageIn .24s cubic-bezier(.2,.8,.2,1) both;transform-origin:bottom}
+@keyframes cheraMessageIn{from{opacity:0;transform:translateY(9px) scale(.985);filter:blur(2px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+.accountAvatarPicker{display:flex!important;align-items:center;gap:13px;padding:13px;border:1px solid #ffffff18;border-radius:13px;background:#ffffff06}
+.accountAvatarPreview{width:62px;height:62px;flex:none;display:grid;place-items:center;border-radius:50%;overflow:hidden;background:#27232a;color:#aaa}
+.accountAvatarPicker>span:nth-child(2){flex:1;min-width:0;display:grid;gap:6px}
+.accountAvatarPicker b{font-size:12px;color:#fff}
+.accountAvatarPicker small{font-size:9px;color:#999}
+.accountAvatarPicker input{width:100%;font-size:10px;color:#aaa}
+@media(max-width:650px){.communityDirectoryButton{width:36px;height:36px}.communityDirectoryItem{gap:8px;padding:9px}.communityDirectoryAvatar{width:36px;height:36px}.communityProfileModal{padding:27px 18px 20px}}
+@media(prefers-reduced-motion:reduce){.communityMessage{animation:none!important}}
