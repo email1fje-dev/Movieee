@@ -992,3 +992,59 @@ header.communityTop .communityTopActions .communityIcon svg{
     display:none!important;
   }
 }
+
+
+/* Center CHERA community header icons inside their button frames */
+header.communityTop .communityTopActions > .communityBack,
+header.communityTop .communityTopActions > .communityIcon{
+  box-sizing:border-box!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  vertical-align:middle!important;
+}
+header.communityTop .communityTopActions > .communityBack{
+  gap:7px!important;
+}
+header.communityTop .communityTopActions > .communityBack .communityTopIcon{
+  display:inline-grid!important;
+  place-items:center!important;
+  width:16px!important;
+  height:16px!important;
+  flex:0 0 16px!important;
+  line-height:0!important;
+}
+header.communityTop .communityTopActions > .communityBack .communityTopIcon svg{
+  display:block!important;
+  width:15px!important;
+  height:15px!important;
+  margin:0!important;
+}
+header.communityTop .communityTopActions > .communityIcon{
+  padding:0!important;
+  line-height:0!important;
+}
+header.communityTop .communityTopActions > .communityIcon .communityIconGlyph{
+  display:grid!important;
+  place-items:center!important;
+  width:18px!important;
+  height:18px!important;
+  flex:0 0 18px!important;
+  line-height:0!important;
+  margin:0!important;
+  padding:0!important;
+}
+header.communityTop .communityTopActions > .communityIcon .communityIconGlyph svg{
+  display:block!important;
+  width:17px!important;
+  height:17px!important;
+  margin:0!important;
+  padding:0!important;
+}
+@media(max-width:700px){
+  header.communityTop .communityTopActions > .communityIcon{
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+  }
+}
