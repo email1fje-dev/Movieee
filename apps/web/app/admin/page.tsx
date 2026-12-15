@@ -21,6 +21,7 @@ export default function Admin() {
   const [movieFile, setMovieFile] = useState<File | null>(null);
   const [movieUrl, setMovieUrl] = useState("");
   const [importing, setImporting] = useState(false);
+  const [importStatus, setImportStatus] = useState("");
   const [posterFile, setPosterFile] = useState<File | null>(null);
   const [movieDuration, setMovieDuration] = useState("120");
   const [selectedMovieId, setSelectedMovieId] = useState("");
@@ -141,21 +142,24 @@ export default function Admin() {
 
   async function importMovieFromUrl() {
     setUploadMsg("");
-    const user = await owner();
-    if (!user || !supabase) return;
     if (!title.trim() || !movieUrl.trim()) { setUploadMsg("Enter the movie title and a direct video URL."); return; }
     setImporting(true);
+    setImportStatus("Connecting to CHERA server…");
     try {
+      const user = await owner();
+      if (!user || !supabase) throw new Error("Admin sign-in or permission check failed. Please sign in again.");
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData.session?.access_token;
       if (!token) throw new Error("Please sign in again.");
+      setImportStatus("CHERA server is receiving the video from the link. This may take a while…");
       const response = await fetch("/api/admin/import-movie", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ url: movieUrl.trim(), fileName: movieUrl.trim().split(/[?#]/)[0].split("/").pop() || "movie.mp4" })
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Movie import failed.");
+      if (!response.ok) throw new Error(result.error || `Import failed (HTTP ${response.status}).`);
+      setImportStatus("Video received. Saving your poster and movie details…");
       let posterPath: string | null = null;
       if (posterFile) {
         posterPath = user.id + "/" + crypto.randomUUID() + "-" + posterFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
@@ -168,9 +172,10 @@ export default function Admin() {
       setTitle(""); setMovieUrl(""); setPosterFile(null);
       await refresh();
     } catch (error) {
-      setUploadMsg(error instanceof Error ? error.message : "Movie import failed.");
+      setUploadMsg(error instanceof Error ? error.message : "Movie import failed. Please try again.");
     } finally {
       setImporting(false);
+      setImportStatus("");
     }
   }
 
@@ -275,6 +280,7 @@ export default function Admin() {
               <label>Direct video URL · public HTTPS link<input className="adminStudioField" type="url" value={movieUrl} onChange={e=>setMovieUrl(e.target.value)} placeholder="https://example.com/movie.mp4"/></label>
               <p className="adminStudioImportHint">CHERA's server downloads the video. Use only a direct link to a file you own or have permission to store and stream.</p>
               <button className="adminStudioPrimary adminStudioFull" onClick={()=>void importMovieFromUrl()} disabled={!title.trim()||!movieUrl.trim()||importing||!!busyId}><HardDrive size={15}/>{importing?"Importing on CHERA server…":"Import video from link"}</button>
+              {importing&&<div className="adminStudioImportProgress" role="status" aria-live="polite"><div className="adminStudioImportProgressTop"><span>{importStatus}</span><b><span className="adminStudioSpinner"/>Working</b></div><div className="adminStudioImportTrack"><span/></div><small>Server-side transfer · No video upload from your phone</small></div>}
               <label>Poster artwork · optional<input className="adminStudioField adminStudioFile" type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>setPosterFile(e.target.files?.[0]??null)}/></label>
               <button className="adminStudioPrimary adminStudioFull" onClick={()=>void uploadMovie()} disabled={!title.trim()||!movieFile||!!busyId}><Upload size={15}/>Upload to library</button>
               {uploadProgress!==null&&<div className="adminStudioUploadProgress" role="status" aria-live="polite"><div className="adminStudioUploadProgressTop"><span>{uploadProgress===100?"Upload complete":"Uploading video…"}</span><b>{uploadProgress}%</b></div><div className="adminStudioUploadTrack"><span style={{width:`${uploadProgress}%`}}/></div></div>}{uploadMsg&&<p className="adminStudioFeedback">{uploadMsg}</p>}
