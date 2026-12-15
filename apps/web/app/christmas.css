@@ -1,36 +1,100 @@
-/* CHERA Christmas Edition — festive details only. Original CHERA layout, colors and components stay intact. */
-.christmas-atmosphere{
- position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden;opacity:.22;
- background-image:
- radial-gradient(2px 2px at 18px 34px,#fff 98%,transparent),
- radial-gradient(1.5px 1.5px at 88px 112px,#fff 98%,transparent),
- radial-gradient(2px 2px at 164px 70px,#fff 98%,transparent),
- radial-gradient(1px 1px at 224px 160px,#fff 98%,transparent),
- radial-gradient(2px 2px at 294px 24px,#fff 98%,transparent);
- background-size:320px 210px;animation:cheraSnow 30s linear infinite
+/* CHERA Christmas Edition — global theme layer */
+:root{
+ color-scheme:dark;
+ --bg:#07120f;--panel:#10231c;--panel2:#173126;--gold:#e8c77d;--muted:#b7c8bd;
+ --line:rgba(224,195,132,.22);--blue:#b7d7c6;--shadow:0 24px 80px #020906b8;
+ --xmas-red:#a92332;--xmas-red2:#d13c48;--xmas-green:#123d2d;--xmas-pine:#0b241b;
+ --xmas-cream:#fff3dc;--xmas-gold:#e9c77a;
 }
-.christmas-atmosphere:before{
- content:"";position:absolute;inset:0 0 auto;height:3px;
- background:linear-gradient(90deg,transparent 0%,#b52c3b 12%,#e6c77d 25%,#28764e 38%,#e6c77d 50%,#b52c3b 63%,#e6c77d 76%,#28764e 88%,transparent 100%);
- opacity:.8;box-shadow:0 2px 12px #d6b66a35
+html{background:#07120f}
+body{background:#07120f;color:#fff7e9}
+button,a,input,select,textarea{accent-color:#c63a43}
+::selection{background:#c63a4370;color:#fff}
+.shell,.watchApp,.adminStudio,.ticketOffice,.submitCinema,.accountPage,.dmTop,.dmLayout{
+ background:
+ radial-gradient(ellipse at 50% -18%,#31543e 0,#173626 25%,#0b1c15 61%,#07120f 100%)!important;
 }
-.christmas-atmosphere:after{
- content:"";position:absolute;inset:0;
- background:radial-gradient(ellipse at 0 0,#b52c3b0d,transparent 25%),radial-gradient(ellipse at 100% 0,#e6c77d0b,transparent 25%)
-}
+.christmas-atmosphere{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden;opacity:.5;
+ background-image:radial-gradient(2px 2px at 18px 34px,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 88px 112px,#f8e9c9 98%,transparent),radial-gradient(2px 2px at 164px 70px,#fff 98%,transparent),radial-gradient(1px 1px at 224px 160px,#fff 98%,transparent),radial-gradient(2px 2px at 294px 24px,#f4e3bf 98%,transparent);
+ background-size:320px 210px;animation:cheraSnow 24s linear infinite}
+.christmas-atmosphere:before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#9e2432,#e7c77b,#17613f,#e7c77b,#9e2432);box-shadow:0 2px 18px #d4b46a55}
+.christmas-atmosphere:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 0 0,#a9233220,transparent 30%),radial-gradient(ellipse at 100% 0,#e8c77d18,transparent 28%);mix-blend-mode:screen}
 @keyframes cheraSnow{from{background-position:0 -210px}to{background-position:0 420px}}
-/* Keep CHERA's existing red/black identity; add only restrained seasonal highlights. */
-.cheraHomeEyebrow,.hubEyebrow,.communitySectionLabel,.watchEyebrow,.adminStudioEyebrow,.ticketOfficeHeroMeta,.submitEyebrow,.accountEyebrow{
- text-shadow:0 0 16px #d8b66a35
-}
-.cheraHomeMark,.communityTopIcon,.ticketCardIcon,.submitUploadIcon,.accountIcon{
- box-shadow:0 0 0 1px #e3c77a35,0 8px 24px #0005
-}
-.cheraHomeNavCta,.cheraHomePrimary,.loginSubmit,.adminStudioPrimary,.submitSend,.accountSave{
- box-shadow:0 0 0 1px #e5c77930,0 10px 28px #0005
-}
+/* Shared navigation, cards and controls */
+.nav,.cheraHomeNav,.communityTop,.watchTopbar,.ticketOfficeTop,.submitNav,.dmTop,.adminStudioTop,.accountTop{
+ border-color:var(--line)!important;background:linear-gradient(180deg,#0d241bdc,#091710c9)!important;
+ box-shadow:0 12px 40px #020a0780!important;backdrop-filter:blur(18px)}
+.cheraHomeBrand,.communityBrand,.watchBrand,.ticketOfficeBrand,.submitBrand,.adminStudioBrand,.brand{color:#fff4df!important}
+.cheraHomeMark,.mark,.communityTopIcon,.watchIconBtn,.ticketCardIcon,.submitUploadIcon,.accountIcon{
+ background:linear-gradient(145deg,#c23a45,#76202c)!important;color:#fff5e3!important;
+ border:1px solid #e8c77d55!important;box-shadow:0 8px 26px #a9233240!important}
+.cheraHomeNavCta,.cheraHomePrimary,.btn.primary,.loginSubmit,.adminStudioPrimary,.adminStudioFull,.adminStudioPrimary,.submitSend,.accountSave,.communityServerSave,.communitySendButton,.ticketIssuedActions a,.watchBackToFilmList{
+ background:linear-gradient(135deg,#c43c48,#8f202e)!important;color:#fff8e9!important;border:1px solid #edc98280!important;
+ box-shadow:0 10px 28px #9e243244!important}
+.cheraHomeSecondary,.cheraHomeLanguage,.loginTabs button,.communityBack,.communityIcon,.watchIconBtn,.adminStudioGhost,.communityToolButton,.submitUploadAction,.ticketIssuedActions button{
+ border-color:#d6bb8255!important;background:linear-gradient(145deg,#173b2c,#10271e)!important;color:#f8e9cc!important}
+.cheraHomeEyebrow,.hubEyebrow,.communitySectionLabel,.watchEyebrow,.adminStudioEyebrow,.ticketOfficeHeroMeta,.submitEyebrow,.accountEyebrow,.submitLabel{
+ color:#e7c77f!important;letter-spacing:.13em}
+.cheraHomeHero,.cheraHomeFeature,.cheraHomeCommunity,.loginCard,.communityLoadingCard,.communityPanel,.accountCard,.dmSidebar,.dmChat,.watchFilmChooser,.watchChatPanel,.ticketConfirmCard,.ticketScreeningCard,.cinemaTicket,.submitFormCard,.submitSide,.submitHistory,.adminStudioCard,.adminStudioPanel,.adminStudioSidebar,.adminStudioHero{
+ background:linear-gradient(155deg,#173326ed,#0d2119f2)!important;border:1px solid #d9bd8050!important;
+ box-shadow:0 22px 65px #020a0780, inset 0 1px #fff2d00a!important}
 .cheraHomePoster,.watchFilmChoice,.ticketScreeningCard,.adminStudioCard,.submitUploadBox{
- outline-color:#d7b86a22
+ border-color:#d7ba7855!important}
+.cheraHomePoster,.watchFilmChoicePoster,.submitUploadBox,.ticketScreeningCard{
+ box-shadow:0 14px 36px #02080566!important}
+.cheraHomeOrb,.cheraHomeCommunityGlow,.submitHeroGlow,.ticketOfficeHeroGlow,.adminStudioHeroOrb{
+ background:radial-gradient(circle,#c23b4638 0,#d6b66a16 38%,transparent 72%)!important}
+.cheraHomeHeroBackdrop{background:radial-gradient(ellipse at 50% 20%,#2d6345 0,#123b2b 40%,#091810 78%)!important}
+.cheraHomeKicker,.cheraHomeStepNum,.cheraHomeStepIcon,.cheraHomePlay,.watchLiveDot,.adminStudioLiveDot{
+ color:#f0d18a!important}
+.cheraHomeFooter,.adminStudioFooter,.ticketOfficeFooter,.submitFooter{border-color:var(--line)!important;color:#b9c9bd!important}
+/* Forms */
+input,textarea,select,.field input,.adminStudioField input,.adminStudioField textarea,.dmSearch input,.communityComposer textarea{
+ background:#091a13!important;color:#fff5e4!important;border:1px solid #c9ad7655!important;border-radius:13px}
+input:focus,textarea:focus,select:focus{outline:none!important;border-color:#e4c47d!important;box-shadow:0 0 0 3px #d9b86b22!important}
+::placeholder{color:#a7b9ac!important;opacity:1}
+/* Community / messages */
+.communityServers,.communityChannels,.communityMembers,.communityProfile,.dmSidebar{background:#091b14!important;border-color:#cdb47738!important}
+.communityServer.active,.communityServer:hover,.communityDirectoryItem:hover,.communityChannel:hover,.dmSidebar button:hover{
+ background:linear-gradient(90deg,#a72c38,#76202c)!important;color:#fff5e6!important}
+.communityChatTop,.dmChatHead,.communityMembersHead,.communityServerHead,.communityPanelHead{
+ background:#10271d!important;border-color:#cdb47738!important}
+.communityMessage,.dmMessages>div{border-color:#d0b77d28!important}
+.communityComposer,.dmComposer{background:#0b1c15!important;border-color:#d2b77844!important}
+.communitySendButton{border-radius:13px!important}
+.communityNotice,.dmNotice,.loginMessage,.submitNotice,.adminStudioNotice,.accountNotice{
+ background:#173a2b!important;border:1px solid #e4c47d55!important;color:#fff0d4!important}
+.communityServerSettings,.communityProfileModal,.communityDirectoryPanel{background:#10281e!important;border:1px solid #d5b97855!important}
+/* Cinema */
+.watchVideo,.watchPlayerPlaceholder,.watchCountdownOverlay{background:#030b07!important;border:1px solid #d6b97844!important}
+.watchStatus.live,.adminStudioStatus.live{background:#8e202d!important;color:#fff!important}
+.watchChatMessages,.watchChatComposer{background:#0b1b14!important}
+.watchFinished,.watchEmptyRoom,.ticketGateIcon{background:#173a2b!important;border-color:#e1c47f55!important}
+/* Admin, account, submissions, tickets */
+.adminStudioSideLabel,.adminStudioSideBottom,.adminStudioSectionHeading,.ticketSectionHeading,.submitSectionTitle{color:#f4dfb6!important}
+.adminStudioSidebar{background:#091b14!important}
+.adminStudioSideLabel.selected,.adminStudioSidebar a:hover{background:#812430!important;color:#fff!important}
+.adminStudioStats,.adminStudioRows,.adminStudioRow,.adminVerifyRow{border-color:#d4b87944!important}
+.adminStudioIcon,.accountIcon,.ticketStubMark{background:#812430!important;color:#ffe9bd!important}
+.submitUploadBox{background:linear-gradient(145deg,#173a2b,#0d2119)!important;border:1px dashed #e2c47d88!important}
+.submitUploadBox:hover{border-color:#e7c77f!important;background:#1a4431!important}
+.submitRules,.submitStep,.submitSideNote,.ticketPaymentNote{background:#10291e!important;border-color:#d3b77744!important}
+.cinemaTicket{border-color:#e1c37a!important;background:linear-gradient(135deg,#f3e5c4,#d6bd89)!important;color:#243326!important}
+.cinemaTicket *{color:#26372a}
+.ticketCardCapacity,.ticketCapacityTrack{background:#234735!important}
+.ticketOwned,.ticketShowOwned{background:#1c5238!important;color:#e5f6df!important}
+.adminStudioDanger{background:#842532!important;color:#fff!important;border-color:#d86a70!important}
+/* Loading, dialogs, mobile */
+.communityLoadingBackdrop{background:radial-gradient(ellipse at center,#1d4a34,#07120f 75%)!important}
+.communityLoadingRing{border-color:#d8b96f!important}
+.communityLoadingCore{background:linear-gradient(135deg,#c13b46,#812330)!important}
+.loginBack,.communityMobileBack,.watchFooter a{color:#e6c77e!important}
+button:hover,.cheraHomePrimary:hover,.cheraHomeNavCta:hover{filter:brightness(1.12)}
+@media(max-width:700px){
+ .cheraHomeNav,.communityTop,.watchTopbar,.ticketOfficeTop,.submitNav,.dmTop,.adminStudioTop{backdrop-filter:blur(14px)!important}
+ .cheraHomeHero,.loginCard,.communityLoadingCard,.submitFormCard,.submitSide,.submitHistory,.adminStudioCard{border-radius:18px!important}
+ .christmas-atmosphere{opacity:.28}
 }
-@media(max-width:700px){.christmas-atmosphere{opacity:.15}}
-@media(prefers-reduced-motion:reduce){.christmas-atmosphere{animation:none}}
+@media(prefers-reduced-motion:reduce){.christmas-atmosphere{animation:none}*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.christmasEdition{display:inline-block!important;vertical-align:middle;margin-inline:7px;padding:3px 7px;border:1px solid #e8c77d88;border-radius:999px;color:#e8c77d!important;font-size:9px!important;font-weight:700;letter-spacing:.08em;line-height:1.35;white-space:nowrap;background:#123d2d88}
