@@ -93,7 +93,8 @@ export default function Admin() {
     const user = await owner();
     if (!user || !supabase) return;
     if (!title.trim() || !movieFile) { setUploadMsg("Enter a movie title and choose a video file."); return; }
-    if (!movieFile.type.startsWith("video/")) { setUploadMsg("Choose a supported video file."); return; }
+    const videoExtension = /\.(mp4|m4v|mov|webm|mkv|avi|mpeg|mpg|ogv)$/i.test(movieFile.name);
+    if (!movieFile.type.startsWith("video/") && !videoExtension) { setUploadMsg("Choose a video file from your device files."); return; }
     if (movieFile.size > 2 * 1024 * 1024 * 1024) { setUploadMsg("This upload is over 2 GB. Use a storage workflow designed for large media files."); return; }
     const safe = (name: string) => name.replace(/[^a-zA-Z0-9._-]/g, "_");
     const mediaPath = user.id + "/" + crypto.randomUUID() + "-" + safe(movieFile.name);
@@ -206,7 +207,7 @@ export default function Admin() {
               <div className="adminStudioCardTitle"><span className="adminStudioIcon"><Upload size={19}/></span><div><h3>Add a film</h3><p>Bring a new title to CHERA</p></div></div>
               <label>Movie title<input className="adminStudioField" value={title} onChange={e=>setTitle(e.target.value)} placeholder="Enter movie title"/></label>
               <label>Duration · minutes<input className="adminStudioField" type="number" min="1" value={movieDuration} onChange={e=>setMovieDuration(e.target.value)}/></label>
-              <label>Video file<input className="adminStudioField adminStudioFile" type="file" accept="video/mp4,video/webm,video/quicktime" onChange={e=>setMovieFile(e.target.files?.[0]??null)}/></label>
+              <label>Video file · choose from Files<input className="adminStudioField adminStudioFile" type="file" accept="video/*,.mp4,.m4v,.mov,.webm,.mkv,.avi,.mpeg,.mpg,.ogv" onChange={e=>setMovieFile(e.target.files?.[0]??null)}/>{movieFile&&<small className="adminStudioFileName">Selected: {movieFile.name} · {(movieFile.size/1024/1024).toFixed(1)} MB</small>}</label>
               <label>Poster artwork · optional<input className="adminStudioField adminStudioFile" type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>setPosterFile(e.target.files?.[0]??null)}/></label>
               <button className="adminStudioPrimary adminStudioFull" onClick={()=>void uploadMovie()} disabled={!title.trim()||!movieFile||!!busyId}><Upload size={15}/>Upload to library</button>
               {uploadMsg&&<p className="adminStudioFeedback">{uploadMsg}</p>}
