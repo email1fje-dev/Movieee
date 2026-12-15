@@ -2153,3 +2153,10 @@ input,textarea,select,button{max-width:100%}
 .communityChannels{padding-right:0!important}
 .communityChannels>.communityServerHead,
 .communityChannels>.communityProfile{width:100%;margin-right:0!important;margin-left:0!important}
+
+
+.adminStudioUploadProgress{margin-top:14px;padding:13px;border:1px solid #e11d2e44;border-radius:11px;background:#e11d2e0b}
+.adminStudioUploadProgressTop{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#c9c1c4;font-size:12px}
+.adminStudioUploadProgressTop b{color:#ff6574;font-variant-numeric:tabular-nums}
+.adminStudioUploadTrack{height:7px;margin-top:10px;overflow:hidden;border-radius:99px;background:#ffffff16}
+.adminStudioUploadTrack span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#b90e25,#ff465a);transition:width .18s ease}
