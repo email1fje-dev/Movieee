@@ -24,6 +24,7 @@ export default function Admin() {
   const [importStatus, setImportStatus] = useState("");
   const [importProgress, setImportProgress] = useState(0);
   const [importBytes, setImportBytes] = useState(0);
+  const [importTotalBytes, setImportTotalBytes] = useState(0);
   const [posterFile, setPosterFile] = useState<File | null>(null);
   const [movieDuration, setMovieDuration] = useState("120");
   const [selectedMovieId, setSelectedMovieId] = useState("");
@@ -187,6 +188,7 @@ export default function Admin() {
         setImportStatus("Resuming the previous transfer…");
       }
       setImportBytes(session.offset);
+      setImportTotalBytes(session.totalBytes);
       setImportProgress(Math.floor((session.offset / session.totalBytes) * 100));
 
       while (session.offset < session.totalBytes) {
@@ -346,7 +348,7 @@ export default function Admin() {
               <label>Direct video URL · public HTTPS link<input className="adminStudioField" type="url" value={movieUrl} onChange={e=>setMovieUrl(e.target.value)} placeholder="https://example.com/movie.mp4"/></label>
               <p className="adminStudioImportHint">CHERA's server downloads the video. Use only a direct link to a file you own or have permission to store and stream.</p>
               <button className="adminStudioPrimary adminStudioFull" onClick={()=>void importMovieFromUrl()} disabled={!title.trim()||!movieUrl.trim()||importing||!!busyId}><HardDrive size={15}/>{importing?"Importing on CHERA server…":"Import video from link"}</button>
-              {importing&&<div className="adminStudioImportProgress" role="status" aria-live="polite"><div className="adminStudioImportProgressTop"><span>{importStatus}</span><b>{importProgress}%</b></div><div className="adminStudioImportTrack"><span style={{width:`${importProgress}%`}}/></div><small>{(importBytes/1024/1024).toFixed(1)} MB of {(importing?Math.max(importBytes,1):0)/1024/1024 > 0 ? (importBytes/1024/1024).toFixed(1) : "—"} MB saved · Chunked server-side transfer · No video upload from your phone</small></div>}
+              {importing&&<div className="adminStudioImportProgress" role="status" aria-live="polite"><div className="adminStudioImportProgressTop"><span>{importStatus}</span><b>{importProgress}%</b></div><div className="adminStudioImportTrack"><span style={{width:`${importProgress}%`}}/></div><small>{(importBytes/1024/1024).toFixed(1)} MB of {(importTotalBytes/1024/1024).toFixed(1)} MB saved · Chunked server-side transfer · No video upload from your phone</small></div>}
               <label>Poster artwork · optional<input className="adminStudioField adminStudioFile" type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>setPosterFile(e.target.files?.[0]??null)}/></label>
               <button className="adminStudioPrimary adminStudioFull" onClick={()=>void uploadMovie()} disabled={!title.trim()||!movieFile||!!busyId}><Upload size={15}/>Upload to library</button>
               {uploadProgress!==null&&<div className="adminStudioUploadProgress" role="status" aria-live="polite"><div className="adminStudioUploadProgressTop"><span>{uploadProgress===100?"Upload complete":"Uploading video…"}</span><b>{uploadProgress}%</b></div><div className="adminStudioUploadTrack"><span style={{width:`${uploadProgress}%`}}/></div></div>}{uploadMsg&&<p className="adminStudioFeedback">{uploadMsg}</p>}
