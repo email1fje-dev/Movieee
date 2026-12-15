@@ -47,7 +47,7 @@ export default function WatchTogetherPage(){
   const fa=lang==="fa";
   const remaining=current?Math.max(0,new Date(current.starts_at).getTime()-now):0;
   const isUpcoming=!!current&&current.status==="scheduled"&&remaining>0;
-  const isLive=!!current&&current.status==="live";
+  const isLive=!!current&&(current.status==="live"||(current.status==="scheduled"&&remaining<=0));
   const canControl=isAdmin||!!current;
   const schedulePlaying=!!current&&(current.status==="live"||(current.status==="scheduled"&&remaining<=0));
   const watchIsPlaying=!isUpcoming&&(watch?watch.is_playing:schedulePlaying);
@@ -215,7 +215,7 @@ export default function WatchTogetherPage(){
 
     {screenings.length>1&&<div className="watchScreeningPicker"><CalendarClock size={17}/><select value={selected} onChange={e=>setSelected(e.target.value)}>{screenings.map(s=><option key={s.id} value={s.id}>{s.movie_title} · {new Date(s.starts_at).toLocaleString()}</option>)}</select></div>}
 
-    {current&&ticketAccessFor!==selected?<section className="ticketEntryGate"><div className="ticketGateIcon"><Ticket size={28}/></div><span className="watchEyebrow">{fa?"ورود به سالن اکران":"SCREENING ADMISSION"}</span><h2>{fa?"بلیتت رو آماده کن":"Your ticket, please"}</h2><p>{fa?"برای ورود به سالن، کد اختصاصی روی بلیت همین اکران رو وارد کن.":"Enter the unique code printed on your ticket for this screening."}</p><form onSubmit={e=>{e.preventDefault();void enterWithTicket()}}><input value={ticketCode} onChange={e=>setTicketCode(e.target.value.toUpperCase())} placeholder={fa?"کد ۱۲ رقمی بلیت":"12-character ticket code"} maxLength={12} autoComplete="off"/><button disabled={ticketCode.trim().length<8}><Ticket size={16}/>{fa?"بررسی و ورود":"Verify & enter"}</button></form>{ticketError&&<p className="ticketError">{ticketError}</p>}<a href={"/tickets?screening="+selected}>{fa?"هنوز بلیت نداری؟ برو باجه بلیت‌فروشی":"Need a ticket? Visit the ticket booth"}</a></section>:current?<section className="watchLayout">
+    {current&&ticketAccessFor!==selected?<section className="ticketEntryGate"><div className="ticketGateIcon"><Ticket size={28}/></div><span className="watchEyebrow">{fa?"ورود به سالن اکران":"SCREENING ADMISSION"}</span><h2>{fa?"بلیتت رو آماده کن":"Your ticket, please"}</h2><p>{fa?"برای ورود به سالن، کد اختصاصی روی بلیت همین اکران رو وارد کن.":"Enter the unique code printed on your ticket for this screening."}</p><form onSubmit={e=>{e.preventDefault();void enterWithTicket()}}><input value={ticketCode} onChange={e=>setTicketCode(e.target.value.toUpperCase())} placeholder={fa?"کد ۱۲ رقمی بلیت":"12-character ticket code"} maxLength={12} autoComplete="off"/><button disabled={ticketCode.trim().length!==12}><Ticket size={16}/>{fa?"بررسی و ورود":"Verify & enter"}</button></form>{ticketError&&<p className="ticketError">{ticketError}</p>}<a href={"/tickets?screening="+selected}>{fa?"هنوز بلیت نداری؟ برو باجه بلیت‌فروشی":"Need a ticket? Visit the ticket booth"}</a></section>:current?<section className="watchLayout">
       <div className="watchMainColumn">
         <div className="watchMovieHeading"><div><span className="watchEyebrow">{current.status==="live"?(fa?"اکران زنده":"NOW SHOWING"):(fa?"اکران بعدی":"UP NEXT")}</span><h2>{current.movie_title}</h2></div><span className={"watchStatus "+(isLive?"live":"")}>{isLive?(fa?"پخش زنده":"LIVE"):(fa?"به‌زودی":"UPCOMING")}</span></div>
         <div className={"watchPlayerShell "+(expanded?"expanded":"")}>
