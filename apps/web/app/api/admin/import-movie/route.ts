@@ -77,7 +77,7 @@ export async function POST(request: Request) {
       const sizeGb = (length / (1024 * 1024 * 1024)).toFixed(2);
       throw new Error(`The source file is ${sizeGb} GB. CHERA currently accepts files up to 2 GB.`);
     }
-    if (contentType && !VIDEO_TYPES.has(contentType) && contentType !== "application/octet-stream") {
+    if (contentType && !VIDEO_TYPES.has(contentType) && contentType !== "application/octet-stream" && contentType !== "binary/octet-stream") {
       await sourceResponse.body.cancel();
       throw new Error(`The source server returned Content-Type "${contentType}", which CHERA does not recognize as a video. For MKV, the expected type is video/x-matroska or video/matroska. The source may be returning a web page instead of the actual file.`);
     }
