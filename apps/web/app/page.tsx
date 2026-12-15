@@ -20,11 +20,11 @@ export default function Home(){
   <header className="cheraHomeNav">
    <a href="/" className="cheraHomeBrand"><span className="cheraHomeMark">✦</span><span>CHERA<small>WATCH TOGETHER</small></span></a>
    <nav>{t.nav.map((n,i)=><a key={n} href={["#discover","#how","#community"][i]}>{n}</a>)}</nav>
-   <div className="cheraHomeNavActions"><button className="cheraHomeLanguage" onClick={toggle}><Languages size={16}/>{lang==="fa"?"EN":"FA"}</button><a className="cheraHomeNavCta" href="/app">{t.enter}<ArrowUpRight size={16}/></a></div>
+   <div className="cheraHomeNavActions"><button className="cheraHomeLanguage" onClick={toggle}><Languages size={16}/>{lang==="fa"?"EN":"FA"}</button><a className="cheraHomeNavCta" href="/community">{t.enter}<ArrowUpRight size={16}/></a></div>
   </header>
   <section className="cheraHomeHero" id="discover">
    <div className="cheraHomeHeroBackdrop"><div className="cheraHomeOrb one"/><div className="cheraHomeOrb two"/><div className="cheraHomePoster posterA"><span>CHAPTER<br/>ONE</span><b>THE<br/>UNKNOWN</b></div><div className="cheraHomePoster posterB"><span>TONIGHT</span><b>AFTER<br/>DARK</b></div><div className="cheraHomePoster posterC"><span>A CHERA ORIGINAL</span><b>THE<br/>LAST<br/>FRAME</b></div></div>
-   <div className="cheraHomeHeroContent"><span className="cheraHomeEyebrow"><i/>{t.eyebrow}</span><h1>{t.title}</h1><p>{t.body}</p><div className="cheraHomeHeroActions"><a className="cheraHomePrimary" href="/app"><Play size={16} fill="currentColor"/>{t.enter}<ArrowUpRight size={16}/></a><a className="cheraHomeSecondary" href="#how">{t.how}</a></div><div className="cheraHomeSignals"><span><Radio size={15}/>{t.live}</span><span><MessageCircle size={15}/>{t.chat}</span></div></div>
+   <div className="cheraHomeHeroContent"><span className="cheraHomeEyebrow"><i/>{t.eyebrow}</span><h1>{t.title}</h1><p>{t.body}</p><div className="cheraHomeHeroActions"><a className="cheraHomePrimary" href="/community"><Play size={16} fill="currentColor"/>{t.enter}<ArrowUpRight size={16}/></a><a className="cheraHomeSecondary" href="#how">{t.how}</a></div><div className="cheraHomeSignals"><span><Radio size={15}/>{t.live}</span><span><MessageCircle size={15}/>{t.chat}</span></div></div>
    <div className="cheraHomeHeroBottom"><span>01 — 03</span><div><i/><i/><i/></div><span>SCROLL TO DISCOVER <ChevronDown size={14}/></span></div>
   </section>
   <section className="cheraHomeFeature" id="how">
