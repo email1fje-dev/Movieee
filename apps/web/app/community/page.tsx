@@ -15,6 +15,7 @@ type PublicProfile={id:string;username:string|null;display_name:string|null;bio:
 export default function CommunityPage(){
  const router=useRouter();
  const [userId,setUserId]=useState("");
+ const [myProfile,setMyProfile]=useState<{display_name:string|null;username:string|null;avatar_path:string|null}>({display_name:null,username:null,avatar_path:null});
  const [isAdmin,setIsAdmin]=useState(false);
  const [isOwner,setIsOwner]=useState(false);
  const [community,setCommunity]=useState<Community|null>(null);
@@ -74,6 +75,8 @@ export default function CommunityPage(){
   const user=session?.user;
   if(!user){router.replace("/login");return;}
   setUserId(user.id);setIsAdmin(["owner","admin"].includes(user.app_metadata?.role));setIsOwner(user.app_metadata?.role==="owner");
+  const {data:ownProfile}=await supabase.from("profiles").select("display_name,username,avatar_path").eq("id",user.id).maybeSingle();
+  if(ownProfile)setMyProfile(ownProfile);
   const {data:c,error:cError}=await supabase.from("communities").select("id,name,description,slug,is_verified,is_public,owner_id,created_at").eq("slug","chera-community").single();
   if(cError||!c){setNotice(cError?.message||"Community not found");setLoading(false);return;}
   setCommunity(c as Community);setServerName(c.name);setServerDescription(c.description||"");setServerPublic(c.is_public);
@@ -218,7 +221,7 @@ async function saveServerSettings(e:FormEvent){
     <div className="communitySectionLabel">{text("اتاق‌های صوتی","VOICE ROOMS")}</div>
     {channels.filter(c=>c.channel_type==="voice").map(c=><div key={c.id} className="communityChannel voice"><Volume2 size={16}/><span>{c.name}</span><small>{text("به‌زودی","SOON")}</small></div>)}
     {showCreate&&<form className="communityCreate" onSubmit={e=>void createChannel(e)}><input value={newChannel} onChange={e=>setNewChannel(e.target.value)} placeholder={text("نام کانال","channel-name")} maxLength={32}/><button disabled={!newChannel.trim()}><Plus size={14}/></button></form>}
-    <button className="communityProfile" type="button" onClick={()=>setActivePanel("settings")}><div className="communityAvatar">{(members.find(m=>m.user_id===userId)?.display_name||"Y").slice(0,1).toUpperCase()}</div><div><strong>{members.find(m=>m.user_id===userId)?.display_name||text("شما","You")} {members.find(m=>m.user_id===userId)?.is_verified&&<BadgeCheck className="cheraVerifiedBadge" size={16} strokeWidth={2.8} aria-label="Verified user"/>}</strong><small>{text("عضو کامیونیتی","Community member")}</small></div><span className="communityOnlineDot"/></button>
+    <button className="communityProfile" type="button" onClick={()=>setActivePanel("settings")}><div className="communityAvatar">{myProfile.avatar_path?<img src={supabase?.storage.from("avatars").getPublicUrl(myProfile.avatar_path).data.publicUrl} alt=""/>:(myProfile.display_name||myProfile.username||"P").slice(0,1).toUpperCase()}</div><div><strong>{myProfile.display_name||myProfile.username||text("پروفایل من","My profile")}</strong><small>{text("مشاهده و ویرایش پروفایل","View and edit profile")}</small></div><span className="communityOnlineDot"/></button>
    </aside>
    <section className={"communityChat"+(serverSwitching?" serverSwitching":"")} dir={fa?"rtl":"ltr"}>
     <div className="communityChatTop"><div><button className="communityMobileBack" type="button" onClick={()=>setMobilePane("channels")} aria-label={text("بازگشت به کانال‌ها","Back to channels")}><span>‹</span></button><div className="communityHash"><Hash size={21}/></div><div><h1>{current?.name||"general"}</h1><p>{text("گفت‌وگوی زنده‌ی اعضای CHERA","A live chat for the CHERA community")}</p></div></div><div className="communityChatStats"><Users size={16}/>{members.length} {text("عضو","members")}</div></div>
