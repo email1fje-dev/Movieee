@@ -2150,6 +2150,6 @@ input,textarea,select,button{max-width:100%}
 
 /* Keep the original community column order. In Persian, let the community
    title and profile strip reach the right edge of their sidebar. */
-.communityPage[dir="rtl"] .communityChannels{padding-right:0!important}
-.communityPage[dir="rtl"] .communityChannels>.communityServerHead,
-.communityPage[dir="rtl"] .communityChannels>.communityProfile{width:100%;margin-right:0!important}
+.communityChannels{padding-right:0!important}
+.communityChannels>.communityServerHead,
+.communityChannels>.communityProfile{width:100%;margin-right:0!important;margin-left:0!important}
