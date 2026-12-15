@@ -97,4 +97,3 @@ button:hover,.cheraHomePrimary:hover,.cheraHomeNavCta:hover{filter:brightness(1.
 }
 @media(prefers-reduced-motion:reduce){.christmas-atmosphere{animation:none}*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
-.christmasEdition{display:inline-block!important;vertical-align:middle;margin-inline:7px;padding:3px 7px;border:1px solid #e8c77d88;border-radius:999px;color:#e8c77d!important;font-size:9px!important;font-weight:700;letter-spacing:.08em;line-height:1.35;white-space:nowrap;background:#123d2d88}
