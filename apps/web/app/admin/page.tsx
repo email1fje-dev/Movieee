@@ -207,7 +207,7 @@ export default function Admin() {
               <div className="adminStudioCardTitle"><span className="adminStudioIcon"><Upload size={19}/></span><div><h3>Add a film</h3><p>Bring a new title to CHERA</p></div></div>
               <label>Movie title<input className="adminStudioField" value={title} onChange={e=>setTitle(e.target.value)} placeholder="Enter movie title"/></label>
               <label>Duration · minutes<input className="adminStudioField" type="number" min="1" value={movieDuration} onChange={e=>setMovieDuration(e.target.value)}/></label>
-              <label>Video file · choose from Files<input className="adminStudioField adminStudioFile" type="file" accept="video/*,.mp4,.m4v,.mov,.webm,.mkv,.avi,.mpeg,.mpg,.ogv" onChange={e=>setMovieFile(e.target.files?.[0]??null)}/>{movieFile&&<small className="adminStudioFileName">Selected: {movieFile.name} · {(movieFile.size/1024/1024).toFixed(1)} MB</small>}</label>
+              <label>Video file · choose from Files<input className="adminStudioField adminStudioFile" type="file" accept="*/*" onChange={e=>setMovieFile(e.target.files?.[0]??null)}/>{movieFile&&<small className="adminStudioFileName">Selected: {movieFile.name} · {(movieFile.size/1024/1024).toFixed(1)} MB</small>}</label>
               <label>Poster artwork · optional<input className="adminStudioField adminStudioFile" type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>setPosterFile(e.target.files?.[0]??null)}/></label>
               <button className="adminStudioPrimary adminStudioFull" onClick={()=>void uploadMovie()} disabled={!title.trim()||!movieFile||!!busyId}><Upload size={15}/>Upload to library</button>
               {uploadMsg&&<p className="adminStudioFeedback">{uploadMsg}</p>}
