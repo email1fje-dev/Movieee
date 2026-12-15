@@ -1556,3 +1556,137 @@ header.communityTop .communityTopActions > button.communityIcon.languageToggleBu
     flex-direction:column!important;font-size:9px!important;line-height:1.6!important;
   }
 }
+
+
+/* CHERA ticket office — unified black / cinema-red visual system */
+.ticketOffice{
+  background:#090909!important;color:#f5f5f5!important;
+  background-image:radial-gradient(ellipse at 50% -18%,#2a1012 0%,#111 38%,#080808 78%)!important;
+}
+.ticketOfficeTop{border-bottom:1px solid #ffffff16!important}
+.ticketOfficeBrand{color:#fff!important}
+.ticketOfficeBrand>span{background:#e5091418!important;border:1px solid #e5091470!important;color:#ff3b45!important;box-shadow:0 6px 24px #e5091425!important}
+.ticketOfficeBrand small{color:#ff7378!important}
+.ticketOfficeTop>div a{color:#ddd!important;transition:color .18s ease}
+.ticketOfficeTop>div a:hover{color:#ff7378!important}
+.ticketOfficeHero{
+  border:1px solid #e5091440!important;border-radius:22px!important;
+  background:linear-gradient(115deg,#1d1112 0%,#121212 58%,#171717 100%)!important;
+  box-shadow:0 24px 70px #0009!important;
+}
+.ticketOfficeHero:after{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,#e50914 28%,#ff5159 50%,#e50914 72%,transparent)}
+.ticketOfficeHeroGlow{background:#e5091428!important}
+.ticketOfficeHero>span,.ticketSectionHeading>div>span{color:#ff626a!important}
+.ticketOfficeHero h1{color:#fff!important;letter-spacing:-.045em!important}
+.ticketOfficeHero p{color:#aaa!important}
+.ticketOfficeHeroMeta span{color:#ddd!important}
+.ticketOfficeHeroMeta svg{color:#e50914!important}
+.ticketScreenings{color:#f5f5f5!important}
+.ticketSectionHeading h2{color:#fff!important;letter-spacing:-.035em!important}
+.ticketSectionHeading>small{color:#888!important}
+.ticketScreeningCard{
+  background:linear-gradient(145deg,#1b1b1b,#101010)!important;
+  border:1px solid #ffffff18!important;border-radius:17px!important;
+  box-shadow:0 16px 48px #0008!important;
+}
+.ticketScreeningCard:after{background:linear-gradient(90deg,transparent,#e50914aa,transparent)!important}
+.ticketCardIcon{background:#e5091418!important;border:1px solid #e5091455!important;color:#ff5b63!important}
+.ticketLive,.ticketUpcoming{background:#e5091418!important;color:#ff7378!important}
+.ticketScreeningCard h3{color:#fff!important;letter-spacing:-.025em!important}
+.ticketCardDate{color:#aaa!important}
+.ticketCardDate svg{color:#e50914!important}
+.ticketCardCapacity>div:first-child{color:#999!important}
+.ticketCardCapacity b{color:#fff!important}
+.ticketCapacityTrack{background:#ffffff16!important}
+.ticketCapacityTrack i{background:linear-gradient(90deg,#9b0008,#e50914,#ff525a)!important}
+.ticketCardBottom{border-top:1px solid #ffffff18!important}
+.ticketCardBottom small{color:#999!important}
+.ticketCardBottom>div>b{color:#fff!important}
+.ticketCardBottom>button,.ticketIssuedActions button,.ticketIssuedActions a{
+  background:#e50914!important;border:1px solid #e50914!important;color:#fff!important;
+  border-radius:9px!important;box-shadow:0 7px 22px #e5091425!important;
+}
+.ticketCardBottom>button:disabled{background:#333!important;border-color:#444!important;color:#999!important;box-shadow:none!important}
+.ticketOwned{color:#ff777d!important}
+.ticketShowOwned{background:#e5091412!important;color:#ff777d!important;border-color:#e5091455!important;box-shadow:none!important}
+.ticketPaymentNote{color:#ffb1b5!important}
+.ticketEmpty{background:#121212!important;border-color:#ffffff25!important;color:#aaa!important}
+.ticketEmpty b{color:#fff!important}
+.ticketOfficeNotice{background:#e5091415!important;border-color:#e5091450!important;color:#ffd7d9!important}
+.ticketIssuedWrap{max-width:860px!important}
+.ticketIssuedHeading{color:#ff777d!important}
+
+/* Actual admission ticket: dark stock, red details, clean perforated stub */
+.cinemaTicket{
+  display:grid!important;grid-template-columns:minmax(0,1fr) 178px!important;
+  min-height:250px!important;border:1px solid #e5091477!important;border-radius:18px!important;
+  overflow:hidden!important;background:linear-gradient(120deg,#1d1d1d,#111)!important;
+  color:#fff!important;box-shadow:0 24px 70px #000a,0 0 35px #e5091410!important;
+}
+.cinemaTicketMain{padding:27px 30px!important;background:linear-gradient(135deg,#202020,#121212)!important}
+.cinemaTicketTop{color:#fff!important}
+.cinemaTicketTop b{letter-spacing:.15em!important}
+.cinemaTicketTop span{border:1px solid #e5091477!important;background:#e5091418!important;color:#ff7378!important}
+.cinemaTicketTitle{color:#fff!important;letter-spacing:-.035em!important}
+.cinemaTicketDetails{gap:36px!important}
+.cinemaTicketDetails small,.cinemaTicketCode small{color:#999!important;letter-spacing:.14em!important}
+.cinemaTicketDetails b{color:#eee!important}
+.cinemaTicketCode{padding-top:14px!important;border-top:1px solid #ffffff18!important}
+.cinemaTicketCode strong{color:#ff626a!important;font-family:ui-monospace,monospace!important;letter-spacing:.16em!important}
+.cinemaTicketStub{
+  border-left:2px dashed #e5091477!important;background:linear-gradient(180deg,#211314,#151515)!important;
+  color:#fff!important;padding:22px 14px!important;
+}
+.cinemaTicketStub:before,.cinemaTicketStub:after{background:#090909!important}
+.ticketStubMark{color:#ff4b54!important}
+.cinemaTicketStub>b{color:#fff!important}
+.cinemaTicketStub>span{color:#aaa!important}
+.ticketStubBarcode{
+  width:104px!important;height:38px!important;opacity:.95!important;filter:none!important;
+  background:repeating-linear-gradient(90deg,#ff4b54 0 2px,transparent 2px 4px,#fff 4px 5px,transparent 5px 8px)!important;
+}
+.cinemaTicketStub>small{color:#ff7378!important}
+.ticketIssuedActions{gap:9px!important}
+.ticketIssuedActions a{background:#ffffff0b!important;border-color:#ffffff24!important;box-shadow:none!important}
+.ticketConfirmCard{background:linear-gradient(145deg,#202020,#111)!important;border-color:#e5091466!important;color:#fff!important}
+.ticketConfirmCard>span{color:#ff7378!important}
+.ticketConfirmCard p,.ticketConfirmCard>div small{color:#aaa!important}
+.ticketConfirmCard>div{border-color:#ffffff18!important}
+.ticketConfirmCard>div b{color:#fff!important}
+.ticketConfirmCard footer button{background:#222!important;border-color:#ffffff20!important;color:#fff!important}
+.ticketConfirmCard footer button:last-child{background:#e50914!important;border-color:#e50914!important;color:#fff!important}
+.ticketOfficeFooter{border-color:#ffffff18!important;color:#777!important}
+@media(max-width:700px){
+  .ticketOffice{padding:0 14px 22px!important}
+  .ticketOfficeTop{height:auto!important;min-height:64px!important;gap:12px!important;flex-wrap:wrap!important;padding:12px 0!important}
+  .ticketOfficeTop>div{gap:12px!important;flex-wrap:wrap!important}
+  .ticketOfficeTop>div a{font-size:10px!important}
+  .ticketOfficeHero{margin:20px auto 28px!important;padding:30px 21px!important;border-radius:17px!important}
+  .ticketOfficeHero h1{font-size:clamp(29px,8vw,38px)!important}
+  .ticketOfficeHeroMeta{gap:11px!important;margin-top:20px!important}
+  .ticketOfficeHeroMeta span{font-size:10px!important}
+  .ticketSectionHeading{gap:10px!important;align-items:flex-end!important}
+  .ticketSectionHeading h2{font-size:22px!important}
+  .ticketScreeningGrid{grid-template-columns:minmax(0,1fr)!important;gap:13px!important}
+  .ticketScreeningCard{padding:19px!important;border-radius:15px!important}
+  .ticketScreeningCard h3{font-size:21px!important}
+  .ticketCardBottom{align-items:flex-end!important;flex-wrap:wrap!important}
+  .ticketCardBottom>button{padding:10px 12px!important;font-size:11px!important}
+  .ticketIssuedWrap{margin:8px auto 30px!important}
+  .cinemaTicket{grid-template-columns:minmax(0,1fr) 104px!important;min-height:0!important;border-radius:14px!important}
+  .cinemaTicketMain{padding:19px 14px!important;min-width:0!important}
+  .cinemaTicketTop{gap:7px!important;font-size:9px!important;letter-spacing:.08em!important}
+  .cinemaTicketTop span{font-size:8px!important;padding:5px 7px!important}
+  .cinemaTicketTitle{font-size:22px!important;overflow-wrap:anywhere!important;margin:17px 0 14px!important}
+  .cinemaTicketDetails{gap:15px!important;flex-wrap:wrap!important}
+  .cinemaTicketDetails b{font-size:10px!important}
+  .cinemaTicketDetails small,.cinemaTicketCode small{font-size:7px!important}
+  .cinemaTicketCode{margin-top:16px!important;padding-top:12px!important}
+  .cinemaTicketCode strong{font-size:clamp(14px,4vw,18px)!important;letter-spacing:.1em!important;overflow-wrap:anywhere!important}
+  .cinemaTicketStub{padding:14px 7px!important;gap:8px!important}
+  .ticketStubBarcode{width:78px!important;height:30px!important}
+  .cinemaTicketStub>span{font-size:7px!important}
+  .cinemaTicketStub>small{font-size:7px!important;overflow-wrap:anywhere!important}
+  .ticketIssuedActions{flex-wrap:wrap!important}
+  .ticketIssuedActions button,.ticketIssuedActions a{flex:1 1 auto!important;justify-content:center!important;font-size:10px!important;padding:10px!important}
+}
