@@ -88,6 +88,8 @@ export default function WatchTogetherPage(){
     setScreenings(old=>old.filter(s=>!s.ends_at||new Date(s.ends_at).getTime()>now));
   },[now,screenings,selected]);
 
+  useEffect(()=>{const saved=localStorage.getItem("chera-language");const next=saved==="en"?"en":"fa";setLang(next);document.documentElement.lang=next;document.documentElement.dir=next==="fa"?"rtl":"ltr"},[]);
+
   useEffect(()=>{
     if(!supabase)return;
     const channel=supabase.channel("watch-screening-list-live")
