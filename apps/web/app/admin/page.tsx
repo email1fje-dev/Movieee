@@ -5,7 +5,7 @@ import { Film, CalendarClock, Megaphone, LockKeyhole, Upload, RefreshCw, Clapper
 import { supabase } from "../../lib/supabase";
 
 type Movie = { id: string; title: string; duration_minutes: number | null; created_at?: string };
-type Screening = { id: string; movie_title: string; cinema_slug: string; starts_at: string; ends_at: string; status: string };
+type Screening = { id: string; movie_title: string; cinema_slug: string; starts_at: string; ends_at: string; status: string; ticket_capacity:number };
 type Announcement = { id: string; title: string; body: string; audience: string; publish_at: string | null; published_at: string | null };
 type AdminProfile = { id: string; username: string | null; display_name: string; is_verified: boolean };
 type AdminCommunity = { id: string; name: string; slug: string; is_verified: boolean; owner_id: string; is_public: boolean; created_at: string };
@@ -16,6 +16,7 @@ export default function Admin() {
   const [hall, setHall] = useState("Watch Together Room");
   const [starts, setStarts] = useState("");
   const [duration, setDuration] = useState("120");
+  const [ticketCapacity, setTicketCapacity] = useState("40");
   const [notice, setNotice] = useState("");
   const [movieFile, setMovieFile] = useState<File | null>(null);
   const [posterFile, setPosterFile] = useState<File | null>(null);
@@ -54,7 +55,7 @@ export default function Admin() {
     if (user.data.user.app_metadata?.role !== "owner" && user.data.user.app_metadata?.role !== "admin") { setLoading(false); setMsg("This account does not have CHERA admin permissions."); return; }
     const [movieResult, screeningResult, announcementResult, profileResult, communityResult] = await Promise.all([
       supabase.from("movies").select("id,title,duration_minutes,created_at").order("created_at", { ascending: false }).limit(8),
-      supabase.from("screenings").select("id,movie_title,cinema_slug,starts_at,ends_at,status").order("starts_at", { ascending: true }).limit(12),
+      supabase.from("screenings").select("id,movie_title,cinema_slug,starts_at,ends_at,status,ticket_capacity").order("starts_at", { ascending: true }).limit(12),
       supabase.from("announcements").select("id,title,body,audience,publish_at,published_at").order("publish_at", { ascending: false }).limit(8),
       supabase.from("profiles").select("id,username,display_name,is_verified").order("display_name", { ascending: true }).limit(150),
       supabase.from("communities").select("id,name,slug,is_verified,owner_id,is_public,created_at").order("created_at", { ascending: false }).limit(200)
@@ -103,11 +104,11 @@ export default function Admin() {
     const start = new Date(starts);
     const minutes = Number(duration);
     const selectedMovie = movies.find(m => m.id === selectedMovieId);
-    if (!selectedMovie || !starts || Number.isNaN(start.getTime()) || !Number.isFinite(minutes) || minutes < 1) { setMsg("Choose a movie from your library, a valid start time and duration."); return; }
+    if (!selectedMovie || !starts || Number.isNaN(start.getTime()) || !Number.isFinite(minutes) || minutes < 1 || !Number.isInteger(Number(ticketCapacity)) || Number(ticketCapacity)<1 || Number(ticketCapacity)>40) { setMsg("Choose a movie, valid start time and duration, and a ticket capacity from 1 to 40."); return; }
     const end = new Date(start.getTime() + minutes * 60000);
-    const { error } = await supabase.from("screenings").insert({ movie_id: selectedMovie.id, movie_title: selectedMovie.title, cinema_slug: hall.toLowerCase().replaceAll(" ", "-"), starts_at: start.toISOString(), ends_at: end.toISOString(), announcement: notice, status: "scheduled", created_by: user.id });
+    const { error } = await supabase.from("screenings").insert({ movie_id: selectedMovie.id, movie_title: selectedMovie.title, cinema_slug: hall.toLowerCase().replaceAll(" ", "-"), starts_at: start.toISOString(), ends_at: end.toISOString(), announcement: notice, ticket_capacity:Number(ticketCapacity), status: "scheduled", created_by: user.id });
     setMsg(error ? error.message : "Screening saved.");
-    if (!error) { setNotice(""); setStarts(""); setSelectedMovieId(""); await refresh(); }
+    if (!error) { setNotice(""); setStarts(""); setSelectedMovieId(""); setTicketCapacity("40"); await refresh(); }
   }
 
   async function publishAnnouncement() {
@@ -141,22 +142,6 @@ export default function Admin() {
   }
 
   const filteredProfiles = profiles.filter(p => ((p.display_name || "") + " " + (p.username || "")).toLowerCase().includes(verificationSearch.toLowerCase()));
-
-  async function setScreeningStatus(id: string,status:"live"|"completed") {
-    if (!supabase || busyId) return;
-    if(status==="live"){
-      const {data}=await supabase.from("screenings").select("starts_at").eq("id",id).maybeSingle();
-      if(data?.starts_at&&new Date(data.starts_at).getTime()>Date.now()){
-        setMsg("Premieres are locked until their scheduled start time.");
-        return;
-      }
-    }
-    setBusyId(id);
-    const { error } = await supabase.from("screenings").update({ status }).eq("id", id);
-    setMsg(error ? error.message : status === "live" ? "The screening is live. Ticket holders can watch." : "Screening completed.");
-    await refresh();
-    setBusyId("");
-  }
 
   async function cancelScreening(id: string) {
     if (!supabase || busyId) return;
@@ -216,6 +201,7 @@ export default function Admin() {
               <label>Room<select className="adminStudioField" value={hall} onChange={e=>setHall(e.target.value)}>{halls.map(h=><option key={h}>{h}</option>)}</select></label>
               <label>Premiere date & time<input className="adminStudioField" type="datetime-local" value={starts} onChange={e=>setStarts(e.target.value)}/></label>
               <label>Duration · minutes<input className="adminStudioField" type="number" min="1" value={duration} onChange={e=>setDuration(e.target.value)}/></label>
+              <label>Ticket capacity · maximum 40<input className="adminStudioField" type="number" min="1" max="40" step="1" value={ticketCapacity} onChange={e=>setTicketCapacity(e.target.value)}/></label>
               <label>Room message<textarea className="adminStudioField" rows={3} value={notice} onChange={e=>setNotice(e.target.value)} placeholder="A short message shown with the countdown."/></label>
               <button className="adminStudioPrimary adminStudioFull" disabled={!selectedMovieId} onClick={()=>void saveScreening()}><Clapperboard size={15}/>Schedule premiere</button>
             </article>
@@ -223,7 +209,7 @@ export default function Admin() {
         </section>
         <section className="adminStudioSection" id="premiere-timeline">
           <div className="adminStudioSectionHeading"><div><span className="adminStudioEyebrow">WHAT'S ON</span><h2>Premiere timeline</h2><p>Keep an eye on every upcoming screening.</p></div><span className="adminStudioCount">{screenings.length} EVENTS</span></div>
-          <div className="adminStudioPanel">{loading?<p className="adminStudioEmpty">Loading your schedule…</p>:<div className="adminStudioRows">{screenings.map(s=><div className="adminStudioRow" key={s.id}><div className="adminStudioRowIcon"><Film size={18}/></div><div className="adminStudioRowInfo"><b>{s.movie_title}</b><span>{new Date(s.starts_at).toLocaleString()} · {s.cinema_slug.replaceAll("-"," ")}</span></div><span className={"adminStudioStatus "+s.status}>{s.status}</span><div className="adminStudioRowActions">{s.status==="scheduled"&&<button disabled={busyId===s.id} onClick={()=>void cancelScreening(s.id)}><XCircle size={13}/>Cancel</button>}{s.status==="live"&&<button disabled={busyId===s.id} onClick={()=>void setScreeningStatus(s.id,"completed")}><CheckCircle2 size={13}/>Finish</button>}</div></div>)}{screenings.length===0&&<p className="adminStudioEmpty">No premieres yet. Schedule your first one above.</p>}</div>}</div>
+          <div className="adminStudioPanel">{loading?<p className="adminStudioEmpty">Loading your schedule…</p>:<div className="adminStudioRows">{screenings.map(s=><div className="adminStudioRow" key={s.id}><div className="adminStudioRowIcon"><Film size={18}/></div><div className="adminStudioRowInfo"><b>{s.movie_title}</b><span>{new Date(s.starts_at).toLocaleString()} · {s.cinema_slug.replaceAll("-"," ")}</span></div><span className={"adminStudioStatus "+s.status}>{s.status}</span><div className="adminStudioRowActions">{s.status==="scheduled"&&<button disabled={busyId===s.id} onClick={()=>void cancelScreening(s.id)}><XCircle size={13}/>Cancel</button>}{<span className="adminStudioCapacity">{s.ticket_capacity} tickets</span>}</div></div>)}{screenings.length===0&&<p className="adminStudioEmpty">No premieres yet. Schedule your first one above.</p>}</div>}</div>
         </section>
         <section className="adminStudioSection" id="announcements">
           <div className="adminStudioSectionHeading"><div><span className="adminStudioEyebrow">STAY CONNECTED</span><h2>Announcements</h2><p>Keep your community in the loop.</p></div></div>
