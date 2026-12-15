@@ -165,7 +165,7 @@ export default function WatchTogetherPage(){
     void (async()=>{
       const {error}=await supabase!.from("screenings").update({status:"live"}).eq("id",current.id);
       if(error){setNotice(error.message);return;}
-      const payload={screening_id:current.id,media_time_seconds:0,is_playing:true,updated_by:userId,updated_at:new Date().toISOString()};
+      const payload={screening_id:current.id,media_time_seconds:Math.max(0,(Date.now()-new Date(current.starts_at).getTime())/1000),is_playing:true,updated_by:userId,updated_at:new Date().toISOString()};
       const {error:stateError}=await supabase!.from("screening_watch_state").upsert(payload,{onConflict:"screening_id"});
       if(stateError)setNotice(stateError.message);else setWatch(payload as WatchState);
     })();
