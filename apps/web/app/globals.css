@@ -1394,3 +1394,98 @@ header.communityTop .communityTopActions > button.communityIcon.languageToggleBu
 .watchFinishedMark{width:64px;height:64px;border:1px solid #e9c98777;border-radius:20px;display:grid;place-items:center;color:#e9c987;background:#e9c98712;font-size:30px;margin-bottom:20px}
 .watchFinished>span{font-size:10px;letter-spacing:.24em;color:#e9c987}.watchFinished h2{font-size:clamp(28px,4vw,42px);margin:14px 0}.watchFinished p{max-width:520px;color:#aab7ca;line-height:1.9;font-size:13px}
 .adminStudioCapacity{display:inline-flex;align-items:center;border:1px solid #d9b97944;border-radius:999px;padding:6px 9px;color:#e8c98f;font-size:10px;white-space:nowrap}
+
+
+/* CHERA cinema system — match the black/red identity of the main site and community */
+.watchApp{background:#090909!important;color:#f5f5f5!important}
+.watchTopbar{background:#080808ee!important;border-bottom-color:#ffffff18!important}
+.watchBrand>span,.watchEyebrow,.watchChatHeader>div{color:#e50914!important}
+.watchAdminLink{border-color:#e5091466!important;color:#fff!important;background:#e5091410!important}
+.watchPeople{background:#141414!important;border-color:#ffffff18!important}
+.watchScreeningPicker{color:#f2f2f2!important}
+.watchScreeningPicker select{background:#171717!important;border-color:#ffffff20!important;color:#fff!important}
+.watchMovieHeading h2,.watchIntro h1{color:#fff!important}
+.watchStatus{color:#e50914!important;border-color:#e5091466!important;background:#e5091410!important}
+.watchStatus.live{color:#ff7378!important;border-color:#e5091488!important;background:#e5091418!important}
+.watchPlayerShell{border-color:#ffffff1a!important;border-radius:12px!important;box-shadow:0 22px 65px #000b!important}
+.watchCountdownOverlay{background:linear-gradient(180deg,#090909ed,#101010e8)!important}
+.watchCountdownOverlay>span{color:#ff5159!important}
+.watchControls{background:#151515!important;border-color:#ffffff18!important}
+.watchTime{color:#e5e5e5!important}
+.watchChatPanel{background:#141414!important;border-color:#ffffff18!important}
+.watchChatHeader,.watchChatComposer{border-color:#ffffff14!important}
+.watchChatHeader>div{color:#e50914!important}
+.watchChatMessage{background:#202020!important;border-color:#ffffff0b!important}
+.watchChatMessage.mine{background:#321719!important;border-color:#e5091435!important}
+.watchChatMeta b{color:#ff7378!important}
+.watchChatComposer input{background:#090909!important;border-color:#ffffff20!important}
+.watchChatComposer input:focus{border-color:#e50914!important}
+.watchChatComposer button{background:#e50914!important;color:#fff!important}
+.watchEmptyRoom{background:#151515!important;border-color:#ffffff18!important}
+.watchEmptyRoom svg{color:#e50914!important}
+.watchNotice{color:#ffdadd!important;background:#e5091415!important;border-color:#e5091440!important}
+.watchFinished{background:radial-gradient(ellipse at 50% 0,#e5091428,#171717 64%,#090909)!important;border-color:#e5091448!important}
+.watchFinishedMark{color:#fff!important;border-color:#e5091477!important;background:#e5091420!important}
+.watchFinished>span{color:#ff7378!important}
+.ticketOffice{background:#090909!important;color:#f5f5f5!important}
+.ticketOfficeTop{border-bottom-color:#ffffff18!important}
+.ticketOfficeBrand>span{background:#e50914!important;border:0!important;color:#fff!important;box-shadow:0 7px 25px #e5091435}
+.ticketOfficeBrand small{color:#ff7378!important}
+.ticketOfficeTop>div a{color:#d5d5d5!important}
+.ticketOfficeTop>div a:hover{color:#fff!important}
+.ticketOfficeHero{border:1px solid #ffffff18!important;border-radius:20px!important;background:linear-gradient(115deg,#1c1c1c,#111 65%,#171717)!important;box-shadow:0 28px 80px #0009!important}
+.ticketOfficeHero:after{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,#e50914,transparent)}
+.ticketOfficeHeroGlow{background:#e5091426!important}
+.ticketOfficeHero>span,.ticketSectionHeading>div>span{color:#ff555d!important}
+.ticketOfficeHero p{color:#aaa!important}
+.ticketOfficeHeroMeta span{color:#dedede!important}
+.ticketOfficeHeroMeta svg{color:#e50914!important}
+.ticketOfficeNotice{background:#e5091415!important;border-color:#e5091450!important;color:#ffd7d9!important}
+.ticketSectionHeading>small{color:#858585!important}
+.ticketScreeningCard{background:linear-gradient(145deg,#1c1c1c,#111)!important;border-color:#ffffff18!important;box-shadow:0 18px 55px #0008!important}
+.ticketScreeningCard:after{background:linear-gradient(90deg,transparent,#e50914,transparent)!important}
+.ticketCardIcon{color:#fff!important;border-color:#e5091455!important;background:#e5091418!important}
+.ticketLive,.ticketUpcoming{background:#e5091418!important;color:#ff7378!important}
+.ticketCardCapacity b,.ticketCardBottom>div>b{color:#fff!important}
+.ticketCapacityTrack i{background:linear-gradient(90deg,#9b0008,#e50914,#ff525a)!important}
+.ticketCardBottom{border-color:#ffffff18!important}
+.ticketCardBottom>button{background:#e50914!important;border-color:#e50914!important;color:#fff!important;border-radius:9px!important}
+.ticketCardBottom>button:hover{background:#f51b25!important}
+.ticketCardBottom>button:disabled{background:#333!important;border-color:#444!important;color:#999!important}
+.ticketOwned{color:#ff777d!important}
+.ticketShowOwned{background:#e5091418!important;color:#ff777d!important;border-color:#e5091455!important}
+.ticketEmpty{border-color:#ffffff25!important;color:#aaa!important;background:#111!important}
+.ticketEmpty b{color:#fff!important}
+.ticketIssuedHeading{color:#ff777d!important}
+.cinemaTicket{background:linear-gradient(115deg,#222,#111)!important;color:#fff!important;border:1px solid #e5091477!important;box-shadow:0 22px 65px #000b!important}
+.cinemaTicketTop span{border-color:#e5091488!important;color:#ff7378!important}
+.cinemaTicketDetails small,.cinemaTicketCode small{color:#aaa!important}
+.cinemaTicketCode strong{color:#fff!important}
+.cinemaTicketStub{background:#191919!important;border-color:#e5091477!important;color:#fff!important}
+.cinemaTicketStub:before,.cinemaTicketStub:after{background:#090909!important}
+.ticketStubMark{color:#e50914!important}
+.cinemaTicketStub>span{color:#aaa!important}
+.ticketStubBarcode{filter:invert(1)!important}
+.ticketIssuedActions button,.ticketIssuedActions a{background:#e50914!important;border:1px solid #e50914!important;color:#fff!important;border-radius:9px!important;padding:11px 15px!important;display:inline-flex!important;align-items:center!important;gap:8px!important;font-size:12px!important}
+.ticketConfirmCard{background:linear-gradient(145deg,#202020,#111)!important;border-color:#e5091466!important;color:#fff!important}
+.ticketConfirmCard>span{color:#ff7378!important}
+.ticketConfirmCard p,.ticketConfirmCard>div small{color:#aaa!important}
+.ticketConfirmCard>div{border-color:#ffffff18!important}
+.ticketConfirmCard>div b{color:#fff!important}
+.ticketConfirmCard footer button{background:#222!important;border-color:#ffffff20!important;color:#fff!important}
+.ticketConfirmCard footer button:last-child{background:#e50914!important;color:#fff!important}
+.ticketOfficeFooter{border-color:#ffffff18!important;color:#777!important}
+@media(max-width:700px){
+ .ticketOffice{padding-inline:15px!important}
+ .ticketOfficeHero{border-radius:16px!important}
+ .ticketScreeningCard{border-radius:15px!important}
+ .watchTopbar{height:64px!important}
+ .watchChatPanel{border-radius:12px!important}
+ .cinemaTicket{grid-template-columns:minmax(0,1fr) 100px!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ .ticketScreeningCard{transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease!important}
+ .ticketScreeningCard:hover{transform:translateY(-4px)!important;border-color:#e5091477!important;box-shadow:0 22px 65px #000b!important}
+ .ticketCardBottom>button,.ticketIssuedActions button,.ticketIssuedActions a{transition:filter .18s ease,transform .18s ease!important}
+ .ticketCardBottom>button:hover,.ticketIssuedActions button:hover,.ticketIssuedActions a:hover{filter:brightness(1.12)!important;transform:translateY(-1px)!important}
+}
