@@ -18,7 +18,9 @@ export default function Admin() {
   const [duration, setDuration] = useState("120");
   const [ticketCapacity, setTicketCapacity] = useState("40");
   const [notice, setNotice] = useState("");
-  const [movieFile, setMovieFile] = useState<File | null>(null);\n  const [movieUrl, setMovieUrl] = useState("");\n  const [importing, setImporting] = useState(false);
+  const [movieFile, setMovieFile] = useState<File | null>(null);
+  const [movieUrl, setMovieUrl] = useState("");
+  const [importing, setImporting] = useState(false);
   const [posterFile, setPosterFile] = useState<File | null>(null);
   const [movieDuration, setMovieDuration] = useState("120");
   const [selectedMovieId, setSelectedMovieId] = useState("");
