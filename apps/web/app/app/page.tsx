@@ -136,7 +136,13 @@ export default function WatchTogetherPage(){
 
   useEffect(()=>{
     const v=videoRef.current;
-    if(!v||!videoUrl||!watchIsPlaying)return;
+    if(!v||!videoUrl)return;
+    if(!watchIsPlaying){
+      v.pause();
+      try{programmaticSeekRef.current=true;v.currentTime=0}catch{}
+      setLocalTime(0);
+      return;
+    }
     const target=Math.max(0,watchPosition);
     if(Number.isFinite(v.duration)&&v.duration>0&&Math.abs(v.currentTime-target)>1.8){
       try{programmaticSeekRef.current=true;v.currentTime=Math.min(target,Math.max(0,v.duration-0.25))}catch{}
@@ -214,7 +220,7 @@ export default function WatchTogetherPage(){
       <div className="watchMainColumn">
         <div className="watchMovieHeading"><div><span className="watchEyebrow">{isLive?(fa?"اکران زنده":"NOW SHOWING"):(fa?"اکران بعدی":"UP NEXT")}</span><h2>{current.movie_title}</h2></div>{isLive&&<span className="watchStatus live">{fa?"پخش زنده":"LIVE"}</span>}</div>
         <div className={"watchPlayerShell "+(expanded?"expanded":"")}>
-          {videoUrl?<video ref={videoRef} className="watchVideo" src={videoUrl} playsInline muted={muted} preload={watchIsPlaying?"auto":"none"} onLoadedMetadata={e=>{setDuration(e.currentTarget.duration||0);const target=Math.max(0,watchPosition);if(Math.abs(e.currentTarget.currentTime-target)>1.8){programmaticSeekRef.current=true;e.currentTarget.currentTime=target;}if(watchIsPlaying)void e.currentTarget.play().catch(()=>setNotice(fa?"پخش خودکار توسط مرورگر مسدود شد.":"Browser blocked autoplay."));setLocalTime(target)}} onTimeUpdate={e=>setLocalTime(e.currentTarget.currentTime)} onSeeking={e=>{if(!programmaticSeekRef.current){programmaticSeekRef.current=true;e.currentTarget.currentTime=Math.max(0,watchPosition);}}} onSeeked={()=>{programmaticSeekRef.current=false}} onPause={e=>{if(isLive&&!e.currentTarget.ended)void e.currentTarget.play().catch(()=>setNotice(fa?"مرورگر پخش خودکار را متوقف کرد.":"Browser interrupted autoplay."));}} onEnded={()=>void finishPlayback()}/>:<div className="watchPlayerPlaceholder"><Film size={42}/><strong>{isUpcoming?(fa?"فیلم برای شروع زمان‌بندی شده":"The film is scheduled"):(fa?"ویدئویی برای این اکران پیدا نشد":"No movie file is available for this screening")}</strong><span>{isUpcoming?(fa?"با رسیدن تایمر، اکران شروع می‌شود.":"The room opens when the countdown ends."):(fa?"ادمین باید فیلم را آپلود کند و اکران را فعال کند.":"An admin needs to upload a film and activate this screening.")}</span></div>}
+          {videoUrl?<video ref={videoRef} className="watchVideo" src={videoUrl} playsInline muted={muted} preload={watchIsPlaying?"auto":"none"} onLoadedMetadata={e=>{setDuration(e.currentTarget.duration||0);const target=Math.max(0,watchPosition);if(Math.abs(e.currentTarget.currentTime-target)>1.8){programmaticSeekRef.current=true;e.currentTarget.currentTime=target;}if(watchIsPlaying)void e.currentTarget.play().catch(()=>setNotice(fa?"پخش خودکار توسط مرورگر مسدود شد.":"Browser blocked autoplay."));else e.currentTarget.pause();setLocalTime(target)}} onTimeUpdate={e=>setLocalTime(e.currentTarget.currentTime)} onSeeking={e=>{if(!programmaticSeekRef.current){programmaticSeekRef.current=true;e.currentTarget.currentTime=Math.max(0,watchPosition);}}} onSeeked={()=>{programmaticSeekRef.current=false}} onPause={e=>{if(isLive&&!e.currentTarget.ended)void e.currentTarget.play().catch(()=>setNotice(fa?"مرورگر پخش خودکار را متوقف کرد.":"Browser interrupted autoplay."));}} onEnded={()=>void finishPlayback()}/>:<div className="watchPlayerPlaceholder"><Film size={42}/><strong>{isUpcoming?(fa?"فیلم برای شروع زمان‌بندی شده":"The film is scheduled"):(fa?"ویدئویی برای این اکران پیدا نشد":"No movie file is available for this screening")}</strong><span>{isUpcoming?(fa?"با رسیدن تایمر، اکران شروع می‌شود.":"The room opens when the countdown ends."):(fa?"ادمین باید فیلم را آپلود کند و اکران را فعال کند.":"An admin needs to upload a film and activate this screening.")}</span></div>}
           {isUpcoming&&<div className="watchCountdownOverlay"><span>{fa?"شروع اکران در":"PREMIERE STARTS IN"}</span><strong>{fmt(Math.ceil(remaining/1000))}</strong><small>{current.announcement|| (fa?"همه در همین اتاق منتظر شروع فیلم باشید.":"Stay in this room for the premiere.")}</small></div>}
 </div>
         <div className="watchControls">
