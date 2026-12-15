@@ -81,6 +81,20 @@ export default function WatchTogetherPage(){
   useEffect(()=>{const id=window.setInterval(()=>setNow(Date.now()),200);return()=>window.clearInterval(id)},[]);
 
   useEffect(()=>{
+    if(!supabase)return;
+    const channel=supabase.channel("watch-screening-list-live")
+      .on("postgres_changes",{event:"*",schema:"public",table:"screenings"},payload=>{
+        const row=(payload.new&&Object.keys(payload.new).length?payload.new:payload.old) as Screening;
+        if(payload.eventType==="DELETE"){setScreenings(old=>old.filter(s=>s.id!==row.id));return;}
+        if(row.status==="completed"||row.status==="cancelled"){
+          if(row.id===selected&&row.status==="completed")setCompletedScreeningId(row.id);
+          setScreenings(old=>old.filter(s=>s.id!==row.id));
+        }else setScreenings(old=>old.some(s=>s.id===row.id)?old.map(s=>s.id===row.id?row:s):[...old,row].sort((a,b)=>new Date(a.starts_at).getTime()-new Date(b.starts_at).getTime()));
+      }).subscribe();
+    return()=>{void supabase!.removeChannel(channel)};
+  },[selected]);
+
+  useEffect(()=>{
     if(!supabase||!selected||ticketAccessFor!==selected)return;
     let active=true;
     setVideoUrl("");setMessages([]);
@@ -106,15 +120,7 @@ export default function WatchTogetherPage(){
         if(active)setMessages((data??[]) as unknown as ChatMessage[]);
       })
       .subscribe();
-    const screeningChannel=supabase.channel("watch-screening-status-"+selected)
-      .on("postgres_changes",{event:"UPDATE",schema:"public",table:"screenings",filter:"id=eq."+selected},payload=>{
-        const row=payload.new as Screening;
-        if(row.status==="completed"||row.status==="cancelled"){
-          setCompletedScreeningId(selected);
-          setScreenings(old=>old.filter(s=>s.id!==selected));
-        }else setScreenings(old=>old.map(s=>s.id===selected?row:s));
-      }).subscribe();
-    return()=>{active=false;void supabase!.removeChannel(channel);void supabase!.removeChannel(screeningChannel)};
+    return()=>{active=false;void supabase!.removeChannel(channel)};
   },[selected,loadScreenings,ticketAccessFor]);
 
   useEffect(()=>{
