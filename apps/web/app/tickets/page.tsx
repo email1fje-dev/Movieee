@@ -20,7 +20,11 @@ export default function TicketBoothPage(){
   const [busy,setBusy]=useState("");
   const [notice,setNotice]=useState("");
   const [copied,setCopied]=useState(false);
-  const [now,setNow]=useState(Date.now());\n  const [lang,setLang]=useState<"fa"|"en">("fa");\n  const fa=lang==="fa";\n  const tr=(faText:string,enText:string)=>fa?faText:enText;\n  useEffect(()=>{const saved=localStorage.getItem("chera-language");const next=saved==="en"?"en":"fa";setLang(next);document.documentElement.lang=next;document.documentElement.dir=next==="fa"?"rtl":"ltr"},[]);
+  const [now,setNow]=useState(Date.now());
+  const [lang,setLang]=useState<"fa"|"en">("fa");
+  const fa=lang==="fa";
+  const tr=(faText:string,enText:string)=>fa?faText:enText;
+  useEffect(()=>{const saved=localStorage.getItem("chera-language");const next=saved==="en"?"en":"fa";setLang(next);document.documentElement.lang=next;document.documentElement.dir=next==="fa"?"rtl":"ltr"},[]);
 
   const refresh=useCallback(async()=>{
     if(!supabase){router.replace("/login");return;}
