@@ -151,6 +151,14 @@ export async function POST(request: Request) {
       });
       if (createResponse.status !== 201) {
         const detail = await createResponse.text();
+        if (createResponse.status === 413 || /maximum size exceeded|entitytoolarge/i.test(detail)) {
+          const sizeMb = (totalBytes / 1024 / 1024).toFixed(1);
+          return Response.json({
+            error: `Supabase Storage rejected this ${sizeMb} MB video because it exceeds the current project's per-file upload limit. This CHERA project is on Supabase Free, which allows up to 50 MB per file. Resumable chunks do not bypass that limit. The project owner must use storage with a suitable file-size limit before importing this video.`,
+            code: "STORAGE_FILE_SIZE_LIMIT",
+            fileBytes: totalBytes
+          }, { status: 413 });
+        }
         return Response.json({ error: "Could not start resumable Storage upload: " + detail.slice(0, 400) }, { status: 502 });
       }
       const location = createResponse.headers.get("location");
