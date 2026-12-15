@@ -48,7 +48,7 @@ export async function POST(request: Request) {
 
     const authClient = createClient(supabaseUrl, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: { user }, error: authError } = await authClient.auth.getUser(token);
-    if (authError || !user || user.app_metadata?.role !== "owner") return Response.json({ error: "Owner permission required." }, { status: 403 });
+    if (authError || !user || user.app_metadata?.role !== "owner" && user.app_metadata?.role !== "admin") return Response.json({ error: "Owner permission required." }, { status: 403 });
 
     const body = await request.json() as { url?: string; fileName?: string };
     if (!body.url || typeof body.url !== "string" || body.url.length > 4096) return Response.json({ error: "Enter a valid direct video URL." }, { status: 400 });
