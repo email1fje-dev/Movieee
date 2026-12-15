@@ -1331,3 +1331,53 @@ header.communityTop .communityTopActions > button.communityIcon.languageToggleBu
   }
   html body .communityPage header.communityTop > div.communityTopActions > .communityBack > .communityBackLabel{display:none!important}
 }
+
+
+/* CHERA ticket office and secure screening admission */
+.ticketEntryGate{min-height:460px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:42px 24px;border:1px solid #d9b97940;border-radius:26px;background:radial-gradient(ellipse at 50% 0,#34476588,#111a2b 62%,#0a1120);box-shadow:0 25px 80px #0005}
+.ticketGateIcon{width:64px;height:64px;border:1px solid #e9c98777;border-radius:20px;display:grid;place-items:center;color:#e9c987;background:#e9c98712;margin-bottom:22px}
+.ticketEntryGate h2{font-size:clamp(28px,4vw,40px);margin:12px 0}.ticketEntryGate>p{max-width:480px;color:#aab7ca;line-height:1.9;margin:0 0 22px}
+.ticketEntryGate form{width:min(100%,430px);display:flex;gap:9px;padding:7px;border:1px solid #d9b97955;border-radius:15px;background:#070d19}
+.ticketEntryGate form input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;padding:12px;letter-spacing:.13em;text-align:center;font-weight:800}
+.ticketEntryGate form button,.ticketIssuedActions button,.ticketIssuedActions a{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:11px;padding:12px 16px;background:linear-gradient(135deg,#f3dda9,#c79d58);color:#142039;font-weight:800}
+.ticketEntryGate form button:disabled{opacity:.45;cursor:not-allowed}.ticketEntryGate>a{margin-top:20px;color:#e9c987;font-size:13px;text-decoration:underline;text-underline-offset:4px}.ticketEntryGate .ticketError{color:#ff9c9c;margin-top:12px}
+.watchNoSeek{font-size:10px;color:#e9c987;white-space:nowrap;opacity:.85}
+.watchPlayerShell.expanded{position:fixed;inset:0;z-index:1000;width:100vw;height:100dvh;max-height:none;aspect-ratio:auto;border-radius:0;background:#000;display:grid;place-items:center}
+.watchPlayerShell.expanded .watchVideo{width:100%;height:100%;object-fit:contain}
+.watchPlayerShell:fullscreen{width:100vw;height:100vh;max-height:none;border:0;border-radius:0;background:#000;display:grid;place-items:center}
+.watchPlayerShell:fullscreen .watchVideo{width:100%;height:100%;object-fit:contain}
+.watchPlayerShell:fullscreen .watchCountdownOverlay{position:absolute}
+.watchPlayerShell.expanded .watchCountdownOverlay{position:absolute}
+.watchControls{flex-wrap:wrap}
+.ticketOffice{min-height:100vh;background:radial-gradient(ellipse at 50% -12%,#354765 0,#18263e 34%,#0b1322 72%,#070b15 100%);color:#f7f3e9;padding:0 26px 30px;font-family:"Vazirmatn","DM Sans",sans-serif}
+.ticketOfficeTop{height:76px;max-width:1180px;margin:auto;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e9c98724}
+.ticketOfficeBrand{display:flex;align-items:center;gap:10px;letter-spacing:.16em}.ticketOfficeBrand>span{width:35px;height:35px;border:1px solid #e9c98766;border-radius:12px;display:grid;place-items:center;color:#e9c987;font-size:19px}.ticketOfficeBrand small{font-size:9px;color:#e9c987;letter-spacing:.2em}
+.ticketOfficeTop>div{display:flex;gap:22px;align-items:center}.ticketOfficeTop>div a{font-size:12px;color:#c5d0df;display:flex;align-items:center;gap:7px}
+.ticketOfficeHero{max-width:1180px;margin:36px auto 42px;position:relative;overflow:hidden;padding:54px 48px;border:1px solid #e9c98745;border-radius:28px;background:linear-gradient(110deg,#283b5aee,#18263dee 58%,#111b2d);box-shadow:0 28px 80px #0005}
+.ticketOfficeHeroGlow{position:absolute;width:380px;height:380px;left:-50px;top:-210px;border-radius:50%;background:#e9c98718;filter:blur(20px)}
+.ticketOfficeHero>span,.ticketSectionHeading>div>span{font-size:10px;letter-spacing:.23em;color:#e9c987}.ticketOfficeHero h1{font-size:clamp(34px,5vw,56px);margin:12px 0}.ticketOfficeHero p{color:#c0ccdc;line-height:1.9;margin:0}
+.ticketOfficeHeroMeta{display:flex;flex-wrap:wrap;gap:20px;margin-top:28px}.ticketOfficeHeroMeta span{display:flex;align-items:center;gap:8px;color:#e6d5b3;font-size:12px}
+.ticketOfficeNotice{max-width:1180px;margin:-20px auto 28px;padding:13px 16px;border:1px solid #f0a2a244;border-radius:12px;background:#a52b2b18;color:#ffd2d2;font-size:13px}
+.ticketScreenings{max-width:1180px;margin:0 auto}.ticketSectionHeading{display:flex;align-items:end;justify-content:space-between;margin-bottom:20px}.ticketSectionHeading h2{font-size:29px;margin:7px 0 0}.ticketSectionHeading>small{font-size:10px;letter-spacing:.16em;color:#aab7ca}
+.ticketScreeningGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.ticketScreeningCard{padding:24px;border:1px solid #d9b97930;border-radius:22px;background:linear-gradient(145deg,#192943ee,#0d1728f5);box-shadow:0 18px 55px #0003;position:relative;overflow:hidden}
+.ticketScreeningCard:after{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#e9c98788,transparent)}
+.ticketCardTop{display:flex;align-items:center;justify-content:space-between}.ticketCardIcon{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:#e9c987;border:1px solid #e9c98744;background:#e9c98712}
+.ticketLive,.ticketUpcoming{font-size:10px;padding:6px 10px;border-radius:30px;background:#e9c98718;color:#e9c987}.ticketLive{background:#a52b2b28;color:#ffaaaa}
+.ticketScreeningCard h3{font-size:24px;margin:18px 0 10px}.ticketCardDate{display:flex;align-items:center;gap:8px;color:#b9c6d8;font-size:12px}
+.ticketCardCapacity{margin:23px 0 18px}.ticketCardCapacity>div:first-child{display:flex;justify-content:space-between;font-size:11px;color:#aab7ca;margin-bottom:9px}.ticketCardCapacity b{color:#f2e4c4}.ticketCapacityTrack{height:6px;border-radius:20px;background:#ffffff12;overflow:hidden}.ticketCapacityTrack i{height:100%;display:block;background:linear-gradient(90deg,#c79d58,#f3dda9);border-radius:20px}
+.ticketCardBottom{border-top:1px solid #ffffff12;padding-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px}.ticketCardBottom>div{display:grid;gap:4px}.ticketCardBottom small{font-size:10px;color:#aab7ca}.ticketCardBottom>div>b{color:#f0d7a4;font-size:15px}.ticketCardBottom>button,.ticketShowOwned{border:1px solid #e9c98788;background:linear-gradient(135deg,#f3dda9,#c79d58);color:#142039;border-radius:11px;padding:11px 15px;font-size:12px;font-weight:800}.ticketCardBottom>button:disabled{opacity:.45;cursor:not-allowed}
+.ticketOwned{display:flex;align-items:center;gap:6px;color:#a8e0b7;font-size:12px}.ticketShowOwned{margin-top:14px;width:100%;background:#ffffff08;color:#e9c987;border-color:#e9c98744}
+.ticketPaymentNote{display:block;color:#ffcf9c;margin-top:10px}.ticketEmpty{min-height:230px;border:1px dashed #d9b97955;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#aab7ca;text-align:center}.ticketEmpty b{color:#f5ead5}
+.ticketIssuedWrap{max-width:860px;margin:-12px auto 48px}.ticketIssuedHeading{display:flex;align-items:center;gap:9px;color:#b5e5c1;font-weight:700;margin-bottom:14px}
+.cinemaTicket{display:grid;grid-template-columns:1fr 190px;min-height:240px;border-radius:20px;overflow:hidden;background:linear-gradient(115deg,#f3e4bf,#d8bb80);color:#18243a;box-shadow:0 22px 65px #0006;position:relative}
+.cinemaTicketMain{padding:25px 30px;position:relative}.cinemaTicketTop{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.15em}.cinemaTicketTop span{border:1px solid #25334b88;padding:6px 10px;border-radius:20px;font-size:9px}
+.cinemaTicketTitle{font-size:clamp(22px,3vw,32px);font-weight:900;margin:22px 0 17px}.cinemaTicketDetails{display:flex;gap:42px}.cinemaTicketDetails>div,.cinemaTicketCode{display:grid;gap:5px}.cinemaTicketDetails small,.cinemaTicketCode small{font-size:8px;letter-spacing:.16em;color:#59647a}.cinemaTicketDetails b{font-size:12px}
+.cinemaTicketCode{margin-top:20px}.cinemaTicketCode strong{font-family:"DM Sans",monospace;font-size:22px;letter-spacing:.2em;color:#17233b}
+.cinemaTicketStub{border-left:2px dashed #25334b66;position:relative;padding:22px 15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;background:#e8d3a6}
+.cinemaTicketStub:before,.cinemaTicketStub:after{content:"";position:absolute;left:-11px;width:20px;height:20px;border-radius:50%;background:#101a2b}.cinemaTicketStub:before{top:-10px}.cinemaTicketStub:after{bottom:-10px}
+.ticketStubMark{font-size:28px;color:#9e783a}.cinemaTicketStub>b{letter-spacing:.2em;font-size:14px}.cinemaTicketStub>span{font-size:8px;line-height:1.6;letter-spacing:.2em;color:#59647a}
+.ticketStubBarcode{width:100px;height:36px;background:repeating-linear-gradient(90deg,#18243a 0 2px,transparent 2px 4px,#18243a 4px 5px,transparent 5px 8px);opacity:.75}.cinemaTicketStub>small{font-size:8px;letter-spacing:.1em}
+.ticketIssuedActions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}.ticketIssuedActions a{background:#ffffff0b;border:1px solid #e9c98755;color:#f1dba9}
+.ticketOfficeFooter{max-width:1180px;margin:55px auto 0;padding-top:22px;border-top:1px solid #e9c98722;text-align:center;color:#8796ad;font-size:9px;letter-spacing:.22em}
+@media(max-width:700px){.ticketOffice{padding:0 15px 24px}.ticketOfficeTop{height:66px}.ticketOfficeTop>div{gap:12px}.ticketOfficeTop>div a{font-size:10px}.ticketOfficeHero{padding:35px 22px;margin:24px auto 32px}.ticketOfficeHeroMeta{gap:12px;flex-direction:column}.ticketScreeningGrid{grid-template-columns:1fr}.ticketScreeningCard{padding:20px}.ticketSectionHeading h2{font-size:24px}.cinemaTicket{grid-template-columns:1fr 110px}.cinemaTicketMain{padding:19px 16px}.cinemaTicketStub{padding:15px 8px}.cinemaTicketDetails{gap:18px;flex-wrap:wrap}.cinemaTicketCode strong{font-size:17px;letter-spacing:.1em}.ticketIssuedActions{flex-wrap:wrap}.ticketEntryGate{padding:30px 16px;min-height:400px}.ticketEntryGate form{flex-direction:column}.watchNoSeek{flex-basis:100%;text-align:center}}
