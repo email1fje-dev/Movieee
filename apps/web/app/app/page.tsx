@@ -3,7 +3,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
-import { CalendarClock, Check, Clock3, Film, Languages, LogOut, MessageCircle, Pause, Play, Send, Settings2, Volume2, VolumeX } from "lucide-react";
+import { CalendarClock, Check, Clock3, Film, Languages, LogOut, MessageCircle, Pause, Play, Send, Settings2, Volume2, VolumeX, Maximize2, Expand, Ticket } from "lucide-react";
 
 type Screening = { id:string; movie_id:string|null; movie_title:string; starts_at:string; ends_at:string|null; status:string; announcement:string; cinema_slug:string };
 type WatchState = { screening_id:string; media_time_seconds:number; is_playing:boolean; updated_at:string; updated_by:string|null };
@@ -18,6 +18,7 @@ export default function WatchTogetherPage(){
   const router=useRouter();
   const videoRef=useRef<HTMLVideoElement>(null);
   const autoStartedRef=useRef("");
+  const programmaticSeekRef=useRef(false);
   const chatEndRef=useRef<HTMLDivElement>(null);
   const [userId,setUserId]=useState("");
   const [email,setEmail]=useState("");
@@ -28,6 +29,10 @@ export default function WatchTogetherPage(){
   const [selected,setSelected]=useState("");
   const [videoUrl,setVideoUrl]=useState("");
   const [watch,setWatch]=useState<WatchState|null>(null);
+  const [ticketAccessFor,setTicketAccessFor]=useState("");
+  const [ticketCode,setTicketCode]=useState("");
+  const [ticketError,setTicketError]=useState("");
+  const [expanded,setExpanded]=useState(false);
   const [messages,setMessages]=useState<ChatMessage[]>([]);
   const [message,setMessage]=useState("");
   const [notice,setNotice]=useState("");
@@ -83,7 +88,7 @@ export default function WatchTogetherPage(){
   useEffect(()=>{const id=window.setInterval(()=>setNow(Date.now()),500);return()=>window.clearInterval(id)},[]);
 
   useEffect(()=>{
-    if(!supabase||!selected)return;
+    if(!supabase||!selected||ticketAccessFor!==selected)return;
     let active=true;
     setVideoUrl("");setWatch(null);setMessages([]);setNeedsTap(false);
     const load=async()=>{
@@ -117,14 +122,14 @@ export default function WatchTogetherPage(){
       .on("postgres_changes",{event:"UPDATE",schema:"public",table:"screenings",filter:"id=eq."+selected},()=>void loadScreenings())
       .subscribe();
     return()=>{active=false;void supabase!.removeChannel(channel);void supabase!.removeChannel(screeningChannel)};
-  },[selected,loadScreenings]);
+  },[selected,loadScreenings,ticketAccessFor]);
 
   useEffect(()=>{
     const v=videoRef.current;
     if(!v||!videoUrl)return;
     const target=Math.max(0,watchPosition);
     if(Number.isFinite(v.duration)&&v.duration>0&&Math.abs(v.currentTime-target)>1.8){
-      try{v.currentTime=Math.min(target,Math.max(0,v.duration-0.25))}catch{}
+      try{programmaticSeekRef.current=true;v.currentTime=Math.min(target,Math.max(0,v.duration-0.25))}catch{}
     }
     if(watchIsPlaying){
       void v.play().then(()=>setNeedsTap(false)).catch(()=>setNeedsTap(true));
@@ -153,13 +158,6 @@ export default function WatchTogetherPage(){
     await publishState(next,at);
   }
 
-  async function seekTo(value:number){
-    const v=videoRef.current;if(v)v.currentTime=value;
-    setLocalTime(value);
-  }
-  async function commitSeek(){
-    const v=videoRef.current;if(v&&isAdmin)await publishState(!!watch?.is_playing,v.currentTime);
-  }
 
   useEffect(()=>{
     if(!supabase||!isAdmin||!current||current.status!=="scheduled"||remaining>0||autoStartedRef.current===current.id)return;
@@ -172,6 +170,23 @@ export default function WatchTogetherPage(){
       if(stateError)setNotice(stateError.message);else setWatch(payload as WatchState);
     })();
   },[current?.id,current?.status,remaining,isAdmin,userId]);
+
+  async function enterWithTicket(){
+    if(!supabase||!selected||!ticketCode.trim())return;
+    setTicketError("");
+    const {data,error}=await supabase.rpc("enter_screening_with_ticket",{p_screening_id:selected,p_ticket_code:ticketCode.trim()});
+    if(error){setTicketError(error.message);return;}
+    if(data!==true){setTicketError(fa?"کد بلیت معتبر نیست یا برای این اکران صادر نشده.":"That ticket code is invalid for this screening.");return;}
+    setTicketAccessFor(selected);setTicketCode("");setTicketError("");
+  }
+
+  async function toggleExpanded(){setExpanded(v=>!v)}
+  async function toggleFullscreen(){
+    const target=videoRef.current?.parentElement;
+    if(!target)return;
+    try{if(document.fullscreenElement)await document.exitFullscreen();else await target.requestFullscreen();}
+    catch{setNotice(fa?"مرورگر اجازهٔ تمام‌صفحه نداد.":"Fullscreen is not available in this browser.");}
+  }
 
   async function sendMessage(e:FormEvent){
     e.preventDefault();
@@ -190,7 +205,7 @@ export default function WatchTogetherPage(){
   return <main className="watchApp" dir={fa?"rtl":"ltr"}>
     <header className="watchTopbar">
       <a className="watchBrand" href="/"><span>✦</span> CHERA <small>WATCH TOGETHER</small></a>
-      <div className="watchTopActions"><span className="watchEmail">{email}</span><a className="watchAdminLink" href="/community">{fa?"کامیونیتی":"Community"}</a>{isAdmin&&<a className="watchAdminLink" href="/admin">{fa?"پنل مدیریت":"Admin panel"}</a>}<button className="watchIconBtn" onClick={()=>setLang(fa?"en":"fa")} aria-label="Change language"><Languages size={17}/></button><button className="watchIconBtn" onClick={()=>void signOut()} aria-label="Sign out"><LogOut size={17}/></button></div>
+      <div className="watchTopActions"><span className="watchEmail">{email}</span><a className="watchAdminLink" href="/community">{fa?"کامیونیتی":"Community"}</a><a className="watchAdminLink" href="/tickets"><Ticket size={14}/>{fa?"باجه بلیت":"Ticket booth"}</a>{isAdmin&&<a className="watchAdminLink" href="/admin">{fa?"پنل مدیریت":"Admin panel"}</a>}<button className="watchIconBtn" onClick={()=>setLang(fa?"en":"fa")} aria-label="Change language"><Languages size={17}/></button><button className="watchIconBtn" onClick={()=>void signOut()} aria-label="Sign out"><LogOut size={17}/></button></div>
     </header>
 
     <section className="watchIntro">
@@ -200,22 +215,23 @@ export default function WatchTogetherPage(){
 
     {screenings.length>1&&<div className="watchScreeningPicker"><CalendarClock size={17}/><select value={selected} onChange={e=>setSelected(e.target.value)}>{screenings.map(s=><option key={s.id} value={s.id}>{s.movie_title} · {new Date(s.starts_at).toLocaleString()}</option>)}</select></div>}
 
-    {current?<section className="watchLayout">
+    {current&&ticketAccessFor!==selected?<section className="ticketEntryGate"><div className="ticketGateIcon"><Ticket size={28}/></div><span className="watchEyebrow">{fa?"ورود به سالن اکران":"SCREENING ADMISSION"}</span><h2>{fa?"بلیتت رو آماده کن":"Your ticket, please"}</h2><p>{fa?"برای ورود به سالن، کد اختصاصی روی بلیت همین اکران رو وارد کن.":"Enter the unique code printed on your ticket for this screening."}</p><form onSubmit={e=>{e.preventDefault();void enterWithTicket()}}><input value={ticketCode} onChange={e=>setTicketCode(e.target.value.toUpperCase())} placeholder={fa?"کد ۱۲ رقمی بلیت":"12-character ticket code"} maxLength={12} autoComplete="off"/><button disabled={ticketCode.trim().length<8}><Ticket size={16}/>{fa?"بررسی و ورود":"Verify & enter"}</button></form>{ticketError&&<p className="ticketError">{ticketError}</p>}<a href={"/tickets?screening="+selected}>{fa?"هنوز بلیت نداری؟ برو باجه بلیت‌فروشی":"Need a ticket? Visit the ticket booth"}</a></section>:current?<section className="watchLayout">
       <div className="watchMainColumn">
         <div className="watchMovieHeading"><div><span className="watchEyebrow">{current.status==="live"?(fa?"اکران زنده":"NOW SHOWING"):(fa?"اکران بعدی":"UP NEXT")}</span><h2>{current.movie_title}</h2></div><span className={"watchStatus "+(isLive?"live":"")}>{isLive?(fa?"پخش زنده":"LIVE"):(fa?"به‌زودی":"UPCOMING")}</span></div>
-        <div className="watchPlayerShell">
-          {videoUrl?<video ref={videoRef} className="watchVideo" src={videoUrl} playsInline preload="metadata" muted={muted} onLoadedMetadata={e=>{setDuration(e.currentTarget.duration||0);setLocalTime(e.currentTarget.currentTime)}} onTimeUpdate={e=>setLocalTime(e.currentTarget.currentTime)} onEnded={e=>{if(isAdmin)void publishState(false,e.currentTarget.currentTime)}}/>:<div className="watchPlayerPlaceholder"><Film size={42}/><strong>{isUpcoming?(fa?"فیلم برای شروع زمان‌بندی شده":"The film is scheduled"):(fa?"ویدئویی برای این اکران پیدا نشد":"No movie file is available for this screening")}</strong><span>{isUpcoming?(fa?"با رسیدن تایمر، اکران شروع می‌شود.":"The room opens when the countdown ends."):(fa?"ادمین باید فیلم را آپلود کند و اکران را فعال کند.":"An admin needs to upload a film and activate this screening.")}</span></div>}
+        <div className={"watchPlayerShell "+(expanded?"expanded":"")}>
+          {videoUrl?<video ref={videoRef} className="watchVideo" src={videoUrl} playsInline preload="metadata" muted={muted} onLoadedMetadata={e=>{setDuration(e.currentTarget.duration||0);const target=Math.max(0,watchPosition);programmaticSeekRef.current=true;e.currentTarget.currentTime=target;setLocalTime(target)}} onTimeUpdate={e=>setLocalTime(e.currentTarget.currentTime)} onSeeking={e=>{if(!programmaticSeekRef.current){programmaticSeekRef.current=true;e.currentTarget.currentTime=Math.max(0,watchPosition);}}} onSeeked={()=>{programmaticSeekRef.current=false}} onEnded={e=>{if(isAdmin)void publishState(false,e.currentTarget.currentTime)}}/>:<div className="watchPlayerPlaceholder"><Film size={42}/><strong>{isUpcoming?(fa?"فیلم برای شروع زمان‌بندی شده":"The film is scheduled"):(fa?"ویدئویی برای این اکران پیدا نشد":"No movie file is available for this screening")}</strong><span>{isUpcoming?(fa?"با رسیدن تایمر، اکران شروع می‌شود.":"The room opens when the countdown ends."):(fa?"ادمین باید فیلم را آپلود کند و اکران را فعال کند.":"An admin needs to upload a film and activate this screening.")}</span></div>}
           {isUpcoming&&<div className="watchCountdownOverlay"><span>{fa?"شروع اکران در":"PREMIERE STARTS IN"}</span><strong>{fmt(remaining/1000)}</strong><small>{current.announcement|| (fa?"همه در همین اتاق منتظر شروع فیلم باشید.":"Stay in this room for the premiere.")}</small></div>}
           {needsTap&&<button className="watchTapToSync" onClick={()=>{const v=videoRef.current;if(v)void v.play().then(()=>setNeedsTap(false)).catch(()=>setNotice(fa?"برای پخش، یک بار روی دکمهٔ پخش بزن.":"Tap play to enable playback."))}}>{fa?"برای هماهنگ‌شدن ضربه بزن":"Tap to sync playback"}</button>}
         </div>
         <div className="watchControls">
           <button className="watchPlayBtn" disabled={!videoUrl||isUpcoming||(!isAdmin&&!watchIsPlaying)} onClick={()=>void togglePlayback()}>{watchIsPlaying?<Pause size={18}/>:<Play size={18}/>}</button>
-          <span className="watchTime">{fmt(localTime)} / {fmt(duration)}</span>
-          <input className="watchSeek" type="range" min="0" max={duration||1} step="0.1" value={Math.min(localTime,duration||1)} disabled={!videoUrl||!isAdmin} onChange={e=>void seekTo(Number(e.target.value))} onPointerUp={()=>void commitSeek()} onTouchEnd={()=>void commitSeek()} onKeyUp={()=>void commitSeek()}/>
+          <span className="watchTime">{fmt(localTime)} / {fmt(duration)}</span><span className="watchNoSeek">{fa?"جلو و عقب‌بردن غیرفعال است":"Seeking is disabled"}</span>
+          <button className="watchIconBtn" onClick={()=>void toggleExpanded()} aria-label="Expand player"><Expand size={18}/></button>
+          <button className="watchIconBtn" onClick={()=>void toggleFullscreen()} aria-label="Fullscreen"><Maximize2 size={18}/></button>
           <button className="watchIconBtn" onClick={()=>setMuted(v=>!v)} aria-label="Toggle mute">{muted?<VolumeX size={18}/>:<Volume2 size={18}/>}</button>
           {isAdmin&&<button className="watchIconBtn" onClick={()=>setShowSettings(v=>!v)} aria-label="Admin controls"><Settings2 size={18}/></button>}
         </div>
-        {showSettings&&isAdmin&&<div className="watchAdminControls"><span>{fa?"کنترل پخش فقط برای ادمین":"Playback controls are admin-only"}</span><button className="watchSmallBtn" onClick={()=>void publishState(false,0)}>{fa?"از ابتدا":"Restart"}</button><button className="watchSmallBtn" onClick={()=>void loadScreenings()}>{fa?"به‌روزرسانی":"Refresh room"}</button></div>}
+        {showSettings&&isAdmin&&<div className="watchAdminControls"><span>{fa?"کنترل پخش فقط برای ادمین":"Playback controls are admin-only"}</span><button className="watchSmallBtn" onClick={()=>void loadScreenings()}>{fa?"به‌روزرسانی":"Refresh room"}</button></div>}
         <div className="watchSyncNote"><Check size={15}/>{fa?"وضعیت پخش برای همه از یک ساعت مشترک هماهنگ می‌شود.":"Playback position is synchronized from one shared room clock."}</div>
       </div>
 
