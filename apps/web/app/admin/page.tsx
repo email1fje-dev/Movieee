@@ -18,7 +18,7 @@ export default function Admin() {
   const [duration, setDuration] = useState("120");
   const [ticketCapacity, setTicketCapacity] = useState("40");
   const [notice, setNotice] = useState("");
-  const [movieFile, setMovieFile] = useState<File | null>(null);
+  const [movieFile, setMovieFile] = useState<File | null>(null);\n  const [movieUrl, setMovieUrl] = useState("");\n  const [importing, setImporting] = useState(false);
   const [posterFile, setPosterFile] = useState<File | null>(null);
   const [movieDuration, setMovieDuration] = useState("120");
   const [selectedMovieId, setSelectedMovieId] = useState("");
@@ -137,6 +137,41 @@ export default function Admin() {
     window.setTimeout(() => setUploadProgress(null), 1800);
   }
 
+  async function importMovieFromUrl() {
+    setUploadMsg("");
+    const user = await owner();
+    if (!user || !supabase) return;
+    if (!title.trim() || !movieUrl.trim()) { setUploadMsg("Enter the movie title and a direct video URL."); return; }
+    setImporting(true);
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) throw new Error("Please sign in again.");
+      const response = await fetch("/api/admin/import-movie", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ url: movieUrl.trim(), fileName: movieUrl.trim().split(/[?#]/)[0].split("/").pop() || "movie.mp4" })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Movie import failed.");
+      let posterPath: string | null = null;
+      if (posterFile) {
+        posterPath = user.id + "/" + crypto.randomUUID() + "-" + posterFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const { error } = await supabase.storage.from("movie-posters").upload(posterPath, posterFile, { contentType: posterFile.type, upsert: false });
+        if (error) throw new Error("Video imported, but poster upload failed: " + error.message);
+      }
+      const { error } = await supabase.from("movies").insert({ title: title.trim(), duration_minutes: Number(movieDuration) || null, media_path: result.mediaPath, poster_path: posterPath, uploaded_by: user.id });
+      if (error) throw new Error("Video imported, but adding it to the library failed: " + error.message);
+      setUploadMsg("Movie imported from the link and added to your library.");
+      setTitle(""); setMovieUrl(""); setPosterFile(null);
+      await refresh();
+    } catch (error) {
+      setUploadMsg(error instanceof Error ? error.message : "Movie import failed.");
+    } finally {
+      setImporting(false);
+    }
+  }
+
   async function saveScreening() {
     setMsg("");
     const user = await owner();
@@ -234,6 +269,10 @@ export default function Admin() {
               <label>Movie title<input className="adminStudioField" value={title} onChange={e=>setTitle(e.target.value)} placeholder="Enter movie title"/></label>
               <label>Duration · minutes<input className="adminStudioField" type="number" min="1" value={movieDuration} onChange={e=>setMovieDuration(e.target.value)}/></label>
               <label>Video file · choose from Files<input className="adminStudioField adminStudioFile" type="file" accept="*/*" onChange={e=>setMovieFile(e.target.files?.[0]??null)}/>{movieFile&&<small className="adminStudioFileName">Selected: {movieFile.name} · {(movieFile.size/1024/1024).toFixed(1)} MB</small>}</label>
+              <div className="adminStudioImportDivider"><span>OR IMPORT FROM A LINK</span></div>
+              <label>Direct video URL · public HTTPS link<input className="adminStudioField" type="url" value={movieUrl} onChange={e=>setMovieUrl(e.target.value)} placeholder="https://example.com/movie.mp4"/></label>
+              <p className="adminStudioImportHint">CHERA's server downloads the video. Use only a direct link to a file you own or have permission to store and stream.</p>
+              <button className="adminStudioPrimary adminStudioFull" onClick={()=>void importMovieFromUrl()} disabled={!title.trim()||!movieUrl.trim()||importing||!!busyId}><HardDrive size={15}/>{importing?"Importing on CHERA server…":"Import video from link"}</button>
               <label>Poster artwork · optional<input className="adminStudioField adminStudioFile" type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>setPosterFile(e.target.files?.[0]??null)}/></label>
               <button className="adminStudioPrimary adminStudioFull" onClick={()=>void uploadMovie()} disabled={!title.trim()||!movieFile||!!busyId}><Upload size={15}/>Upload to library</button>
               {uploadProgress!==null&&<div className="adminStudioUploadProgress" role="status" aria-live="polite"><div className="adminStudioUploadProgressTop"><span>{uploadProgress===100?"Upload complete":"Uploading video…"}</span><b>{uploadProgress}%</b></div><div className="adminStudioUploadTrack"><span style={{width:`${uploadProgress}%`}}/></div></div>}{uploadMsg&&<p className="adminStudioFeedback">{uploadMsg}</p>}
