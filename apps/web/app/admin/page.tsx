@@ -144,6 +144,13 @@ export default function Admin() {
 
   async function setScreeningStatus(id: string,status:"live"|"completed") {
     if (!supabase || busyId) return;
+    if(status==="live"){
+      const {data}=await supabase.from("screenings").select("starts_at").eq("id",id).maybeSingle();
+      if(data?.starts_at&&new Date(data.starts_at).getTime()>Date.now()){
+        setMsg("Premieres are locked until their scheduled start time.");
+        return;
+      }
+    }
     setBusyId(id);
     const { error } = await supabase.from("screenings").update({ status }).eq("id", id);
     setMsg(error ? error.message : status === "live" ? "The screening is live. Ticket holders can watch." : "Screening completed.");
@@ -216,7 +223,7 @@ export default function Admin() {
         </section>
         <section className="adminStudioSection" id="premiere-timeline">
           <div className="adminStudioSectionHeading"><div><span className="adminStudioEyebrow">WHAT'S ON</span><h2>Premiere timeline</h2><p>Keep an eye on every upcoming screening.</p></div><span className="adminStudioCount">{screenings.length} EVENTS</span></div>
-          <div className="adminStudioPanel">{loading?<p className="adminStudioEmpty">Loading your schedule…</p>:<div className="adminStudioRows">{screenings.map(s=><div className="adminStudioRow" key={s.id}><div className="adminStudioRowIcon"><Film size={18}/></div><div className="adminStudioRowInfo"><b>{s.movie_title}</b><span>{new Date(s.starts_at).toLocaleString()} · {s.cinema_slug.replaceAll("-"," ")}</span></div><span className={"adminStudioStatus "+s.status}>{s.status}</span><div className="adminStudioRowActions">{s.status==="scheduled"&&<><button disabled={busyId===s.id} onClick={()=>void setScreeningStatus(s.id,"live")}><Radio size={13}/>Go live</button><button disabled={busyId===s.id} onClick={()=>void cancelScreening(s.id)}><XCircle size={13}/>Cancel</button></>}{s.status==="live"&&<button disabled={busyId===s.id} onClick={()=>void setScreeningStatus(s.id,"completed")}><CheckCircle2 size={13}/>Finish</button>}</div></div>)}{screenings.length===0&&<p className="adminStudioEmpty">No premieres yet. Schedule your first one above.</p>}</div>}</div>
+          <div className="adminStudioPanel">{loading?<p className="adminStudioEmpty">Loading your schedule…</p>:<div className="adminStudioRows">{screenings.map(s=><div className="adminStudioRow" key={s.id}><div className="adminStudioRowIcon"><Film size={18}/></div><div className="adminStudioRowInfo"><b>{s.movie_title}</b><span>{new Date(s.starts_at).toLocaleString()} · {s.cinema_slug.replaceAll("-"," ")}</span></div><span className={"adminStudioStatus "+s.status}>{s.status}</span><div className="adminStudioRowActions">{s.status==="scheduled"&&<button disabled={busyId===s.id} onClick={()=>void cancelScreening(s.id)}><XCircle size={13}/>Cancel</button>}{s.status==="live"&&<button disabled={busyId===s.id} onClick={()=>void setScreeningStatus(s.id,"completed")}><CheckCircle2 size={13}/>Finish</button>}</div></div>)}{screenings.length===0&&<p className="adminStudioEmpty">No premieres yet. Schedule your first one above.</p>}</div>}</div>
         </section>
         <section className="adminStudioSection" id="announcements">
           <div className="adminStudioSectionHeading"><div><span className="adminStudioEyebrow">STAY CONNECTED</span><h2>Announcements</h2><p>Keep your community in the loop.</p></div></div>
