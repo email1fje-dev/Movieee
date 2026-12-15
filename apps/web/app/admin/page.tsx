@@ -169,12 +169,12 @@ export default function Admin() {
   const upcomingCount = screenings.filter((s) => s.status === "scheduled").length;
 
 
-  if(!authorized&&loading)return <main className="communityLoading" dir="ltr"><div className="communityLoadingBackdrop"><i/><i/><i/></div><section className="communityLoadingCard"><div className="communityLoadingBrand"><span>✦</span><b>CHERA</b><span className="christmasEdition">Christmas Edition</span><small>STUDIO</small></div><div className="communityLoadingOrb"><div className="communityLoadingRing"/><div className="communityLoadingCore"><span>✦</span></div><i/><i/><i/></div><div className="communityLoadingCopy"><span className="communityLoadingEyebrow">CHERA · SECURE WORKSPACE</span><h1>Preparing your studio</h1><p>Verifying administrator access and loading your workspace…</p></div><div className="communityLoadingProgress"><span/><span/><span/></div><small className="communityLoadingFoot">AUTHORIZED ACCESS ONLY</small></section></main>;
+  if(!authorized&&loading)return <main className="communityLoading" dir="ltr"><div className="communityLoadingBackdrop"><i/><i/><i/></div><section className="communityLoadingCard"><div className="communityLoadingBrand"><span>✦</span><b>CHERA</b><small>STUDIO</small></div><div className="communityLoadingOrb"><div className="communityLoadingRing"/><div className="communityLoadingCore"><span>✦</span></div><i/><i/><i/></div><div className="communityLoadingCopy"><span className="communityLoadingEyebrow">CHERA · SECURE WORKSPACE</span><h1>Preparing your studio</h1><p>Verifying administrator access and loading your workspace…</p></div><div className="communityLoadingProgress"><span/><span/><span/></div><small className="communityLoadingFoot">AUTHORIZED ACCESS ONLY</small></section></main>;
   if(!authorized)return <main className="adminStudio" dir="ltr"><section className="adminStudioNotice" role="status">{msg||"This area is restricted to CHERA administrators."}</section></main>;
 
   return <main className="adminStudio" dir="ltr">
     <header className="adminStudioTop">
-      <a className="adminStudioBrand" href="/"><span>✦</span><b>CHERA</b><span className="christmasEdition">Christmas Edition</span><small>STUDIO</small></a>
+      <a className="adminStudioBrand" href="/"><span>✦</span><b>CHERA</b><small>STUDIO</small></a>
       <div className="adminStudioTopRight"><span className="adminStudioSecure"><i/>OWNER WORKSPACE</span><a href="/admin/submissions"><Film size={15}/> Movie submissions</a><a href="/app">Watch room <ArrowUpRight size={15}/></a><button onClick={()=>void refresh()} disabled={loading} aria-label="Refresh dashboard"><RefreshCw size={16}/></button></div>
     </header>
     <div className="adminStudioLayout">
