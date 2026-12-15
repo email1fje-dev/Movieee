@@ -151,10 +151,12 @@ remove all manual control and old start effect
 
   async function finishPlayback(){
     if(!current||completedScreeningId===current.id)return;
-    setCompletedScreeningId(current.id);
-    setScreenings(old=>old.filter(s=>s.id!==current.id));
-    const {error}=await supabase!.rpc("finish_screening_from_playback",{p_screening_id:current.id});
-    if(error)setNotice(error.message);
+    const finishedId=current.id;
+    const {data,error}=await supabase!.rpc("finish_screening_from_playback",{p_screening_id:finishedId});
+    if(error){setNotice(error.message);return;}
+    if(data!==true){setNotice(fa?"پخش ویدئو پیش از پایان زمان رسمی اکران متوقف شد.":"Playback ended before the scheduled screening end.");return;}
+    setCompletedScreeningId(finishedId);
+    setScreenings(old=>old.filter(s=>s.id!==finishedId));
   }
 
   async function toggleExpanded(){setExpanded(v=>!v)}
