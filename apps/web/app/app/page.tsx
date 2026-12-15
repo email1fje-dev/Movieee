@@ -54,7 +54,8 @@ export default function WatchTogetherPage(){
     if(!supabase)return;
     const {data,error}=await supabase.from("screenings").select("id,movie_id,movie_title,starts_at,ends_at,status,announcement,cinema_slug").in("status",["scheduled","live"]).order("starts_at",{ascending:true});
     if(error){setNotice(error.message);return;}
-    const rows=(data??[]) as Screening[];
+    const nowTime=Date.now();
+    const rows=((data??[]) as Screening[]).filter(s=>!s.ends_at||new Date(s.ends_at).getTime()>nowTime);
     setScreenings(rows);
     setSelected(old=>rows.some(s=>s.id===old)?old:(rows.find(s=>s.status==="live")??rows[0])?.id??"");
   },[]);
@@ -78,7 +79,14 @@ export default function WatchTogetherPage(){
     return()=>{active=false;subscription.unsubscribe()};
   },[router,loadScreenings]);
 
-  useEffect(()=>{const id=window.setInterval(()=>setNow(Date.now()),200);return()=>window.clearInterval(id)},[]);
+  useEffect(()=>{const id=window.setInterval(()=>setNow(Date.now()),500);return()=>window.clearInterval(id)},[]);
+
+  useEffect(()=>{
+    const expired=screenings.filter(s=>s.ends_at&&new Date(s.ends_at).getTime()<=now);
+    if(!expired.length)return;
+    if(expired.some(s=>s.id===selected))setCompletedScreeningId(selected);
+    setScreenings(old=>old.filter(s=>!s.ends_at||new Date(s.ends_at).getTime()>now));
+  },[now,screenings,selected]);
 
   useEffect(()=>{
     if(!supabase)return;
@@ -86,7 +94,7 @@ export default function WatchTogetherPage(){
       .on("postgres_changes",{event:"*",schema:"public",table:"screenings"},payload=>{
         const row=(payload.new&&Object.keys(payload.new).length?payload.new:payload.old) as Screening;
         if(payload.eventType==="DELETE"){setScreenings(old=>old.filter(s=>s.id!==row.id));return;}
-        if(row.status==="completed"||row.status==="cancelled"){
+        if(row.status==="completed"||row.status==="cancelled"||(row.ends_at&&new Date(row.ends_at).getTime()<=Date.now())){
           if(row.id===selected&&row.status==="completed")setCompletedScreeningId(row.id);
           setScreenings(old=>old.filter(s=>s.id!==row.id));
         }else setScreenings(old=>old.some(s=>s.id===row.id)?old.map(s=>s.id===row.id?row:s):[...old,row].sort((a,b)=>new Date(a.starts_at).getTime()-new Date(b.starts_at).getTime()));
@@ -184,7 +192,7 @@ export default function WatchTogetherPage(){
 
   async function signOut(){await supabase?.auth.signOut();router.replace("/login")}
 
-  if(checking)return <main className="watchLoading">CHERA · {fa?"در حال آماده‌سازی اتاق تماشا…":"Preparing your watch room…"}</main>;
+  if(checking)return <main className="communityLoading" dir={fa?"rtl":"ltr"}><div className="communityLoadingBackdrop"><i/><i/><i/></div><section className="communityLoadingCard"><div className="communityLoadingBrand"><span>✦</span><b>CHERA</b><small>CINEMA</small></div><div className="communityLoadingOrb"><div className="communityLoadingRing"/><div className="communityLoadingCore"><span>✦</span></div><i/><i/><i/></div><div className="communityLoadingCopy"><span className="communityLoadingEyebrow">CHERA · WATCH TOGETHER</span><h1>{fa?"داریم سالن رو برات آماده می‌کنیم":"Preparing your cinema"}</h1><p>{fa?"اتصال به سالن سینما و همگام‌سازی اکران…":"Connecting to the cinema and synchronizing the screening…"}</p></div><div className="communityLoadingProgress"><span/><span/><span/></div><small className="communityLoadingFoot">{fa?"لحظه‌ای صبر کن":"JUST A MOMENT"}</small></section></main>;
 
   return <main className="watchApp" dir={fa?"rtl":"ltr"}>
     <header className="watchTopbar">
