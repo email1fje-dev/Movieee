@@ -3,9 +3,10 @@ import { isIP } from "node:net";
 import { createClient } from "@supabase/supabase-js";
 
 export const runtime = "nodejs";
-export const maxDuration = 300;
+export const maxDuration = 60;
 
 const MAX_BYTES = 2 * 1024 * 1024 * 1024;
+const CHUNK_BYTES = 6 * 1024 * 1024;
 const VIDEO_TYPES = new Set(["video/mp4", "video/webm", "video/quicktime", "video/x-matroska", "video/matroska", "video/mpeg", "video/ogg"]);
 
 function isPublicAddress(address: string) {
@@ -37,84 +38,190 @@ async function validatePublicHttpsUrl(raw: string) {
   return url;
 }
 
+async function sourceRangeResponse(rawUrl: string, start: number, end: number) {
+  let source = await validatePublicHttpsUrl(rawUrl);
+  for (let hop = 0; hop <= 4; hop++) {
+    const response = await fetch(source, {
+      method: "GET",
+      headers: { Range: `bytes=${start}-${end}`, "Accept-Encoding": "identity" },
+      redirect: "manual",
+      signal: AbortSignal.timeout(45000)
+    });
+    if ([301, 302, 303, 307, 308].includes(response.status)) {
+      const location = response.headers.get("location");
+      await response.body?.cancel();
+      if (!location || hop === 4) throw new Error("Too many redirects or invalid redirect from the source server.");
+      source = await validatePublicHttpsUrl(new URL(location, source).toString());
+      continue;
+    }
+    return response;
+  }
+  throw new Error("Could not follow the source download link.");
+}
+
+function getStorageEndpoint(supabaseUrl: string) {
+  const parsed = new URL(supabaseUrl);
+  const host = parsed.hostname.endsWith(".supabase.co")
+    ? parsed.hostname.replace(/\.supabase\.co$/, ".storage.supabase.co")
+    : parsed.hostname;
+  return `https://${host}/storage/v1/upload/resumable`;
+}
+
+function validateTusUrl(raw: string, endpoint: string) {
+  const url = new URL(raw, endpoint);
+  const base = new URL(endpoint);
+  if (url.origin !== base.origin || !url.pathname.startsWith("/storage/v1/upload/resumable/") || url.username || url.password) {
+    throw new Error("Invalid resumable upload session.");
+  }
+  return url.toString();
+}
+
+async function authenticate(request: Request) {
+  const authHeader = request.headers.get("authorization") || "";
+  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+  if (!token) throw new Error("Please sign in again.");
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!supabaseUrl || !anonKey) throw new Error("Storage is not configured.");
+  const client = createClient(supabaseUrl, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: { user }, error } = await client.auth.getUser(token);
+  if (error || !user || (user.app_metadata?.role !== "owner" && user.app_metadata?.role !== "admin")) {
+    throw new Error("Owner permission required.");
+  }
+  return { token, user, supabaseUrl, anonKey };
+}
+
 export async function POST(request: Request) {
   let stage = "validating request";
   try {
-    const authHeader = request.headers.get("authorization") || "";
-    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
-    if (!token) return Response.json({ error: "Please sign in again." }, { status: 401 });
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    if (!supabaseUrl || !anonKey) return Response.json({ error: "Storage is not configured." }, { status: 500 });
+    const { token, user, supabaseUrl, anonKey } = await authenticate(request);
+    const body = await request.json() as {
+      action?: "init" | "chunk";
+      url?: string;
+      fileName?: string;
+      uploadUrl?: string;
+      offset?: number;
+      totalBytes?: number;
+      contentType?: string;
+      mediaPath?: string;
+    };
+    const endpoint = getStorageEndpoint(supabaseUrl);
 
-    const authClient = createClient(supabaseUrl, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data: { user }, error: authError } = await authClient.auth.getUser(token);
-    if (authError || !user || user.app_metadata?.role !== "owner" && user.app_metadata?.role !== "admin") return Response.json({ error: "Owner permission required." }, { status: 403 });
+    if (body.action === "init") {
+      if (!body.url || typeof body.url !== "string" || body.url.length > 4096) return Response.json({ error: "Enter a valid direct video URL." }, { status: 400 });
+      const safeName = (typeof body.fileName === "string" ? body.fileName : "movie.mp4").split(/[\\/]/).pop()!.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 120);
+      if (!/\.(mp4|m4v|mov|webm|mkv|avi|mpeg|mpg|ogv)$/i.test(safeName)) return Response.json({ error: "The link must point to a video file with a supported extension." }, { status: 400 });
 
-    const body = await request.json() as { url?: string; fileName?: string };
-    if (!body.url || typeof body.url !== "string" || body.url.length > 4096) return Response.json({ error: "Enter a valid direct video URL." }, { status: 400 });
-    const safeName = (typeof body.fileName === "string" ? body.fileName : "movie.mp4").split(/[\\/]/).pop()!.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 120);
-    const ext = safeName.match(/\.(mp4|m4v|mov|webm|mkv|avi|mpeg|mpg|ogv)$/i)?.[0]?.toLowerCase();
-    if (!ext) return Response.json({ error: "The link must point to a video file with a supported extension." }, { status: 400 });
-
-    stage = "validating source link";
-    let source = await validatePublicHttpsUrl(body.url);
-    let sourceResponse: Response | null = null;
-    for (let hop = 0; hop <= 4; hop++) {
-      stage = "connecting to source server";
-      sourceResponse = await fetch(source, { redirect: "manual", signal: AbortSignal.timeout(240000) });
-      if ([301, 302, 303, 307, 308].includes(sourceResponse.status)) {
-        const location = sourceResponse.headers.get("location");
-        await sourceResponse.body?.cancel();
-        if (!location || hop === 4) throw new Error("Too many redirects or invalid redirect.");
-        source = await validatePublicHttpsUrl(new URL(location, source).toString());
-        continue;
+      stage = "checking whether the source supports resumable byte ranges";
+      const probe = await sourceRangeResponse(body.url, 0, 0);
+      const contentRange = probe.headers.get("content-range") || "";
+      const match = contentRange.match(/^bytes 0-0\/(\d+)$/i);
+      const contentType = (probe.headers.get("content-type") || "application/octet-stream").split(";")[0].trim().toLowerCase();
+      await probe.body?.cancel();
+      if (probe.status !== 206 || !match) {
+        return Response.json({ error: "This download link does not support resumable byte-range requests. CHERA needs a direct link that supports HTTP Range to safely continue large downloads." }, { status: 422 });
       }
-      break;
-    }
-    if (!sourceResponse?.ok || !sourceResponse.body) throw new Error("Could not download the video. Use a direct downloadable file link.");
-    const contentType = (sourceResponse.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
-    const length = Number(sourceResponse.headers.get("content-length") || 0);
-    if (length > MAX_BYTES) {
-      await sourceResponse.body.cancel();
-      const sizeGb = (length / (1024 * 1024 * 1024)).toFixed(2);
-      throw new Error(`The source file is ${sizeGb} GB. CHERA currently accepts files up to 2 GB.`);
-    }
-    if (contentType && !VIDEO_TYPES.has(contentType) && contentType !== "application/octet-stream" && contentType !== "binary/octet-stream") {
-      await sourceResponse.body.cancel();
-      throw new Error(`The source server returned Content-Type "${contentType}", which CHERA does not recognize as a video. For MKV, the expected type is video/x-matroska or video/matroska. The source may be returning a web page instead of the actual file.`);
+      const totalBytes = Number(match[1]);
+      if (!Number.isSafeInteger(totalBytes) || totalBytes < 1 || totalBytes > MAX_BYTES) {
+        return Response.json({ error: "The source file size is invalid or exceeds CHERA's 2 GB limit." }, { status: 413 });
+      }
+      if (contentType && !VIDEO_TYPES.has(contentType) && contentType !== "application/octet-stream" && contentType !== "binary/octet-stream") {
+        return Response.json({ error: `The source server returned Content-Type "${contentType}", which CHERA does not recognize as a video.` }, { status: 415 });
+      }
+
+      stage = "creating a resumable Supabase Storage session";
+      const mediaPath = user.id + "/" + crypto.randomUUID() + "-" + safeName;
+      const metadata = [
+        "bucketName " + Buffer.from("movie-media").toString("base64"),
+        "objectName " + Buffer.from(mediaPath).toString("base64"),
+        "contentType " + Buffer.from(contentType || "application/octet-stream").toString("base64"),
+        "cacheControl " + Buffer.from("3600").toString("base64")
+      ].join(",");
+      const createResponse = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          apikey: anonKey,
+          Authorization: "Bearer " + token,
+          "Tus-Resumable": "1.0.0",
+          "Upload-Length": String(totalBytes),
+          "Upload-Metadata": metadata,
+          "x-upsert": "false"
+        },
+        signal: AbortSignal.timeout(30000)
+      });
+      if (createResponse.status !== 201) {
+        const detail = await createResponse.text();
+        return Response.json({ error: "Could not start resumable Storage upload: " + detail.slice(0, 400) }, { status: 502 });
+      }
+      const location = createResponse.headers.get("location");
+      if (!location) return Response.json({ error: "Storage did not return an upload session URL." }, { status: 502 });
+      const uploadUrl = validateTusUrl(location, endpoint);
+      return Response.json({ uploadUrl, mediaPath, fileName: safeName, contentType, totalBytes, chunkBytes: CHUNK_BYTES, offset: 0 });
     }
 
-    stage = "streaming video into Supabase Storage";
-    let receivedBytes = 0;
-    const limitedBody = sourceResponse.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
-      transform(chunk, controller) { receivedBytes += chunk.byteLength; if (receivedBytes > MAX_BYTES) throw new Error("The video is larger than 2 GB."); controller.enqueue(chunk); }
-    }));
-    const mediaPath = user.id + "/" + crypto.randomUUID() + "-" + safeName;
-    const uploadUrl = supabaseUrl.replace(/\/$/, "") + "/storage/v1/object/movie-media/" + mediaPath.split("/").map(encodeURIComponent).join("/");
-    stage = "uploading video to Supabase Storage";
-    const uploadResponse = await fetch(uploadUrl, {
-      method: "POST",
-      headers: { apikey: anonKey, Authorization: "Bearer " + token, "Content-Type": contentType || "application/octet-stream", "x-upsert": "false" },
-      body: limitedBody,
-      duplex: "half",
-      signal: AbortSignal.timeout(240000)
-    } as RequestInit & { duplex: "half" });
-    if (!uploadResponse.ok) {
-      const detail = await uploadResponse.text();
-      return Response.json({ error: "Storage upload failed: " + detail.slice(0, 500) }, { status: uploadResponse.status });
+    if (body.action === "chunk") {
+      if (!body.url || !body.uploadUrl || !body.mediaPath || !Number.isSafeInteger(body.offset) || !Number.isSafeInteger(body.totalBytes)) {
+        return Response.json({ error: "The resumable upload session is incomplete." }, { status: 400 });
+      }
+      const totalBytes = body.totalBytes!;
+      const offset = body.offset!;
+      if (totalBytes < 1 || totalBytes > MAX_BYTES || offset < 0 || offset >= totalBytes) {
+        return Response.json({ error: "Invalid upload offset or file size." }, { status: 400 });
+      }
+      const uploadUrl = validateTusUrl(body.uploadUrl, endpoint);
+      if (!body.mediaPath.startsWith(user.id + "/") || body.mediaPath.includes("..")) return Response.json({ error: "Invalid media destination." }, { status: 400 });
+
+      stage = "checking the saved upload offset";
+      const head = await fetch(uploadUrl, {
+        method: "HEAD",
+        headers: { apikey: anonKey, Authorization: "Bearer " + token, "Tus-Resumable": "1.0.0" },
+        signal: AbortSignal.timeout(20000)
+      });
+      if (!head.ok) return Response.json({ error: "The saved Storage upload session is no longer available. Start the import again." }, { status: 410 });
+      const storedOffset = Number(head.headers.get("upload-offset") || 0);
+      if (!Number.isSafeInteger(storedOffset) || storedOffset < 0 || storedOffset > totalBytes) return Response.json({ error: "Storage returned an invalid resumable offset." }, { status: 502 });
+      if (storedOffset >= totalBytes) return Response.json({ offset: totalBytes, totalBytes, complete: true, mediaPath: body.mediaPath });
+      if (storedOffset !== offset) return Response.json({ offset: storedOffset, totalBytes, complete: false, resumed: true });
+
+      const end = Math.min(offset + CHUNK_BYTES - 1, totalBytes - 1);
+      stage = "downloading the next source chunk";
+      const sourceResponse = await sourceRangeResponse(body.url, offset, end);
+      const contentRange = sourceResponse.headers.get("content-range") || "";
+      const expectedRange = `bytes ${offset}-${end}/${totalBytes}`;
+      if (sourceResponse.status !== 206 || contentRange.toLowerCase() !== expectedRange.toLowerCase() || !sourceResponse.body) {
+        await sourceResponse.body?.cancel();
+        return Response.json({ error: "The source server stopped honoring byte ranges. The import was paused to avoid saving a corrupted video." }, { status: 502 });
+      }
+      const bytes = new Uint8Array(await sourceResponse.arrayBuffer());
+      if (bytes.byteLength !== end - offset + 1) return Response.json({ error: "The source returned an incomplete chunk. Retry this chunk." }, { status: 502 });
+
+      stage = "saving the chunk to Supabase Storage";
+      const patch = await fetch(uploadUrl, {
+        method: "PATCH",
+        headers: {
+          apikey: anonKey,
+          Authorization: "Bearer " + token,
+          "Tus-Resumable": "1.0.0",
+          "Upload-Offset": String(offset),
+          "Content-Type": "application/offset+octet-stream"
+        },
+        body: bytes,
+        signal: AbortSignal.timeout(45000)
+      });
+      if (patch.status !== 204) {
+        const detail = await patch.text();
+        return Response.json({ error: "Storage could not save this chunk: " + detail.slice(0, 350) }, { status: 502 });
+      }
+      const nextOffset = Number(patch.headers.get("upload-offset") || end + 1);
+      return Response.json({ offset: nextOffset, totalBytes, complete: nextOffset >= totalBytes, mediaPath: body.mediaPath, chunkBytes: bytes.byteLength });
     }
-    return Response.json({ mediaPath, fileName: safeName, contentType });
+
+    return Response.json({ error: "Unknown import action." }, { status: 400 });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     const cause = error instanceof Error && error.cause instanceof Error ? error.cause.message : "";
-    const combined = message + " " + cause;
-    const isTimeout = (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) || /timed out|timeout/i.test(combined);
-    const isFetchFailure = /fetch failed|network error|socket|connection reset|ECONNRESET|ETIMEDOUT|UND_ERR/i.test(combined);
-    let detail = message;
-    if (isTimeout) detail = "The operation timed out while " + stage + ". The source or storage server may be too slow or may have closed the connection.";
-    else if (isFetchFailure) detail = "A network connection failed while " + stage + ". The remote server may have closed the connection. Try a stable direct-download URL or a smaller file.";
-    console.error("[CHERA movie import]", { stage, name: error instanceof Error ? error.name : "UnknownError", message, cause });
-    return Response.json({ error: detail + " (Stage: " + stage + ")" }, { status: isTimeout || isFetchFailure ? 502 : 400 });
+    console.error("[CHERA resumable movie import]", { stage, name: error instanceof Error ? error.name : "UnknownError", message, cause });
+    const status = /Please sign in again/.test(message) ? 401 : /permission required/.test(message) ? 403 : 502;
+    return Response.json({ error: message + " (Stage: " + stage + ")" }, { status });
   }
 }
