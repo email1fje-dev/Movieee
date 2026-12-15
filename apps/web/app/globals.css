@@ -1811,3 +1811,54 @@ header.communityTop .communityTopActions > button.communityIcon.languageToggleBu
  .loginCard{border-radius:16px!important;padding:26px 21px!important}
  .loginCard h1{font-size:30px!important}
 }
+
+
+/* Cross-browser responsive baseline: prevent Firefox mobile text inflation */
+html{
+  width:100%;
+  min-width:320px;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+  -moz-text-size-adjust:100%;
+}
+body{
+  width:100%;
+  min-width:320px;
+  max-width:100%;
+  overflow-x:hidden;
+}
+img,video,canvas,svg{max-width:100%}
+input,textarea,select,button{max-width:100%}
+:where(.cheraHome,.watchApp,.communityShell,.loginShell,.adminShell,.ticketOffice){
+  min-width:0;
+  max-width:100%;
+}
+:where(.cheraHome *, .watchApp *, .communityShell *, .loginShell *, .adminShell *, .ticketOffice *){
+  min-width:0;
+}
+@media(max-width:1100px){
+  .cheraHomeNav{padding-inline:clamp(14px,3vw,26px)!important}
+  .cheraHomeHero{gap:clamp(20px,4vw,40px)!important;padding-inline:clamp(16px,3vw,28px)!important}
+}
+@media(max-width:760px){
+  .cheraHomeNav{height:auto!important;min-height:64px!important;flex-wrap:wrap!important;gap:10px!important}
+  .cheraHomeNav nav{gap:clamp(10px,3vw,20px)!important}
+  .cheraHomeNav nav a{font-size:clamp(10px,2.8vw,12px)!important}
+  .cheraHomeNavActions{gap:7px!important}
+  .cheraHomeNavCta,.cheraHomeLanguage{font-size:clamp(10px,2.8vw,12px)!important;padding:9px 12px!important}
+  .cheraHomeHero{grid-template-columns:minmax(0,1fr)!important;min-height:0!important}
+  .cheraHomeHeroContent h1{font-size:clamp(38px,9vw,62px)!important}
+  .cheraHomeHeroBackdrop{min-height:clamp(260px,65vw,430px)!important}
+  .cheraHomeFeature,.cheraHomeCommunity{padding-inline:clamp(16px,4vw,28px)!important}
+  .loginShell{padding:clamp(14px,4vw,24px)!important}
+  .loginCard{width:min(100%,470px)!important}
+  .appLayout{grid-template-columns:minmax(0,1fr)!important}
+  .main{padding:clamp(14px,3vw,24px)!important}
+}
+@media(max-width:420px){
+  .cheraHomeNav{justify-content:space-between!important}
+  .cheraHomeNav nav{order:3;width:100%;justify-content:center;padding-bottom:8px}
+  .cheraHomeNavBrand{font-size:13px!important}
+  .cheraHomeHeroContent h1{font-size:clamp(34px,9vw,44px)!important}
+  .loginCard{padding:24px 18px!important}
+}
