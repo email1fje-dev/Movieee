@@ -2146,3 +2146,23 @@ input,textarea,select,button{max-width:100%}
 .adminStudioAction,.adminStudioPrimary,.adminStudioDanger{display:inline-flex;align-items:center;gap:7px;padding:10px 13px;border-radius:9px;border:1px solid #ffffff22;background:#ffffff0a;color:#eee;text-decoration:none;font:inherit;font-size:12px;cursor:pointer}.adminStudioPrimary{background:#e11d2e;color:white;border-color:#e11d2e}.adminStudioDanger{color:#ff7c87;border-color:#e11d2e55}.adminStudioPrimary:disabled,.adminStudioDanger:disabled{opacity:.5}
 @media(max-width:800px){.submitLayout{grid-template-columns:1fr}.submitSide{grid-template-columns:1fr 1fr}.submitHero{padding:60px 20px 48px}}
 @media(max-width:560px){.submitNav{height:62px;padding:0 15px}.submitNav button{font-size:11px;padding:8px}.submitHero h1{letter-spacing:-1.5px}.submitHero>p{font-size:13px}.submitHeroStats{gap:12px}.submitHeroStats span{font-size:10px}.submitLayout{padding:0 12px}.submitUploadGrid{grid-template-columns:1fr}.submitUploadBox{min-height:170px}.submitSide{grid-template-columns:1fr}.submitFormCard{padding:18px;border-radius:17px}.submitHistory{padding:0 14px}.submitHistory h2{font-size:22px}}
+
+
+/* RTL community layout: pin the server rail to the right edge, with the channel
+   sidebar immediately to its left. Keep the chat's own direction controlled separately. */
+.communityPage[dir="rtl"] .communityWorkspace{direction:rtl!important}
+.communityPage[dir="rtl"] .communityWorkspace>.communityServers{grid-column:1;grid-row:1;border-right:0!important;border-left:1px solid #ffffff12!important}
+.communityPage[dir="rtl"] .communityWorkspace>.communityChannels{grid-column:2;grid-row:1;border-right:0!important;border-left:1px solid #ffffff12!important}
+.communityPage[dir="rtl"] .communityWorkspace>.communityChat{grid-column:3;grid-row:1}
+.communityPage[dir="rtl"] .communityWorkspace>.communityMembers{grid-column:4;grid-row:1}
+@media(max-width:1050px){
+ .communityPage[dir="rtl"] .communityWorkspace>.communityMembers{display:none!important}
+}
+@media(max-width:650px){
+ .communityPage[dir="rtl"] .communityWorkspace{grid-template-columns:52px minmax(0,1fr)!important;direction:rtl!important}
+ .communityPage[dir="rtl"] .communityWorkspace>.communityServers{grid-column:1!important;grid-row:1!important}
+ .communityPage[dir="rtl"] .communityWorkspace>.communityChannels{grid-column:2!important;grid-row:1!important}
+ .communityPage[dir="rtl"] .communityWorkspace>.communityChat{grid-column:2!important;grid-row:1!important}
+ .communityPage[dir="rtl"] .communityWorkspace>.communityServers{border-left:1px solid #ffffff12!important;border-right:0!important}
+ .communityPage[dir="rtl"] .communityWorkspace>.communityChannels{border-left:0!important;border-right:0!important}
+}
