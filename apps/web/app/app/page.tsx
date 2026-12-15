@@ -45,7 +45,7 @@ export default function WatchTogetherPage(){
   const isLive=!!current&&current.status==="live";
   const canControl=isAdmin||!!current;
   const schedulePlaying=!!current&&(current.status==="live"||(current.status==="scheduled"&&remaining<=0));
-  const watchIsPlaying=watch?watch.is_playing:schedulePlaying;
+  const watchIsPlaying=!isUpcoming&&(watch?watch.is_playing:schedulePlaying);
   const watchPosition=useMemo(()=>{
     if(!watch)return schedulePlaying&&current?Math.max(0,(now-new Date(current.starts_at).getTime())/1000):0;
     const base=Number(watch.media_time_seconds)||0;
@@ -144,7 +144,7 @@ export default function WatchTogetherPage(){
   }
 
   async function togglePlayback(){
-    const v=videoRef.current;if(!v||!current)return;
+    const v=videoRef.current;if(!v||!current||isUpcoming)return;
     if(!isAdmin){if(watchIsPlaying){void v.play().then(()=>setNeedsTap(false)).catch(()=>setNeedsTap(true));}return;}
     const next=!watchIsPlaying;
     const at=v.currentTime||watchPosition;
@@ -209,7 +209,7 @@ export default function WatchTogetherPage(){
           {needsTap&&<button className="watchTapToSync" onClick={()=>{const v=videoRef.current;if(v)void v.play().then(()=>setNeedsTap(false)).catch(()=>setNotice(fa?"برای پخش، یک بار روی دکمهٔ پخش بزن.":"Tap play to enable playback."))}}>{fa?"برای هماهنگ‌شدن ضربه بزن":"Tap to sync playback"}</button>}
         </div>
         <div className="watchControls">
-          <button className="watchPlayBtn" disabled={!videoUrl||(!isAdmin&&!watchIsPlaying)} onClick={()=>void togglePlayback()}>{watchIsPlaying?<Pause size={18}/>:<Play size={18}/>}</button>
+          <button className="watchPlayBtn" disabled={!videoUrl||isUpcoming||(!isAdmin&&!watchIsPlaying)} onClick={()=>void togglePlayback()}>{watchIsPlaying?<Pause size={18}/>:<Play size={18}/>}</button>
           <span className="watchTime">{fmt(localTime)} / {fmt(duration)}</span>
           <input className="watchSeek" type="range" min="0" max={duration||1} step="0.1" value={Math.min(localTime,duration||1)} disabled={!videoUrl||!isAdmin} onChange={e=>void seekTo(Number(e.target.value))} onPointerUp={()=>void commitSeek()} onTouchEnd={()=>void commitSeek()} onKeyUp={()=>void commitSeek()}/>
           <button className="watchIconBtn" onClick={()=>setMuted(v=>!v)} aria-label="Toggle mute">{muted?<VolumeX size={18}/>:<Volume2 size={18}/>}</button>
