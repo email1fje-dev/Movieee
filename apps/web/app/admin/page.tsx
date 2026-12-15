@@ -74,6 +74,17 @@ export default function Admin() {
   }, []);
 
   useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    if(!supabase)return;
+    const channel=supabase.channel("chera-admin-live")
+      .on("postgres_changes",{event:"*",schema:"public",table:"screenings"},()=>void refresh())
+      .on("postgres_changes",{event:"*",schema:"public",table:"movies"},()=>void refresh())
+      .on("postgres_changes",{event:"*",schema:"public",table:"announcements"},()=>void refresh())
+      .on("postgres_changes",{event:"*",schema:"public",table:"profiles"},()=>void refresh())
+      .on("postgres_changes",{event:"*",schema:"public",table:"communities"},()=>void refresh())
+      .subscribe();
+    return()=>{void supabase!.removeChannel(channel)};
+  },[refresh]);
 
   async function uploadMovie() {
     setUploadMsg("");
