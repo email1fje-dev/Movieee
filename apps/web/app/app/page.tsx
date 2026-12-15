@@ -17,6 +17,7 @@ export default function WatchTogetherPage(){
   const router=useRouter();
   const videoRef=useRef<HTMLVideoElement>(null);
   const programmaticSeekRef=useRef(false);
+  const startAttemptRef=useRef("");
   const chatEndRef=useRef<HTMLDivElement>(null);
   const [userId,setUserId]=useState("");
   const [email,setEmail]=useState("");
@@ -140,6 +141,14 @@ remove all manual control and old start effect
     setTicketAccessFor(selected);setTicketCode("");setTicketError("");
   }
 
+  useEffect(()=>{
+    if(!supabase||!current||current.status!=="scheduled"||remaining>0||ticketAccessFor!==current.id||startAttemptRef.current===current.id)return;
+    startAttemptRef.current=current.id;
+    void supabase.rpc("start_screening_if_due",{p_screening_id:current.id}).then(({data,error})=>{
+      if(error||data!==true){startAttemptRef.current="";if(error)setNotice(error.message);}
+    });
+  },[current?.id,current?.status,remaining,ticketAccessFor]);
+
   async function finishPlayback(){
     if(!current||completedScreeningId===current.id)return;
     setCompletedScreeningId(current.id);
@@ -188,7 +197,7 @@ remove all manual control and old start effect
         <div className="watchMovieHeading"><div><span className="watchEyebrow">{isLive?(fa?"اکران زنده":"NOW SHOWING"):(fa?"اکران بعدی":"UP NEXT")}</span><h2>{current.movie_title}</h2></div>{isLive&&<span className="watchStatus live">{fa?"پخش زنده":"LIVE"}</span>}</div>
         <div className={"watchPlayerShell "+(expanded?"expanded":"")}>
           {videoUrl?<video ref={videoRef} className="watchVideo" src={videoUrl} playsInline autoPlay muted={muted} preload="auto" onLoadedMetadata={e=>{setDuration(e.currentTarget.duration||0);const target=Math.max(0,watchPosition);if(Math.abs(e.currentTarget.currentTime-target)>1.8){programmaticSeekRef.current=true;e.currentTarget.currentTime=target;}if(watchIsPlaying)void e.currentTarget.play().catch(()=>setNotice(fa?"پخش خودکار توسط مرورگر مسدود شد.":"Browser blocked autoplay."));setLocalTime(target)}} onTimeUpdate={e=>setLocalTime(e.currentTarget.currentTime)} onSeeking={e=>{if(!programmaticSeekRef.current){programmaticSeekRef.current=true;e.currentTarget.currentTime=Math.max(0,watchPosition);}}} onSeeked={()=>{programmaticSeekRef.current=false}} onEnded={()=>void finishPlayback()}/>:<div className="watchPlayerPlaceholder"><Film size={42}/><strong>{isUpcoming?(fa?"فیلم برای شروع زمان‌بندی شده":"The film is scheduled"):(fa?"ویدئویی برای این اکران پیدا نشد":"No movie file is available for this screening")}</strong><span>{isUpcoming?(fa?"با رسیدن تایمر، اکران شروع می‌شود.":"The room opens when the countdown ends."):(fa?"ادمین باید فیلم را آپلود کند و اکران را فعال کند.":"An admin needs to upload a film and activate this screening.")}</span></div>}
-          {isUpcoming&&<div className="watchCountdownOverlay"><span>{fa?"شروع اکران در":"PREMIERE STARTS IN"}</span><strong>{fmt(remaining/1000)}</strong><small>{current.announcement|| (fa?"همه در همین اتاق منتظر شروع فیلم باشید.":"Stay in this room for the premiere.")}</small></div>}
+          {isUpcoming&&<div className="watchCountdownOverlay"><span>{fa?"شروع اکران در":"PREMIERE STARTS IN"}</span><strong>{fmt(Math.ceil(remaining/1000))}</strong><small>{current.announcement|| (fa?"همه در همین اتاق منتظر شروع فیلم باشید.":"Stay in this room for the premiere.")}</small></div>}
 remove tap to sync        </div>
         <div className="watchControls">
           <span className="watchTime">{fmt(localTime)} / {fmt(duration)}</span>
