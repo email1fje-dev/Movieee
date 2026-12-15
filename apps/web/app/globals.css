@@ -1305,3 +1305,29 @@ header.communityTop .communityTopActions > button.communityIcon.languageToggleBu
     margin:0!important; padding:0!important; transform:none!important; flex:none!important;
   }
 }
+
+
+/* Match all four mobile header shortcut buttons to the language/logout squares */
+@media (max-width:700px){
+  html body .communityPage header.communityTop > div.communityTopActions > .communityBack,
+  html body .communityPage header.communityTop > div.communityTopActions > a.communityBack,
+  html body .communityPage header.communityTop > div.communityTopActions > button.communityBack{
+    appearance:none!important; -webkit-appearance:none!important; box-sizing:border-box!important;
+    position:relative!important; display:grid!important; place-items:center!important;
+    flex:0 0 42px!important; width:42px!important; min-width:42px!important; max-width:42px!important;
+    height:42px!important; min-height:42px!important; max-height:42px!important;
+    padding:0!important; margin:0!important; gap:0!important; overflow:hidden!important;
+    direction:ltr!important; text-align:center!important; line-height:0!important;
+    border-radius:9px!important;
+  }
+  html body .communityPage header.communityTop > div.communityTopActions > .communityBack > .communityTopIcon{
+    position:absolute!important; inset:0!important; display:grid!important; place-items:center!important;
+    width:100%!important; height:100%!important; margin:0!important; padding:0!important;
+    transform:none!important; line-height:0!important; direction:ltr!important;
+  }
+  html body .communityPage header.communityTop > div.communityTopActions > .communityBack > .communityTopIcon > svg{
+    position:static!important; display:block!important; width:18px!important; height:18px!important;
+    min-width:18px!important; margin:0!important; padding:0!important; transform:none!important; flex:none!important;
+  }
+  html body .communityPage header.communityTop > div.communityTopActions > .communityBack > .communityBackLabel{display:none!important}
+}
