@@ -108,7 +108,13 @@ export default function WatchTogetherPage(){
   useEffect(()=>{
     if(!supabase||!selected||ticketAccessFor!==selected)return;
     let active=true;
-    setVideoUrl("");setMessages([]);
+    const cacheKey="chera-screening-video:"+selected;
+    const cachedRaw=sessionStorage.getItem(cacheKey);
+    let cached:{url:string;createdAt:number}|null=null;
+    try{cached=cachedRaw?JSON.parse(cachedRaw):null}catch{}
+    const cacheFresh=!!cached?.url&&Date.now()-cached.createdAt<5*60*60*1000;
+    if(cacheFresh)setVideoUrl(cached!.url);else setVideoUrl("");
+    setMessages([]);
     const load=async()=>{
       const [chatResult,movieResult]=await Promise.all([
         supabase!.from("screening_chat_messages").select("id,user_id,body,created_at,profiles(display_name,username)").eq("screening_id",selected).order("created_at",{ascending:true}).limit(150),
@@ -118,9 +124,11 @@ export default function WatchTogetherPage(){
       setMessages((chatResult.data??[]) as unknown as ChatMessage[]);
       if(movieResult.data?.movie_id&&["scheduled","live"].includes(movieResult.data.status)){
         const {data:movie}=await supabase!.from("movies").select("media_path").eq("id",movieResult.data.movie_id).single();
+        if(!active)return;
         if(movie?.media_path){
+          if(cacheFresh&&cached?.url)return;
           const {data:signed,error}=await supabase!.storage.from("movie-media").createSignedUrl(movie.media_path,21600);
-          if(active){if(signed?.signedUrl)setVideoUrl(signed.signedUrl);else if(error)setNotice(error.message);}
+          if(active){if(signed?.signedUrl){sessionStorage.setItem(cacheKey,JSON.stringify({url:signed.signedUrl,createdAt:Date.now()}));setVideoUrl(signed.signedUrl)}else if(error)setNotice(error.message);}
         }
       }
     };
