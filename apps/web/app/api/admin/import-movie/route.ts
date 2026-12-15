@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 export const maxDuration = 300;
 
 const MAX_BYTES = 2 * 1024 * 1024 * 1024;
-const VIDEO_TYPES = new Set(["video/mp4", "video/webm", "video/quicktime", "video/x-matroska", "video/mpeg", "video/ogg"]);
+const VIDEO_TYPES = new Set(["video/mp4", "video/webm", "video/quicktime", "video/x-matroska", "video/matroska", "video/mpeg", "video/ogg"]);
 
 function isPublicAddress(address: string) {
   if (isIP(address) === 4) {
@@ -72,9 +72,14 @@ export async function POST(request: Request) {
     if (!sourceResponse?.ok || !sourceResponse.body) throw new Error("Could not download the video. Use a direct downloadable file link.");
     const contentType = (sourceResponse.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
     const length = Number(sourceResponse.headers.get("content-length") || 0);
-    if ((contentType && !VIDEO_TYPES.has(contentType) && contentType !== "application/octet-stream") || (length && length > MAX_BYTES)) {
+    if (length > MAX_BYTES) {
       await sourceResponse.body.cancel();
-      throw new Error("The link is not a supported video or the file is larger than 2 GB.");
+      const sizeGb = (length / (1024 * 1024 * 1024)).toFixed(2);
+      throw new Error(`The source file is ${sizeGb} GB. CHERA currently accepts files up to 2 GB.`);
+    }
+    if (contentType && !VIDEO_TYPES.has(contentType) && contentType !== "application/octet-stream") {
+      await sourceResponse.body.cancel();
+      throw new Error(`The source server returned Content-Type "${contentType}", which CHERA does not recognize as a video. For MKV, the expected type is video/x-matroska or video/matroska. The source may be returning a web page instead of the actual file.`);
     }
 
     let receivedBytes = 0;
