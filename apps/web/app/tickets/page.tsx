@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, CalendarDays, CheckCircle2, Clock3, Copy, Film, Ticket, TicketCheck, Users } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 
-type Screening = { id:string; movie_title:string; starts_at:string; ends_at:string|null; status:string; announcement:string; ticket_price_cents:number };
+type Screening = { id:string; movie_title:string; starts_at:string; ends_at:string|null; status:string; announcement:string; ticket_price_cents:number; ticket_capacity:number };
 type TicketData = { ticket_id:string; ticket_code:string; seat_label:string; movie_title:string; starts_at:string; already_owned?:boolean };
 type OwnedTicket = { id:string; screening_id:string; ticket_code:string; seat_label:string };
 
@@ -25,7 +25,7 @@ export default function TicketBoothPage(){
     if(!supabase){router.replace("/login");return;}
     const {data:{session}}=await supabase.auth.getSession();
     if(!session?.user){router.replace("/login");return;}
-    const {data,error}=await supabase.from("screenings").select("id,movie_title,starts_at,ends_at,status,announcement,ticket_price_cents").in("status",["scheduled","live"]).order("starts_at",{ascending:true});
+    const {data,error}=await supabase.from("screenings").select("id,movie_title,starts_at,ends_at,status,announcement,ticket_price_cents,ticket_capacity").in("status",["scheduled","live"]).order("starts_at",{ascending:true});
     if(error){setNotice(error.message);setLoading(false);return;}
     const rows=(data??[]) as Screening[];
     setScreenings(rows);
@@ -43,7 +43,15 @@ export default function TicketBoothPage(){
     setLoading(false);
   },[router]);
 
-  useEffect(()=>{void refresh()},[refresh]);
+  useEffect(()=>{
+    void refresh();
+    if(!supabase)return;
+    const channel=supabase.channel("ticket-office-live")
+      .on("postgres_changes",{event:"*",schema:"public",table:"screenings"},()=>void refresh())
+      .on("postgres_changes",{event:"INSERT",schema:"public",table:"screening_tickets"},()=>void refresh())
+      .subscribe();
+    return()=>{void supabase!.removeChannel(channel)};
+  },[refresh]);
 
   async function buy(screening:Screening){
     if(!supabase||busy)return;
@@ -70,9 +78,9 @@ export default function TicketBoothPage(){
       <div className="cinemaTicketStub"><div className="ticketStubMark">✦</div><b>CHERA</b><span>ONE NIGHT<br/>ONE MOVIE</span><div className="ticketStubBarcode"/><small>{issued.seat_label} · ADMIT ONE</small></div>
     </article><div className="ticketIssuedActions"><button onClick={()=>void copyCode(issued.ticket_code)}><Copy size={15}/>{copied?"کپی شد":"کپی کد بلیت"}</button><a href="/app">ورود به سالن اکران <ArrowLeft size={15}/></a></div></section>}
     <section className="ticketScreenings"><div className="ticketSectionHeading"><div><span>NOW BOOKING</span><h2>اکران‌های پیش‌رو</h2></div><small>{screenings.length} PREMIERES</small></div>
-      {loading?<div className="ticketEmpty">در حال دریافت برنامهٔ اکران…</div>:screenings.length===0?<div className="ticketEmpty"><Film size={30}/><b>فعلاً اکرانی برای فروش وجود نداره.</b><span>به‌محض ثبت اکران جدید، بلیت‌ها اینجا قرار می‌گیرن.</span></div>:<div className="ticketScreeningGrid">{screenings.map(s=>{const count=sales[s.id]??0;const mine=owned[s.id];const full=count>=40;const paid=(s.ticket_price_cents??0)>0;return <article className="ticketScreeningCard" key={s.id}><div className="ticketCardTop"><span className="ticketCardIcon"><Film size={20}/></span><span className={s.status==="live"?"ticketLive":"ticketUpcoming"}>{s.status==="live"?"در حال اکران":"به‌زودی"}</span></div><h3>{s.movie_title}</h3><div className="ticketCardDate"><CalendarDays size={15}/>{new Date(s.starts_at).toLocaleString("fa-IR",{dateStyle:"medium",timeStyle:"short"})}</div><div className="ticketCardCapacity"><div><span>ظرفیت سالن</span><b>{count} / ۴۰</b></div><div className="ticketCapacityTrack"><i style={{width:Math.min(100,count/40*100)+"%"}}/></div></div><div className="ticketCardBottom"><div><small>قیمت بلیت</small><b>{paid?(s.ticket_price_cents/100).toLocaleString("fa-IR")+" تومان":"رایگان"}</b></div>{mine?<span className="ticketOwned"><CheckCircle2 size={15}/> بلیت داری</span>:<button disabled={full||paid||busy===s.id} onClick={()=>setConfirming(s)}>{full?"ظرفیت تکمیل":"انتخاب و ادامه"}</button>}</div>{mine&&<button className="ticketShowOwned" onClick={()=>setIssued({ticket_id:mine.id,ticket_code:mine.ticket_code,seat_label:mine.seat_label,movie_title:s.movie_title,starts_at:s.starts_at,already_owned:true})}>نمایش بلیت من</button>}{paid&&<small className="ticketPaymentNote">پرداخت آنلاین هنوز فعال نشده است.</small>}</article>})}</div>}
+      {loading?<div className="ticketEmpty">در حال دریافت برنامهٔ اکران…</div>:screenings.length===0?<div className="ticketEmpty"><Film size={30}/><b>فعلاً اکرانی برای فروش وجود نداره.</b><span>به‌محض ثبت اکران جدید، بلیت‌ها اینجا قرار می‌گیرن.</span></div>:<div className="ticketScreeningGrid">{screenings.map(s=>{const count=sales[s.id]??0;const mine=owned[s.id];const full=count>=s.ticket_capacity;const paid=(s.ticket_price_cents??0)>0;return <article className="ticketScreeningCard" key={s.id}><div className="ticketCardTop"><span className="ticketCardIcon"><Film size={20}/></span><span className={s.status==="live"?"ticketLive":"ticketUpcoming"}>{s.status==="live"?"در حال اکران":"به‌زودی"}</span></div><h3>{s.movie_title}</h3><div className="ticketCardDate"><CalendarDays size={15}/>{new Date(s.starts_at).toLocaleString("fa-IR",{dateStyle:"medium",timeStyle:"short"})}</div><div className="ticketCardCapacity"><div><span>ظرفیت سالن</span><b>{count} / {s.ticket_capacity}</b></div><div className="ticketCapacityTrack"><i style={{width:Math.min(100,count/s.ticket_capacity*100)+"%"}}/></div></div><div className="ticketCardBottom"><div><small>قیمت بلیت</small><b>{paid?(s.ticket_price_cents/100).toLocaleString("fa-IR")+" تومان":"رایگان"}</b></div>{mine?<span className="ticketOwned"><CheckCircle2 size={15}/> بلیت داری</span>:<button disabled={full||paid||busy===s.id} onClick={()=>setConfirming(s)}>{full?"ظرفیت تکمیل":"انتخاب و ادامه"}</button>}</div>{mine&&<button className="ticketShowOwned" onClick={()=>setIssued({ticket_id:mine.id,ticket_code:mine.ticket_code,seat_label:mine.seat_label,movie_title:s.movie_title,starts_at:s.starts_at,already_owned:true})}>نمایش بلیت من</button>}{paid&&<small className="ticketPaymentNote">پرداخت آنلاین هنوز فعال نشده است.</small>}</article>})}</div>}
     </section>
-    {confirming&&<div className="ticketConfirmOverlay"><section className="ticketConfirmCard"><span>CONFIRM YOUR BOOKING</span><h2>{confirming.movie_title}</h2><p>برای این اکران یک بلیت رایگان و کد ورود اختصاصی به نام حساب شما صادر می‌شود.</p><div><small>تاریخ اکران</small><b>{new Date(confirming.starts_at).toLocaleString("fa-IR")}</b></div><div><small>قیمت نهایی</small><b>رایگان · ۰ تومان</b></div><div><small>ظرفیت باقی‌مانده</small><b>{Math.max(0,40-(sales[confirming.id]??0))} صندلی از ۴۰</b></div><footer><button onClick={()=>setConfirming(null)}>بازگشت</button><button disabled={busy===confirming.id} onClick={()=>void buy(confirming)}>{busy===confirming.id?"در حال صدور…":"تأیید و صدور بلیت"}</button></footer></section></div>}
+    {confirming&&<div className="ticketConfirmOverlay"><section className="ticketConfirmCard"><span>CONFIRM YOUR BOOKING</span><h2>{confirming.movie_title}</h2><p>برای این اکران یک بلیت رایگان و کد ورود اختصاصی به نام حساب شما صادر می‌شود.</p><div><small>تاریخ اکران</small><b>{new Date(confirming.starts_at).toLocaleString("fa-IR")}</b></div><div><small>قیمت نهایی</small><b>رایگان · ۰ تومان</b></div><div><small>ظرفیت باقی‌مانده</small><b>{Math.max(0,confirming.ticket_capacity-(sales[confirming.id]??0))} صندلی از {confirming.ticket_capacity}</b></div><footer><button onClick={()=>setConfirming(null)}>بازگشت</button><button disabled={busy===confirming.id} onClick={()=>void buy(confirming)}>{busy===confirming.id?"در حال صدور…":"تأیید و صدور بلیت"}</button></footer></section></div>}
     <footer className="ticketOfficeFooter">CHERA CINEMA · YOUR SEAT IS WAITING</footer>
   </main>;
 }
