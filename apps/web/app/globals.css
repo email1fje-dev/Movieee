@@ -1998,3 +1998,95 @@ input,textarea,select,button{max-width:100%}
     flex:0 0 auto!important;
   }
 }
+
+
+/* CHERA ticket experience — unified black & cinematic red identity */
+.ticketOffice{
+  background:radial-gradient(ellipse at 50% -18%,#451014 0%,#18090c 32%,#09090b 70%,#050506 100%);
+  color:#f5f5f5;
+}
+.ticketOfficeTop{border-bottom-color:#ffffff12}
+.ticketOfficeBrand>span{border-color:#e11d2e66;color:#ff3345;background:#e11d2e0d}
+.ticketOfficeBrand small,.ticketOfficeHero>span,.ticketSectionHeading>div>span{color:#ff4655}
+.ticketOfficeTop>div a{color:#c7c7cc}
+.ticketOfficeHero{
+  border-color:#e11d2e55;
+  background:linear-gradient(115deg,#1c1115f2,#111114 58%,#0d0d10);
+  box-shadow:0 28px 80px #0009;
+}
+.ticketOfficeHeroGlow{background:#e11d2e20}
+.ticketOfficeHero p{color:#b9b9c1}
+.ticketOfficeHeroMeta span{color:#d0c4c6}
+.ticketOfficeNotice{border-color:#e11d2e55;background:#e11d2e16}
+.ticketSectionHeading>small,.ticketSectionHeading>div>p{color:#9999a2}
+.ticketScreeningCard{
+  border-color:#ffffff18;
+  background:linear-gradient(145deg,#191518,#101013 78%);
+  box-shadow:0 18px 55px #0007;
+}
+.ticketScreeningCard:after{background:linear-gradient(90deg,transparent,#e11d2e99,transparent)}
+.ticketCardIcon{color:#ff4655;border-color:#e11d2e55;background:#e11d2e12}
+.ticketLive,.ticketUpcoming{background:#ffffff0b;color:#d4d4da}
+.ticketLive{background:#e11d2e20;color:#ff6874}
+.ticketCardDate,.ticketCardCapacity>div:first-child,.ticketCardBottom small{color:#a7a7b0}
+.ticketCardCapacity b,.ticketCardBottom>div>b{color:#f5f5f7}
+.ticketCapacityTrack i{background:linear-gradient(90deg,#a90f20,#ff3548)}
+.ticketCardBottom{border-top-color:#ffffff16}
+.ticketCardBottom>button,.ticketShowOwned,.ticketEntryGate form button,.ticketIssuedActions button,.ticketIssuedActions a{
+  border:1px solid #ff354866;
+  background:linear-gradient(135deg,#f02b3e,#b90e22);
+  color:#fff;
+  box-shadow:0 7px 22px #e11d2e22;
+}
+.ticketCardBottom>button:disabled,.ticketEntryGate form button:disabled{opacity:.42}
+.ticketOwned{color:#a7e4ba}
+.ticketShowOwned{background:#ffffff08;color:#ff6673;border-color:#e11d2e55;box-shadow:none}
+.ticketPaymentNote{color:#ff9ba4}
+.ticketEmpty{border-color:#e11d2e55;color:#a7a7b0}
+.ticketEmpty b{color:#f4f4f5}
+.ticketIssuedHeading{color:#a7e4ba}
+.cinemaTicket{
+  background:linear-gradient(125deg,#191316,#0d0d10);
+  color:#f5f5f5;
+  border:1px solid #e11d2e77;
+}
+.cinemaTicketTop span{border-color:#ff465588;color:#ff6874}
+.cinemaTicketDetails small,.cinemaTicketCode small{color:#a5a0a5}
+.cinemaTicketCode strong{color:#ff5362}
+.cinemaTicketStub{background:#171114;border-left-color:#e11d2e88}
+.cinemaTicketStub:before,.cinemaTicketStub:after{background:#09090b}
+.ticketStubMark{color:#ff4655}
+.cinemaTicketStub>span{color:#aaa1a5}
+.ticketStubBarcode{background:repeating-linear-gradient(90deg,#ff5362 0 2px,transparent 2px 4px,#ff5362 4px 5px,transparent 5px 8px)}
+.ticketIssuedActions a{background:#ffffff08;border-color:#e11d2e66;color:#ff6975;box-shadow:none}
+.ticketOfficeFooter{border-top-color:#ffffff15;color:#85858e}
+.ticketEntryGate{
+  border-color:#e11d2e66;
+  background:radial-gradient(ellipse at 50% 0,#3a1018 0%,#171014 48%,#0b0b0e 100%);
+  box-shadow:0 25px 80px #0008;
+}
+.ticketGateIcon{border-color:#ff465577;color:#ff4655;background:#e11d2e15}
+.ticketEntryGate>p{color:#b9b4bb}
+.ticketEntryGate form{border-color:#ffffff22;background:#09090c}
+.ticketEntryGate form input{color:#fff}
+.ticketEntryGate>a{color:#ff6875}
+.ticketEntryGate .ticketError{color:#ff9ba4}
+.watchNoSeek{color:#ff6572}
+.ticketConfirmOverlay{background:#030305d9}
+.ticketConfirmCard{
+  border-color:#e11d2e66;
+  background:linear-gradient(145deg,#211216,#101013);
+}
+.ticketConfirmCard>span{color:#ff5968}
+.ticketConfirmCard p,.ticketConfirmCard>div small{color:#aaa5ac}
+.ticketConfirmCard>div{border-bottom-color:#ffffff15}
+.ticketConfirmCard>div b{color:#f4f4f5}
+.ticketConfirmCard footer button{border-color:#ffffff22;background:#ffffff08;color:#eee}
+.ticketConfirmCard footer button:last-child{border:1px solid #ff354866;background:linear-gradient(135deg,#f02b3e,#b90e22);color:#fff}
+@media(max-width:700px){
+  .ticketOffice{padding:0 15px 24px}
+  .ticketOfficeHero{border-radius:20px}
+  .ticketScreeningCard{border-radius:17px}
+  .ticketEntryGate{border-radius:20px}
+  .cinemaTicket{grid-template-columns:1fr 110px}
+}
