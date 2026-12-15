@@ -2160,3 +2160,5 @@ input,textarea,select,button{max-width:100%}
 .adminStudioUploadProgressTop b{color:#ff6574;font-variant-numeric:tabular-nums}
 .adminStudioUploadTrack{height:7px;margin-top:10px;overflow:hidden;border-radius:99px;background:#ffffff16}
 .adminStudioUploadTrack span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#b90e25,#ff465a);transition:width .18s ease}
+
+.adminStudioImportDivider{display:flex;align-items:center;gap:12px;margin:18px 0 4px;color:#96919a;font-size:10px;font-weight:800;letter-spacing:1.4px}.adminStudioImportDivider:before,.adminStudioImportDivider:after{content:"";height:1px;flex:1;background:rgba(255,255,255,.12)}.adminStudioImportHint{margin:-5px 0 12px;color:#aaa3ad;font-size:12px;line-height:1.6}
