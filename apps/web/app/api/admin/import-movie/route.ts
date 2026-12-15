@@ -77,12 +77,12 @@ export async function POST(request: Request) {
       throw new Error("The link is not a supported video or the file is larger than 2 GB.");
     }
 
-    const mediaPath = user.id + "/" + crypto.randomUUID() + "-" + safeName;
+    let receivedBytes = 0;\n    const limitedBody = sourceResponse.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({\n      transform(chunk, controller) { receivedBytes += chunk.byteLength; if (receivedBytes > MAX_BYTES) throw new Error("The video is larger than 2 GB."); controller.enqueue(chunk); }\n    }));\n    const mediaPath = user.id + "/" + crypto.randomUUID() + "-" + safeName;
     const uploadUrl = supabaseUrl.replace(/\/$/, "") + "/storage/v1/object/movie-media/" + mediaPath.split("/").map(encodeURIComponent).join("/");
     const uploadResponse = await fetch(uploadUrl, {
       method: "POST",
       headers: { apikey: anonKey, Authorization: "Bearer " + token, "Content-Type": contentType || "application/octet-stream", "x-upsert": "false" },
-      body: sourceResponse.body,
+      body: limitedBody,
       duplex: "half",
       signal: AbortSignal.timeout(240000)
     } as RequestInit & { duplex: "half" });
