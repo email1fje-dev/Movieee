@@ -1962,3 +1962,39 @@ input,textarea,select,button{max-width:100%}
   }
   .communityTopActions .communityBack{flex-basis:31px!important;width:31px!important;min-width:31px!important;height:31px!important}
 }
+
+
+/* Critical mobile pane visibility: the channel sidebar must never overlay the chat */
+@media(max-width:650px){
+  html body .communityWorkspace.mobileChat > .communityChannels{
+    display:none!important;
+    visibility:hidden!important;
+    pointer-events:none!important;
+  }
+  html body .communityWorkspace.mobileChat > .communityChat{
+    display:flex!important;
+    visibility:visible!important;
+    opacity:1!important;
+    pointer-events:auto!important;
+    position:relative!important;
+    z-index:2!important;
+    min-width:0!important;
+  }
+  html body .communityWorkspace.mobileChannels > .communityChat{
+    display:none!important;
+    visibility:hidden!important;
+    pointer-events:none!important;
+  }
+  html body .communityWorkspace.mobileChannels > .communityChannels{
+    display:flex!important;
+    visibility:visible!important;
+    pointer-events:auto!important;
+  }
+  html body .communityChannels > .communityProfile{
+    position:static!important;
+    bottom:auto!important;
+    z-index:auto!important;
+    margin-top:auto!important;
+    flex:0 0 auto!important;
+  }
+}
