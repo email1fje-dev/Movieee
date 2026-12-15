@@ -175,7 +175,7 @@ export default function Admin() {
   return <main className="adminStudio" dir="ltr">
     <header className="adminStudioTop">
       <a className="adminStudioBrand" href="/"><span>✦</span><b>CHERA</b><small>STUDIO</small></a>
-      <div className="adminStudioTopRight"><span className="adminStudioSecure"><i/>OWNER WORKSPACE</span><a href="/app">Watch room <ArrowUpRight size={15}/></a><button onClick={()=>void refresh()} disabled={loading} aria-label="Refresh dashboard"><RefreshCw size={16}/></button></div>
+      <div className="adminStudioTopRight"><span className="adminStudioSecure"><i/>OWNER WORKSPACE</span><a href="/admin/submissions"><Film size={15}/> Movie submissions</a><a href="/app">Watch room <ArrowUpRight size={15}/></a><button onClick={()=>void refresh()} disabled={loading} aria-label="Refresh dashboard"><RefreshCw size={16}/></button></div>
     </header>
     <div className="adminStudioLayout">
       <aside className="adminStudioSidebar">
