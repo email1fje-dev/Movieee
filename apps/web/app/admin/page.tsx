@@ -37,6 +37,7 @@ export default function Admin() {
   const [verificationSearch, setVerificationSearch] = useState("");
   const [verificationMsg, setVerificationMsg] = useState("");
   const [loading, setLoading] = useState(true);
+  const [authorized, setAuthorized] = useState(false);
   const [busyId, setBusyId] = useState("");
 
   const owner = useCallback(async () => {
@@ -48,11 +49,12 @@ export default function Admin() {
   }, []);
 
   const refresh = useCallback(async () => {
-    if (!supabase) { setLoading(false); setMsg("Supabase is not configured."); return; }
+    if (!supabase) { setLoading(false); setAuthorized(false); setMsg("Supabase is not configured."); return; }
     setLoading(true);
     const user = await supabase.auth.getUser();
-    if (!user.data.user) { setLoading(false); setMsg("Sign in with the Owner account to view this dashboard."); return; }
-    if (user.data.user.app_metadata?.role !== "owner" && user.data.user.app_metadata?.role !== "admin") { setLoading(false); setMsg("This account does not have CHERA admin permissions."); return; }
+    if (!user.data.user) { setLoading(false); setAuthorized(false); setMsg("Sign in with the Owner account to view this dashboard."); return; }
+    if (user.data.user.app_metadata?.role !== "owner" && user.data.user.app_metadata?.role !== "admin") { setLoading(false); setAuthorized(false); setMsg("This account does not have CHERA admin permissions."); return; }
+    setAuthorized(true);
     const [movieResult, screeningResult, announcementResult, profileResult, communityResult] = await Promise.all([
       supabase.from("movies").select("id,title,duration_minutes,created_at").order("created_at", { ascending: false }).limit(8),
       supabase.from("screenings").select("id,movie_title,cinema_slug,starts_at,ends_at,status,ticket_capacity").order("starts_at", { ascending: true }).limit(12),
@@ -75,7 +77,7 @@ export default function Admin() {
 
   useEffect(() => { void refresh(); }, [refresh]);
   useEffect(() => {
-    if(!supabase)return;
+    if(!supabase||!authorized)return;
     const channel=supabase.channel("chera-admin-live")
       .on("postgres_changes",{event:"*",schema:"public",table:"screenings"},()=>void refresh())
       .on("postgres_changes",{event:"*",schema:"public",table:"movies"},()=>void refresh())
@@ -84,7 +86,7 @@ export default function Admin() {
       .on("postgres_changes",{event:"*",schema:"public",table:"communities"},()=>void refresh())
       .subscribe();
     return()=>{void supabase!.removeChannel(channel)};
-  },[refresh]);
+  },[refresh,authorized]);
 
   async function uploadMovie() {
     setUploadMsg("");
@@ -166,6 +168,8 @@ export default function Admin() {
     const liveCount = screenings.filter((s) => s.status === "live").length;
   const upcomingCount = screenings.filter((s) => s.status === "scheduled").length;
 
+
+  if(!authorized)return <main className="adminStudio" dir="ltr"><section className="adminStudioNotice" role="status">{loading?"Checking CHERA admin access…":msg||"This area is restricted to CHERA administrators."}</section></main>;
 
   return <main className="adminStudio" dir="ltr">
     <header className="adminStudioTop">
