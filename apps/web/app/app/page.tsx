@@ -43,10 +43,11 @@ export default function WatchTogetherPage(){
   const current=screenings.find(s=>s.id===selected)??null;
   const fa=lang==="fa";
   const remaining=current?Math.max(0,new Date(current.starts_at).getTime()-now):0;
-  const isUpcoming=!!current&&current.status==="scheduled"&&remaining>0;
-  const isLive=!!current&&(current.status==="live"||(current.status==="scheduled"&&remaining<=0));
+  // The scheduled timestamp is the hard playback gate, even if a stale/early realtime status says live.
+  const isUpcoming=!!current&&remaining>0;
+  const isLive=!!current&&remaining<=0&&(current.status==="live"||current.status==="scheduled");
   const canControl=isAdmin||!!current;
-  const schedulePlaying=!!current&&(current.status==="live"||(current.status==="scheduled"&&remaining<=0));
+  const schedulePlaying=isLive;
   const watchIsPlaying=isLive;
   const watchPosition=useMemo(()=>isLive&&current?Math.max(0,(now-new Date(current.starts_at).getTime())/1000):0,[isLive,current?.starts_at,now]);
 
@@ -213,7 +214,7 @@ export default function WatchTogetherPage(){
       <div className="watchMainColumn">
         <div className="watchMovieHeading"><div><span className="watchEyebrow">{isLive?(fa?"اکران زنده":"NOW SHOWING"):(fa?"اکران بعدی":"UP NEXT")}</span><h2>{current.movie_title}</h2></div>{isLive&&<span className="watchStatus live">{fa?"پخش زنده":"LIVE"}</span>}</div>
         <div className={"watchPlayerShell "+(expanded?"expanded":"")}>
-          {videoUrl?<video ref={videoRef} className="watchVideo" src={videoUrl} playsInline autoPlay muted={muted} preload="auto" onLoadedMetadata={e=>{setDuration(e.currentTarget.duration||0);const target=Math.max(0,watchPosition);if(Math.abs(e.currentTarget.currentTime-target)>1.8){programmaticSeekRef.current=true;e.currentTarget.currentTime=target;}if(watchIsPlaying)void e.currentTarget.play().catch(()=>setNotice(fa?"پخش خودکار توسط مرورگر مسدود شد.":"Browser blocked autoplay."));setLocalTime(target)}} onTimeUpdate={e=>setLocalTime(e.currentTarget.currentTime)} onSeeking={e=>{if(!programmaticSeekRef.current){programmaticSeekRef.current=true;e.currentTarget.currentTime=Math.max(0,watchPosition);}}} onSeeked={()=>{programmaticSeekRef.current=false}} onPause={e=>{if(isLive&&!e.currentTarget.ended)void e.currentTarget.play().catch(()=>setNotice(fa?"مرورگر پخش خودکار را متوقف کرد.":"Browser interrupted autoplay."));}} onEnded={()=>void finishPlayback()}/>:<div className="watchPlayerPlaceholder"><Film size={42}/><strong>{isUpcoming?(fa?"فیلم برای شروع زمان‌بندی شده":"The film is scheduled"):(fa?"ویدئویی برای این اکران پیدا نشد":"No movie file is available for this screening")}</strong><span>{isUpcoming?(fa?"با رسیدن تایمر، اکران شروع می‌شود.":"The room opens when the countdown ends."):(fa?"ادمین باید فیلم را آپلود کند و اکران را فعال کند.":"An admin needs to upload a film and activate this screening.")}</span></div>}
+          {videoUrl?<video ref={videoRef} className="watchVideo" src={videoUrl} playsInline muted={muted} preload={watchIsPlaying?"auto":"none"} onLoadedMetadata={e=>{setDuration(e.currentTarget.duration||0);const target=Math.max(0,watchPosition);if(Math.abs(e.currentTarget.currentTime-target)>1.8){programmaticSeekRef.current=true;e.currentTarget.currentTime=target;}if(watchIsPlaying)void e.currentTarget.play().catch(()=>setNotice(fa?"پخش خودکار توسط مرورگر مسدود شد.":"Browser blocked autoplay."));setLocalTime(target)}} onTimeUpdate={e=>setLocalTime(e.currentTarget.currentTime)} onSeeking={e=>{if(!programmaticSeekRef.current){programmaticSeekRef.current=true;e.currentTarget.currentTime=Math.max(0,watchPosition);}}} onSeeked={()=>{programmaticSeekRef.current=false}} onPause={e=>{if(isLive&&!e.currentTarget.ended)void e.currentTarget.play().catch(()=>setNotice(fa?"مرورگر پخش خودکار را متوقف کرد.":"Browser interrupted autoplay."));}} onEnded={()=>void finishPlayback()}/>:<div className="watchPlayerPlaceholder"><Film size={42}/><strong>{isUpcoming?(fa?"فیلم برای شروع زمان‌بندی شده":"The film is scheduled"):(fa?"ویدئویی برای این اکران پیدا نشد":"No movie file is available for this screening")}</strong><span>{isUpcoming?(fa?"با رسیدن تایمر، اکران شروع می‌شود.":"The room opens when the countdown ends."):(fa?"ادمین باید فیلم را آپلود کند و اکران را فعال کند.":"An admin needs to upload a film and activate this screening.")}</span></div>}
           {isUpcoming&&<div className="watchCountdownOverlay"><span>{fa?"شروع اکران در":"PREMIERE STARTS IN"}</span><strong>{fmt(Math.ceil(remaining/1000))}</strong><small>{current.announcement|| (fa?"همه در همین اتاق منتظر شروع فیلم باشید.":"Stay in this room for the premiere.")}</small></div>}
 </div>
         <div className="watchControls">
