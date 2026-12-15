@@ -102,45 +102,46 @@ export default function Admin() {
     if (!title.trim() || !movieFile) { setUploadMsg("Enter a movie title and choose a video file."); return; }
     const videoExtension = /\.(mp4|m4v|mov|webm|mkv|avi|mpeg|mpg|ogv)$/i.test(movieFile.name);
     if (!movieFile.type.startsWith("video/") && !videoExtension) { setUploadMsg("Choose a video file from your device files."); return; }
-    if (movieFile.size > 2 * 1024 * 1024 * 1024) { setUploadMsg("This upload is over 2 GB. Use a storage workflow designed for large media files."); return; }
-    const safe = (name: string) => name.replace(/[^a-zA-Z0-9._-]/g, "_");
-    const mediaPath = user.id + "/" + crypto.randomUUID() + "-" + safe(movieFile.name);
-    setUploadProgress(0);
+    if (movieFile.size > 5 * 1024 * 1024 * 1024) { setUploadMsg("This file exceeds the single-request upload limit. Use a smaller file or the direct-link importer."); return; }
     const { data: sessionData } = await supabase.auth.getSession();
-    const accessToken = sessionData.session?.access_token;
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    if (!accessToken || !supabaseUrl || !supabaseKey) { setUploadProgress(null); setUploadMsg("Could not start upload: authentication or storage configuration is missing."); return; }
-    const mediaError = await new Promise<string | null>((resolve) => {
-      const xhr = new XMLHttpRequest();
-      xhr.open("POST", `${supabaseUrl}/storage/v1/object/movie-media/${mediaPath.split("/").map(encodeURIComponent).join("/")}`);
-      xhr.setRequestHeader("apikey", supabaseKey);
-      xhr.setRequestHeader("Authorization", `Bearer ${accessToken}`);
-      xhr.setRequestHeader("Content-Type", movieFile.type || "application/octet-stream");
-      xhr.setRequestHeader("x-upsert", "false");
-      xhr.upload.onprogress = (event) => {
-        if (event.lengthComputable) setUploadProgress(Math.min(99, Math.round((event.loaded / event.total) * 100)));
-      };
-      xhr.onload = () => {
-        if (xhr.status >= 200 && xhr.status < 300) resolve(null);
-        else { try { resolve(JSON.parse(xhr.responseText).message || xhr.responseText); } catch { resolve(xhr.responseText || `Upload failed (${xhr.status})`); } }
-      };
-      xhr.onerror = () => resolve("Network error while uploading the video.");
-      xhr.onabort = () => resolve("Upload was cancelled.");
-      xhr.send(movieFile);
-    });
-    if (mediaError) { setUploadProgress(null); setUploadMsg(mediaError); return; }
-    setUploadProgress(100);
-    let posterPath: string | null = null;
-    if (posterFile) {
-      posterPath = user.id + "/" + crypto.randomUUID() + "-" + safe(posterFile.name);
-      const { error } = await supabase.storage.from("movie-posters").upload(posterPath, posterFile, { contentType: posterFile.type, upsert: false });
-      if (error) { setUploadMsg("Video uploaded, but poster upload failed: " + error.message); return; }
+    const token = sessionData.session?.access_token;
+    if (!token) { setUploadMsg("Please sign in again."); return; }
+    setUploadProgress(0);
+    try {
+      const signedResponse = await fetch("/api/admin/import-movie", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ action: "presign-put", fileName: movieFile.name, contentType: movieFile.type || "application/octet-stream" })
+      });
+      const signed = await signedResponse.json();
+      if (!signedResponse.ok) throw new Error(signed.error || "Could not prepare Railway upload.");
+      const uploadError = await new Promise<string | null>((resolve) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("PUT", signed.uploadUrl);
+        xhr.setRequestHeader("Content-Type", movieFile.type || "application/octet-stream");
+        xhr.upload.onprogress = (event) => { if (event.lengthComputable) setUploadProgress(Math.min(99, Math.round(event.loaded / event.total * 100))); };
+        xhr.onload = () => resolve(xhr.status >= 200 && xhr.status < 300 ? null : `Railway upload failed (${xhr.status}): ${xhr.responseText.slice(0, 250)}`);
+        xhr.onerror = () => resolve("Network error while uploading the video.");
+        xhr.onabort = () => resolve("Upload was cancelled.");
+        xhr.send(movieFile);
+      });
+      if (uploadError) throw new Error(uploadError);
+      setUploadProgress(100);
+      let posterPath: string | null = null;
+      if (posterFile) {
+        posterPath = user.id + "/" + crypto.randomUUID() + "-" + posterFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const { error } = await supabase.storage.from("movie-posters").upload(posterPath, posterFile, { contentType: posterFile.type, upsert: false });
+        if (error) throw new Error("Video uploaded, but poster upload failed: " + error.message);
+      }
+      const { error } = await supabase.from("movies").insert({ title: title.trim(), duration_minutes: Number(movieDuration) || null, media_path: signed.mediaPath, poster_path: posterPath, uploaded_by: user.id });
+      if (error) throw new Error("Video uploaded, but adding it to the library failed: " + error.message);
+      setUploadMsg("Movie uploaded to Railway Storage and added to the library.");
+      setTitle(""); setMovieFile(null); setPosterFile(null); await refresh();
+    } catch (error) {
+      setUploadMsg(error instanceof Error ? error.message : "Movie upload failed.");
+    } finally {
+      window.setTimeout(() => setUploadProgress(null), 1800);
     }
-    const { error } = await supabase.from("movies").insert({ title: title.trim(), duration_minutes: Number(movieDuration) || null, media_path: mediaPath, poster_path: posterPath, uploaded_by: user.id });
-    setUploadMsg(error ? "Video uploaded, but adding it to the library failed: " + error.message : "Movie uploaded and added to the library.");
-    if (!error) { setTitle(""); setMovieFile(null); setPosterFile(null); await refresh(); }
-    window.setTimeout(() => setUploadProgress(null), 1800);
   }
 
   async function importMovieFromUrl() {
@@ -169,7 +170,7 @@ export default function Admin() {
       };
 
       const sessionKey = "chera-resumable-movie-import";
-      type ImportSession = { sourceUrl: string; fileName: string; uploadUrl: string; mediaPath: string; contentType: string; totalBytes: number; chunkBytes: number; offset: number };
+      type ImportSession = { sourceUrl: string; fileName: string; uploadId: string; mediaPath: string; contentType: string; totalBytes: number; chunkBytes: number; offset: number; parts: { PartNumber: number; ETag: string }[] };
       let saved: ImportSession | null = null;
       try {
         const raw = sessionStorage.getItem(sessionKey);
@@ -182,7 +183,7 @@ export default function Admin() {
       if (!session) {
         setImportStatus("Checking the source link and creating a resumable upload…");
         const initialized = await requestApi({ action: "init", url: sourceUrl, fileName });
-        session = { sourceUrl, fileName, uploadUrl: initialized.uploadUrl, mediaPath: initialized.mediaPath, contentType: initialized.contentType, totalBytes: initialized.totalBytes, chunkBytes: initialized.chunkBytes, offset: 0 };
+        session = { sourceUrl, fileName, uploadId: initialized.uploadId, mediaPath: initialized.mediaPath, contentType: initialized.contentType, totalBytes: initialized.totalBytes, chunkBytes: initialized.chunkBytes, offset: 0, parts: [] };
         try { sessionStorage.setItem(sessionKey, JSON.stringify(session)); } catch {}
       } else {
         setImportStatus("Resuming the previous transfer…");
@@ -203,7 +204,7 @@ export default function Admin() {
             result = await requestApi({
               action: "chunk",
               url: session.sourceUrl,
-              uploadUrl: session.uploadUrl,
+              uploadId: session.uploadId,
               mediaPath: session.mediaPath,
               totalBytes: session.totalBytes,
               offset: startOffset
@@ -220,13 +221,16 @@ export default function Admin() {
         }
         if (lastError) throw lastError;
         if (!result || !Number.isSafeInteger(result.offset) || result.offset <= startOffset && !result.complete) throw new Error("The upload did not advance. Please retry the import.");
+        if (result.etag && result.partNumber) { session.parts = session.parts.filter(part => part.PartNumber !== result.partNumber); session.parts.push({ PartNumber: result.partNumber, ETag: result.etag }); }
         session.offset = result.offset;
         setImportBytes(session.offset);
         setImportProgress(Math.min(100, Math.floor((session.offset / session.totalBytes) * 100)));
         try { sessionStorage.setItem(sessionKey, JSON.stringify(session)); } catch {}
       }
 
-      setImportStatus("Finalizing the video in Storage and saving the movie details…");
+      setImportStatus("Finalizing the video in Railway Storage…");
+      await requestApi({ action: "complete", mediaPath: session.mediaPath, uploadId: session.uploadId, parts: session.parts });
+      setImportStatus("Saving the movie details…");
       let posterPath: string | null = null;
       if (posterFile) {
         posterPath = user.id + "/" + crypto.randomUUID() + "-" + posterFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
