@@ -29,14 +29,14 @@ export default function Login(){
    const{error}=await supabase.auth.signInWithPassword({email:email.trim(),password});
    setBusy(false);
    if(error){setMsg(friendlyEmailError(error));return}
-   setMsg("Signed in. Opening CHERA…");window.location.assign("/app");return;
+   setMsg("Signed in. Opening CHERA…");window.location.assign("/community");return;
   }
   if(mode==="signup"){
    const{data,error}=await supabase.auth.signUp({email:email.trim(),password,options:{emailRedirectTo:window.location.origin+"/auth/callback"}});
    setBusy(false);
    if(error){setMsg(friendlyEmailError(error));setNeedsResend(true);return}
    if(!data.session){setNeedsResend(true);setMsg("Account created. Check your inbox and spam folder for the confirmation email. If no email arrives, CHERA's Supabase SMTP sender needs to be configured.");return}
-   setMsg("Account created. Opening CHERA…");window.location.assign("/app");return;
+   setMsg("Account created. Opening CHERA…");window.location.assign("/community");return;
   }
   const{error}=await supabase.auth.signInWithOtp({email:email.trim(),options:{emailRedirectTo:window.location.origin+"/auth/callback"}});
   setBusy(false);
