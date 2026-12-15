@@ -3,10 +3,9 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
-import { CalendarClock, Check, Clock3, Film, Languages, LogOut, MessageCircle, Pause, Play, Send, Settings2, Volume2, VolumeX, Maximize2, Expand, Ticket } from "lucide-react";
+import { CalendarClock, Check, Film, Languages, LogOut, MessageCircle, Send, Volume2, VolumeX, Maximize2, Expand, Ticket } from "lucide-react";
 
 type Screening = { id:string; movie_id:string|null; movie_title:string; starts_at:string; ends_at:string|null; status:string; announcement:string; cinema_slug:string };
-type WatchState = { screening_id:string; media_time_seconds:number; is_playing:boolean; updated_at:string; updated_by:string|null };
 type ChatMessage = { id:string; user_id:string; body:string; created_at:string; profiles?:{display_name?:string;username?:string}|null };
 
 const fmt = (seconds:number) => {
@@ -17,7 +16,6 @@ const fmt = (seconds:number) => {
 export default function WatchTogetherPage(){
   const router=useRouter();
   const videoRef=useRef<HTMLVideoElement>(null);
-  const autoStartedRef=useRef("");
   const programmaticSeekRef=useRef(false);
   const chatEndRef=useRef<HTMLDivElement>(null);
   const [userId,setUserId]=useState("");
@@ -28,7 +26,7 @@ export default function WatchTogetherPage(){
   const [screenings,setScreenings]=useState<Screening[]>([]);
   const [selected,setSelected]=useState("");
   const [videoUrl,setVideoUrl]=useState("");
-  const [watch,setWatch]=useState<WatchState|null>(null);
+  const [completedScreeningId,setCompletedScreeningId]=useState("");
   const [ticketAccessFor,setTicketAccessFor]=useState("");
   const [ticketCode,setTicketCode]=useState("");
   const [ticketError,setTicketError]=useState("");
@@ -39,10 +37,8 @@ export default function WatchTogetherPage(){
   const [now,setNow]=useState(Date.now());
   const [duration,setDuration]=useState(0);
   const [localTime,setLocalTime]=useState(0);
-  const [muted,setMuted]=useState(false);
+  const [muted,setMuted]=useState(true);
   const [busy,setBusy]=useState(false);
-  const [needsTap,setNeedsTap]=useState(false);
-  const [showSettings,setShowSettings]=useState(false);
   const current=screenings.find(s=>s.id===selected)??null;
   const fa=lang==="fa";
   const remaining=current?Math.max(0,new Date(current.starts_at).getTime()-now):0;
@@ -50,12 +46,8 @@ export default function WatchTogetherPage(){
   const isLive=!!current&&(current.status==="live"||(current.status==="scheduled"&&remaining<=0));
   const canControl=isAdmin||!!current;
   const schedulePlaying=!!current&&(current.status==="live"||(current.status==="scheduled"&&remaining<=0));
-  const watchIsPlaying=!isUpcoming&&(watch?watch.is_playing:schedulePlaying);
-  const watchPosition=useMemo(()=>{
-    if(!watch)return schedulePlaying&&current?Math.max(0,(now-new Date(current.starts_at).getTime())/1000):0;
-    const base=Number(watch.media_time_seconds)||0;
-    return watch.is_playing?base+Math.max(0,(now-new Date(watch.updated_at).getTime())/1000):base;
-  },[watch,schedulePlaying,current?.starts_at,now]);
+  const watchIsPlaying=isLive;
+  const watchPosition=useMemo(()=>isLive&&current?Math.max(0,(now-new Date(current.starts_at).getTime())/1000):0,[isLive,current?.starts_at,now]);
 
   const loadScreenings=useCallback(async()=>{
     if(!supabase)return;
@@ -85,20 +77,18 @@ export default function WatchTogetherPage(){
     return()=>{active=false;subscription.unsubscribe()};
   },[router,loadScreenings]);
 
-  useEffect(()=>{const id=window.setInterval(()=>setNow(Date.now()),500);return()=>window.clearInterval(id)},[]);
+  useEffect(()=>{const id=window.setInterval(()=>setNow(Date.now()),200);return()=>window.clearInterval(id)},[]);
 
   useEffect(()=>{
     if(!supabase||!selected||ticketAccessFor!==selected)return;
     let active=true;
-    setVideoUrl("");setWatch(null);setMessages([]);setNeedsTap(false);
+    setVideoUrl("");setMessages([]);
     const load=async()=>{
-      const [stateResult,chatResult,movieResult]=await Promise.all([
-        supabase!.from("screening_watch_state").select("*").eq("screening_id",selected).maybeSingle(),
+      const [chatResult,movieResult]=await Promise.all([
         supabase!.from("screening_chat_messages").select("id,user_id,body,created_at,profiles(display_name,username)").eq("screening_id",selected).order("created_at",{ascending:true}).limit(150),
         supabase!.from("screenings").select("movie_id,status").eq("id",selected).single()
       ]);
       if(!active)return;
-      if(stateResult.data)setWatch(stateResult.data as WatchState);
       setMessages((chatResult.data??[]) as unknown as ChatMessage[]);
       if(movieResult.data?.movie_id&&["scheduled","live"].includes(movieResult.data.status)){
         const {data:movie}=await supabase!.from("movies").select("media_path").eq("id",movieResult.data.movie_id).single();
@@ -110,66 +100,36 @@ export default function WatchTogetherPage(){
     };
     void load();
     const channel=supabase.channel("watch-together-"+selected)
-      .on("postgres_changes",{event:"*",schema:"public",table:"screening_watch_state",filter:"screening_id=eq."+selected},payload=>{
-        if(payload.new&&Object.keys(payload.new).length)setWatch(payload.new as WatchState);
-      })
       .on("postgres_changes",{event:"INSERT",schema:"public",table:"screening_chat_messages",filter:"screening_id=eq."+selected},async()=>{
         const {data}=await supabase!.from("screening_chat_messages").select("id,user_id,body,created_at,profiles(display_name,username)").eq("screening_id",selected).order("created_at",{ascending:true}).limit(150);
         if(active)setMessages((data??[]) as unknown as ChatMessage[]);
       })
       .subscribe();
     const screeningChannel=supabase.channel("watch-screening-status-"+selected)
-      .on("postgres_changes",{event:"UPDATE",schema:"public",table:"screenings",filter:"id=eq."+selected},()=>void loadScreenings())
-      .subscribe();
+      .on("postgres_changes",{event:"UPDATE",schema:"public",table:"screenings",filter:"id=eq."+selected},payload=>{
+        const row=payload.new as Screening;
+        if(row.status==="completed"||row.status==="cancelled"){
+          setCompletedScreeningId(selected);
+          setScreenings(old=>old.filter(s=>s.id!==selected));
+        }else setScreenings(old=>old.map(s=>s.id===selected?row:s));
+      }).subscribe();
     return()=>{active=false;void supabase!.removeChannel(channel);void supabase!.removeChannel(screeningChannel)};
   },[selected,loadScreenings,ticketAccessFor]);
 
   useEffect(()=>{
     const v=videoRef.current;
-    if(!v||!videoUrl)return;
+    if(!v||!videoUrl||!watchIsPlaying)return;
     const target=Math.max(0,watchPosition);
     if(Number.isFinite(v.duration)&&v.duration>0&&Math.abs(v.currentTime-target)>1.8){
       try{programmaticSeekRef.current=true;v.currentTime=Math.min(target,Math.max(0,v.duration-0.25))}catch{}
     }
-    if(watchIsPlaying){
-      void v.play().then(()=>setNeedsTap(false)).catch(()=>setNeedsTap(true));
-    }else if(!v.paused){v.pause()}
+    if(v.paused)void v.play().catch(()=>setNotice(fa?"برای پخش خودکار، حالت بی‌صدا را فعال نگه دار.":"Autoplay was blocked by the browser."));
     setLocalTime(target);
-  },[watch,watchIsPlaying,watchPosition,videoUrl]);
+  },[watchIsPlaying,watchPosition,videoUrl,fa]);
 
   useEffect(()=>{chatEndRef.current?.scrollIntoView({behavior:"smooth"})},[messages.length]);
 
-  async function publishState(is_playing:boolean,media_time_seconds:number){
-    if(!supabase||!current||!isAdmin)return;
-    setBusy(true);setNotice("");
-    const payload={screening_id:current.id,media_time_seconds:Math.max(0,media_time_seconds),is_playing,updated_by:userId,updated_at:new Date().toISOString()};
-    const {error}=await supabase.from("screening_watch_state").upsert(payload,{onConflict:"screening_id"});
-    if(error)setNotice(error.message);else setWatch(payload as WatchState);
-    setBusy(false);
-  }
-
-  async function togglePlayback(){
-    const v=videoRef.current;if(!v||!current||isUpcoming)return;
-    if(!isAdmin){if(watchIsPlaying){void v.play().then(()=>setNeedsTap(false)).catch(()=>setNeedsTap(true));}return;}
-    const next=!watchIsPlaying;
-    const at=v.currentTime||watchPosition;
-    if(next){try{await v.play()}catch{setNeedsTap(true)}}
-    else v.pause();
-    await publishState(next,at);
-  }
-
-
-  useEffect(()=>{
-    if(!supabase||!isAdmin||!current||current.status!=="scheduled"||remaining>0||autoStartedRef.current===current.id)return;
-    autoStartedRef.current=current.id;
-    void (async()=>{
-      const {error}=await supabase!.from("screenings").update({status:"live"}).eq("id",current.id);
-      if(error){setNotice(error.message);return;}
-      const payload={screening_id:current.id,media_time_seconds:Math.max(0,(Date.now()-new Date(current.starts_at).getTime())/1000),is_playing:true,updated_by:userId,updated_at:new Date().toISOString()};
-      const {error:stateError}=await supabase!.from("screening_watch_state").upsert(payload,{onConflict:"screening_id"});
-      if(stateError)setNotice(stateError.message);else setWatch(payload as WatchState);
-    })();
-  },[current?.id,current?.status,remaining,isAdmin,userId]);
+remove all manual control and old start effect
 
   async function enterWithTicket(){
     if(!supabase||!selected||!ticketCode.trim())return;
@@ -178,6 +138,14 @@ export default function WatchTogetherPage(){
     if(error){setTicketError(error.message);return;}
     if(data!==true){setTicketError(fa?"کد بلیت معتبر نیست یا برای این اکران صادر نشده.":"That ticket code is invalid for this screening.");return;}
     setTicketAccessFor(selected);setTicketCode("");setTicketError("");
+  }
+
+  async function finishPlayback(){
+    if(!current||completedScreeningId===current.id)return;
+    setCompletedScreeningId(current.id);
+    setScreenings(old=>old.filter(s=>s.id!==current.id));
+    const {error}=await supabase!.rpc("finish_screening_from_playback",{p_screening_id:current.id});
+    if(error)setNotice(error.message);
   }
 
   async function toggleExpanded(){setExpanded(v=>!v)}
@@ -215,23 +183,19 @@ export default function WatchTogetherPage(){
 
     {screenings.length>1&&<div className="watchScreeningPicker"><CalendarClock size={17}/><select value={selected} onChange={e=>setSelected(e.target.value)}>{screenings.map(s=><option key={s.id} value={s.id}>{s.movie_title} · {new Date(s.starts_at).toLocaleString()}</option>)}</select></div>}
 
-    {current&&ticketAccessFor!==selected?<section className="ticketEntryGate"><div className="ticketGateIcon"><Ticket size={28}/></div><span className="watchEyebrow">{fa?"ورود به سالن اکران":"SCREENING ADMISSION"}</span><h2>{fa?"بلیتت رو آماده کن":"Your ticket, please"}</h2><p>{fa?"برای ورود به سالن، کد اختصاصی روی بلیت همین اکران رو وارد کن.":"Enter the unique code printed on your ticket for this screening."}</p><form onSubmit={e=>{e.preventDefault();void enterWithTicket()}}><input value={ticketCode} onChange={e=>setTicketCode(e.target.value.toUpperCase())} placeholder={fa?"کد ۱۲ رقمی بلیت":"12-character ticket code"} maxLength={12} autoComplete="off"/><button disabled={ticketCode.trim().length!==12}><Ticket size={16}/>{fa?"بررسی و ورود":"Verify & enter"}</button></form>{ticketError&&<p className="ticketError">{ticketError}</p>}<a href={"/tickets?screening="+selected}>{fa?"هنوز بلیت نداری؟ برو باجه بلیت‌فروشی":"Need a ticket? Visit the ticket booth"}</a></section>:current?<section className="watchLayout">
+    {completedScreeningId===selected?<section className="watchFinished"><div className="watchFinishedMark">✦</div><span>CHERA CINEMA</span><h2>{fa?"مرسی که همراه ما بودید":"Thank you for watching"}</h2><p>{fa?"اکران به پایان رسید. امیدواریم از تماشای فیلم لذت برده باشید.":"This screening has ended. We hope you enjoyed the movie."}</p></section>:current&&ticketAccessFor!==selected?<section className="ticketEntryGate"><div className="ticketGateIcon"><Ticket size={28}/></div><span className="watchEyebrow">{fa?"ورود به سالن اکران":"SCREENING ADMISSION"}</span><h2>{fa?"بلیتت رو آماده کن":"Your ticket, please"}</h2><p>{fa?"برای ورود به سالن، کد اختصاصی روی بلیت همین اکران رو وارد کن.":"Enter the unique code printed on your ticket for this screening."}</p><form onSubmit={e=>{e.preventDefault();void enterWithTicket()}}><input value={ticketCode} onChange={e=>setTicketCode(e.target.value.toUpperCase())} placeholder={fa?"کد ۱۲ رقمی بلیت":"12-character ticket code"} maxLength={12} autoComplete="off"/><button disabled={ticketCode.trim().length!==12}><Ticket size={16}/>{fa?"بررسی و ورود":"Verify & enter"}</button></form>{ticketError&&<p className="ticketError">{ticketError}</p>}<a href={"/tickets?screening="+selected}>{fa?"هنوز بلیت نداری؟ برو باجه بلیت‌فروشی":"Need a ticket? Visit the ticket booth"}</a></section>:current?<section className="watchLayout">
       <div className="watchMainColumn">
-        <div className="watchMovieHeading"><div><span className="watchEyebrow">{current.status==="live"?(fa?"اکران زنده":"NOW SHOWING"):(fa?"اکران بعدی":"UP NEXT")}</span><h2>{current.movie_title}</h2></div><span className={"watchStatus "+(isLive?"live":"")}>{isLive?(fa?"پخش زنده":"LIVE"):(fa?"به‌زودی":"UPCOMING")}</span></div>
+        <div className="watchMovieHeading"><div><span className="watchEyebrow">{isLive?(fa?"اکران زنده":"NOW SHOWING"):(fa?"اکران بعدی":"UP NEXT")}</span><h2>{current.movie_title}</h2></div>{isLive&&<span className="watchStatus live">{fa?"پخش زنده":"LIVE"}</span>}</div>
         <div className={"watchPlayerShell "+(expanded?"expanded":"")}>
-          {videoUrl?<video ref={videoRef} className="watchVideo" src={videoUrl} playsInline preload="metadata" muted={muted} onLoadedMetadata={e=>{setDuration(e.currentTarget.duration||0);const target=Math.max(0,watchPosition);if(Math.abs(e.currentTarget.currentTime-target)>1.8){programmaticSeekRef.current=true;e.currentTarget.currentTime=target;}setLocalTime(target)}} onTimeUpdate={e=>setLocalTime(e.currentTarget.currentTime)} onSeeking={e=>{if(!programmaticSeekRef.current){programmaticSeekRef.current=true;e.currentTarget.currentTime=Math.max(0,watchPosition);}}} onSeeked={()=>{programmaticSeekRef.current=false}} onEnded={e=>{if(isAdmin)void publishState(false,e.currentTarget.currentTime)}}/>:<div className="watchPlayerPlaceholder"><Film size={42}/><strong>{isUpcoming?(fa?"فیلم برای شروع زمان‌بندی شده":"The film is scheduled"):(fa?"ویدئویی برای این اکران پیدا نشد":"No movie file is available for this screening")}</strong><span>{isUpcoming?(fa?"با رسیدن تایمر، اکران شروع می‌شود.":"The room opens when the countdown ends."):(fa?"ادمین باید فیلم را آپلود کند و اکران را فعال کند.":"An admin needs to upload a film and activate this screening.")}</span></div>}
+          {videoUrl?<video ref={videoRef} className="watchVideo" src={videoUrl} playsInline autoPlay muted={muted} preload="auto" onLoadedMetadata={e=>{setDuration(e.currentTarget.duration||0);const target=Math.max(0,watchPosition);if(Math.abs(e.currentTarget.currentTime-target)>1.8){programmaticSeekRef.current=true;e.currentTarget.currentTime=target;}if(watchIsPlaying)void e.currentTarget.play().catch(()=>setNotice(fa?"پخش خودکار توسط مرورگر مسدود شد.":"Browser blocked autoplay."));setLocalTime(target)}} onTimeUpdate={e=>setLocalTime(e.currentTarget.currentTime)} onSeeking={e=>{if(!programmaticSeekRef.current){programmaticSeekRef.current=true;e.currentTarget.currentTime=Math.max(0,watchPosition);}}} onSeeked={()=>{programmaticSeekRef.current=false}} onEnded={()=>void finishPlayback()}/>:<div className="watchPlayerPlaceholder"><Film size={42}/><strong>{isUpcoming?(fa?"فیلم برای شروع زمان‌بندی شده":"The film is scheduled"):(fa?"ویدئویی برای این اکران پیدا نشد":"No movie file is available for this screening")}</strong><span>{isUpcoming?(fa?"با رسیدن تایمر، اکران شروع می‌شود.":"The room opens when the countdown ends."):(fa?"ادمین باید فیلم را آپلود کند و اکران را فعال کند.":"An admin needs to upload a film and activate this screening.")}</span></div>}
           {isUpcoming&&<div className="watchCountdownOverlay"><span>{fa?"شروع اکران در":"PREMIERE STARTS IN"}</span><strong>{fmt(remaining/1000)}</strong><small>{current.announcement|| (fa?"همه در همین اتاق منتظر شروع فیلم باشید.":"Stay in this room for the premiere.")}</small></div>}
-          {needsTap&&<button className="watchTapToSync" onClick={()=>{const v=videoRef.current;if(v)void v.play().then(()=>setNeedsTap(false)).catch(()=>setNotice(fa?"برای پخش، یک بار روی دکمهٔ پخش بزن.":"Tap play to enable playback."))}}>{fa?"برای هماهنگ‌شدن ضربه بزن":"Tap to sync playback"}</button>}
-        </div>
+remove tap to sync        </div>
         <div className="watchControls">
-          <button className="watchPlayBtn" disabled={!videoUrl||isUpcoming||(!isAdmin&&!watchIsPlaying)} onClick={()=>void togglePlayback()}>{watchIsPlaying?<Pause size={18}/>:<Play size={18}/>}</button>
-          <span className="watchTime">{fmt(localTime)} / {fmt(duration)}</span><span className="watchNoSeek">{fa?"جلو و عقب‌بردن غیرفعال است":"Seeking is disabled"}</span>
+          <span className="watchTime">{fmt(localTime)} / {fmt(duration)}</span>
           <button className="watchIconBtn" onClick={()=>void toggleExpanded()} aria-label="Expand player"><Expand size={18}/></button>
           <button className="watchIconBtn" onClick={()=>void toggleFullscreen()} aria-label="Fullscreen"><Maximize2 size={18}/></button>
           <button className="watchIconBtn" onClick={()=>setMuted(v=>!v)} aria-label="Toggle mute">{muted?<VolumeX size={18}/>:<Volume2 size={18}/>}</button>
-          {isAdmin&&<button className="watchIconBtn" onClick={()=>setShowSettings(v=>!v)} aria-label="Admin controls"><Settings2 size={18}/></button>}
         </div>
-        {showSettings&&isAdmin&&<div className="watchAdminControls"><span>{fa?"کنترل پخش فقط برای ادمین":"Playback controls are admin-only"}</span><button className="watchSmallBtn" onClick={()=>void loadScreenings()}>{fa?"به‌روزرسانی":"Refresh room"}</button></div>}
         <div className="watchSyncNote"><Check size={15}/>{fa?"وضعیت پخش برای همه از یک ساعت مشترک هماهنگ می‌شود.":"Playback position is synchronized from one shared room clock."}</div>
       </div>
 
