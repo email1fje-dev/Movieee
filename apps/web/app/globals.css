@@ -1690,3 +1690,41 @@ header.communityTop .communityTopActions > button.communityIcon.languageToggleBu
   .ticketIssuedActions{flex-wrap:wrap!important}
   .ticketIssuedActions button,.ticketIssuedActions a{flex:1 1 auto!important;justify-content:center!important;font-size:10px!important;padding:10px!important}
 }
+
+
+/* Compact CHERA watch header on phones: keep navigation in one row */
+@media(max-width:700px){
+  html body .watchApp .watchTopbar{
+    box-sizing:border-box!important;width:100%!important;
+    padding:10px 14px 12px!important;gap:10px!important;
+    display:flex!important;flex-direction:column!important;
+    align-items:stretch!important;justify-content:flex-start!important;
+    border-bottom:1px solid #ffffff18!important;
+  }
+  html body .watchApp .watchTopbar .watchBrand{
+    align-self:flex-start!important;display:flex!important;align-items:center!important;
+    gap:6px!important;font-size:18px!important;line-height:1!important;
+    margin:0!important;padding:0!important;min-height:25px!important;
+  }
+  html body .watchApp .watchTopbar .watchBrand small{display:none!important}
+  html body .watchApp .watchTopActions{
+    box-sizing:border-box!important;width:100%!important;min-width:0!important;
+    display:flex!important;flex-flow:row nowrap!important;align-items:center!important;
+    justify-content:space-between!important;gap:6px!important;margin:0!important;
+  }
+  html body .watchApp .watchTopActions .watchEmail{display:none!important}
+  html body .watchApp .watchTopActions .watchAdminLink{
+    box-sizing:border-box!important;flex:1 1 0!important;width:auto!important;
+    min-width:0!important;max-width:none!important;height:38px!important;min-height:38px!important;
+    padding:5px 3px!important;display:inline-flex!important;align-items:center!important;
+    justify-content:center!important;gap:4px!important;white-space:nowrap!important;
+    font-size:clamp(9px,2.7vw,11px)!important;line-height:1!important;border-radius:9px!important;
+  }
+  html body .watchApp .watchTopActions .watchAdminLink svg{width:12px!important;height:12px!important;flex:none!important}
+  html body .watchApp .watchTopActions .watchIconBtn{
+    box-sizing:border-box!important;flex:0 0 36px!important;width:36px!important;
+    min-width:36px!important;max-width:36px!important;height:38px!important;min-height:38px!important;
+    padding:0!important;display:grid!important;place-items:center!important;
+  }
+  html body .watchApp .watchTopActions .watchIconBtn svg{width:16px!important;height:16px!important}
+}
