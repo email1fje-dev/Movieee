@@ -18,7 +18,7 @@ export default function Home(){
  const t=words[lang];
  return <main className={"cheraHome "+(languageSwitching?"languageSwitching":"")} dir={lang==="fa"?"rtl":"ltr"}>
   <header className="cheraHomeNav">
-   <a href="/" className="cheraHomeBrand"><span className="cheraHomeMark">✦</span><span>CHERA<small>WATCH TOGETHER</small></span></a>
+   <a href="/" className="cheraHomeBrand"><span className="cheraHomeMark">✦</span><span>CHERA <span className="christmasEdition">Christmas Edition</span><small>WATCH TOGETHER</small></span></a>
    <nav>{t.nav.map((n,i)=><a key={n} href={["#discover","#how","#community"][i]}>{n}</a>)}</nav>
    <div className="cheraHomeNavActions"><button className="cheraHomeLanguage" onClick={toggle}><Languages size={16}/>{lang==="fa"?"EN":"FA"}</button><a className="cheraHomeNavCta" href="/community">{t.enter}<ArrowUpRight size={16}/></a></div>
   </header>
@@ -35,6 +35,6 @@ export default function Home(){
    </div>
   </section>
   <section className="cheraHomeCommunity" id="community"><div className="cheraHomeCommunityGlow"/><div><span className="cheraHomeKicker">{lang==="fa"?"بعد از تیتراژ هم کنار هم":"THE STORY CONTINUES"}</span><h2>{lang==="fa"?"فیلم تمام می‌شود؛ گفت‌وگو نه.":"The credits roll. The conversation doesn't."}</h2><p>{lang==="fa"?"به انجمن CHERA سر بزنید، دربارهٔ فیلم‌ها حرف بزنید و برای اکران بعدی قرار بگذارید.":"Drop into the CHERA community, talk about films and plan your next premiere."}</p></div><a className="cheraHomePrimary" href="/community">{lang==="fa"?"رفتن به انجمن":"Visit the community"}<ArrowUpRight size={16}/></a></section>
-  <footer className="cheraHomeFooter"><a href="/" className="cheraHomeBrand"><span className="cheraHomeMark">✦</span><span>CHERA<small>WATCH TOGETHER</small></span></a><span>{t.footer}</span><span>{t.availability}</span><span>© {new Date().getFullYear()} CHERA</span></footer>
+  <footer className="cheraHomeFooter"><a href="/" className="cheraHomeBrand"><span className="cheraHomeMark">✦</span><span>CHERA <span className="christmasEdition">Christmas Edition</span><small>WATCH TOGETHER</small></span></a><span>{t.footer}</span><span>{t.availability}</span><span>© {new Date().getFullYear()} CHERA</span></footer>
  </main>
 }
