@@ -176,7 +176,7 @@ export default function Admin() {
         const raw = sessionStorage.getItem(sessionKey);
         if (raw) {
           const parsed = JSON.parse(raw) as ImportSession;
-          if (parsed.sourceUrl === sourceUrl && parsed.fileName === fileName) saved = parsed;
+          if (parsed.sourceUrl === sourceUrl && parsed.fileName === fileName && parsed.uploadId && Array.isArray(parsed.parts)) saved = parsed;
         }
       } catch { saved = null; }
       let session = saved;
