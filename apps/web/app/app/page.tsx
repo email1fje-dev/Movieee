@@ -130,7 +130,6 @@ export default function WatchTogetherPage(){
 
   useEffect(()=>{chatEndRef.current?.scrollIntoView({behavior:"smooth"})},[messages.length]);
 
-remove all manual control and old start effect
 
   async function enterWithTicket(){
     if(!supabase||!selected||!ticketCode.trim())return;
