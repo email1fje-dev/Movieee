@@ -28,6 +28,7 @@ export default function Admin() {
   const [audience, setAudience] = useState("all");
   const [msg, setMsg] = useState("");
   const [uploadMsg, setUploadMsg] = useState("");
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [announceMsg, setAnnounceMsg] = useState("");
   const [movies, setMovies] = useState<Movie[]>([]);
   const [screenings, setScreenings] = useState<Screening[]>([]);
@@ -98,8 +99,32 @@ export default function Admin() {
     if (movieFile.size > 2 * 1024 * 1024 * 1024) { setUploadMsg("This upload is over 2 GB. Use a storage workflow designed for large media files."); return; }
     const safe = (name: string) => name.replace(/[^a-zA-Z0-9._-]/g, "_");
     const mediaPath = user.id + "/" + crypto.randomUUID() + "-" + safe(movieFile.name);
-    const { error: mediaError } = await supabase.storage.from("movie-media").upload(mediaPath, movieFile, { contentType: movieFile.type, upsert: false });
-    if (mediaError) { setUploadMsg(mediaError.message); return; }
+    setUploadProgress(0);
+    const { data: sessionData } = await supabase.auth.getSession();
+    const accessToken = sessionData.session?.access_token;
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!accessToken || !supabaseUrl || !supabaseKey) { setUploadProgress(null); setUploadMsg("Could not start upload: authentication or storage configuration is missing."); return; }
+    const mediaError = await new Promise<string | null>((resolve) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", `${supabaseUrl}/storage/v1/object/movie-media/${mediaPath.split("/").map(encodeURIComponent).join("/")}`);
+      xhr.setRequestHeader("apikey", supabaseKey);
+      xhr.setRequestHeader("Authorization", `Bearer ${accessToken}`);
+      xhr.setRequestHeader("Content-Type", movieFile.type || "application/octet-stream");
+      xhr.setRequestHeader("x-upsert", "false");
+      xhr.upload.onprogress = (event) => {
+        if (event.lengthComputable) setUploadProgress(Math.min(99, Math.round((event.loaded / event.total) * 100)));
+      };
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) resolve(null);
+        else { try { resolve(JSON.parse(xhr.responseText).message || xhr.responseText); } catch { resolve(xhr.responseText || `Upload failed (${xhr.status})`); } }
+      };
+      xhr.onerror = () => resolve("Network error while uploading the video.");
+      xhr.onabort = () => resolve("Upload was cancelled.");
+      xhr.send(movieFile);
+    });
+    if (mediaError) { setUploadProgress(null); setUploadMsg(mediaError); return; }
+    setUploadProgress(100);
     let posterPath: string | null = null;
     if (posterFile) {
       posterPath = user.id + "/" + crypto.randomUUID() + "-" + safe(posterFile.name);
@@ -107,8 +132,9 @@ export default function Admin() {
       if (error) { setUploadMsg("Video uploaded, but poster upload failed: " + error.message); return; }
     }
     const { error } = await supabase.from("movies").insert({ title: title.trim(), duration_minutes: Number(movieDuration) || null, media_path: mediaPath, poster_path: posterPath, uploaded_by: user.id });
-    setUploadMsg(error ? error.message : "Movie uploaded and added to the library.");
+    setUploadMsg(error ? "Video uploaded, but adding it to the library failed: " + error.message : "Movie uploaded and added to the library.");
     if (!error) { setTitle(""); setMovieFile(null); setPosterFile(null); await refresh(); }
+    window.setTimeout(() => setUploadProgress(null), 1800);
   }
 
   async function saveScreening() {
@@ -210,7 +236,7 @@ export default function Admin() {
               <label>Video file · choose from Files<input className="adminStudioField adminStudioFile" type="file" accept="*/*" onChange={e=>setMovieFile(e.target.files?.[0]??null)}/>{movieFile&&<small className="adminStudioFileName">Selected: {movieFile.name} · {(movieFile.size/1024/1024).toFixed(1)} MB</small>}</label>
               <label>Poster artwork · optional<input className="adminStudioField adminStudioFile" type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>setPosterFile(e.target.files?.[0]??null)}/></label>
               <button className="adminStudioPrimary adminStudioFull" onClick={()=>void uploadMovie()} disabled={!title.trim()||!movieFile||!!busyId}><Upload size={15}/>Upload to library</button>
-              {uploadMsg&&<p className="adminStudioFeedback">{uploadMsg}</p>}
+              {uploadProgress!==null&&<div className="adminStudioUploadProgress" role="status" aria-live="polite"><div className="adminStudioUploadProgressTop"><span>{uploadProgress===100?"Upload complete":"Uploading video…"}</span><b>{uploadProgress}%</b></div><div className="adminStudioUploadTrack"><span style={{width:`${uploadProgress}%`}}/></div></div>}{uploadMsg&&<p className="adminStudioFeedback">{uploadMsg}</p>}
             </article>
             <article className="adminStudioCard adminStudioCardAccent" id="premieres">
               <div className="adminStudioCardTitle"><span className="adminStudioIcon"><CalendarClock size={19}/></span><div><h3>Schedule a premiere</h3><p>Set the room's shared countdown</p></div></div>
