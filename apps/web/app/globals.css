@@ -1388,3 +1388,9 @@ header.communityTop .communityTopActions > button.communityIcon.languageToggleBu
 .ticketConfirmCard>span{font-size:9px;letter-spacing:.2em;color:#e9c987}.ticketConfirmCard h2{font-size:26px;margin:12px 0}.ticketConfirmCard p{color:#bac6d8;font-size:13px;line-height:1.9}
 .ticketConfirmCard>div{display:flex;justify-content:space-between;gap:15px;padding:12px 0;border-bottom:1px solid #ffffff12;font-size:12px}.ticketConfirmCard>div small{color:#aab7ca}.ticketConfirmCard>div b{color:#f0d7a4;text-align:left}
 .ticketConfirmCard footer{display:flex;gap:10px;margin-top:22px}.ticketConfirmCard footer button{flex:1;padding:12px;border-radius:11px;border:1px solid #e9c98755;background:#ffffff09;color:#e9d8b8;font-weight:700}.ticketConfirmCard footer button:last-child{background:linear-gradient(135deg,#f3dda9,#c79d58);color:#142039;border:0}.ticketConfirmCard footer button:disabled{opacity:.55}
+
+
+.watchFinished{max-width:820px;min-height:380px;margin:34px auto;padding:50px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:1px solid #d9b97955;border-radius:24px;background:radial-gradient(ellipse at 50% 0,#34476588,#111a2b 65%,#0a1120);box-shadow:0 25px 80px #0005}
+.watchFinishedMark{width:64px;height:64px;border:1px solid #e9c98777;border-radius:20px;display:grid;place-items:center;color:#e9c987;background:#e9c98712;font-size:30px;margin-bottom:20px}
+.watchFinished>span{font-size:10px;letter-spacing:.24em;color:#e9c987}.watchFinished h2{font-size:clamp(28px,4vw,42px);margin:14px 0}.watchFinished p{max-width:520px;color:#aab7ca;line-height:1.9;font-size:13px}
+.adminStudioCapacity{display:inline-flex;align-items:center;border:1px solid #d9b97944;border-radius:999px;padding:6px 9px;color:#e8c98f;font-size:10px;white-space:nowrap}
