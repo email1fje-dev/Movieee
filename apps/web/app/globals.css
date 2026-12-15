@@ -1277,3 +1277,31 @@ header.communityTop .communityTopActions > button.communityIcon.languageToggleBu
     max-height:40px!important;
   }
 }
+
+
+/* CHERA mobile header: override every legacy size rule for both icon buttons */
+@media (max-width:700px){
+  html body .communityPage header.communityTop > div.communityTopActions{
+    direction:ltr!important; flex:0 0 auto!important; width:auto!important; min-width:0!important;
+    display:flex!important; align-items:center!important; justify-content:flex-end!important;
+    gap:6px!important; overflow:visible!important; transform:none!important;
+  }
+  html body .communityPage header.communityTop > div.communityTopActions > button.communityIcon,
+  html body .communityPage header.communityTop > div.communityTopActions > button.communityIcon.languageToggleButton{
+    appearance:none!important; -webkit-appearance:none!important; box-sizing:border-box!important;
+    display:grid!important; place-items:center!important; position:relative!important;
+    flex:0 0 42px!important; width:42px!important; min-width:42px!important; max-width:42px!important;
+    height:42px!important; min-height:42px!important; max-height:42px!important;
+    padding:0!important; margin:0!important; border-radius:9px!important; overflow:hidden!important;
+    direction:ltr!important; text-align:center!important; line-height:0!important;
+  }
+  html body .communityPage header.communityTop > div.communityTopActions > button.communityIcon > span.communityIconGlyph{
+    position:absolute!important; inset:0!important; display:grid!important; place-items:center!important;
+    width:100%!important; height:100%!important; margin:0!important; padding:0!important;
+    transform:none!important; line-height:0!important; direction:ltr!important;
+  }
+  html body .communityPage header.communityTop > div.communityTopActions > button.communityIcon > span.communityIconGlyph > svg{
+    position:static!important; display:block!important; width:18px!important; height:18px!important;
+    margin:0!important; padding:0!important; transform:none!important; flex:none!important;
+  }
+}
