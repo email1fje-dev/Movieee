@@ -1048,3 +1048,49 @@ header.communityTop .communityTopActions > .communityIcon .communityIconGlyph sv
     justify-content:center!important;
   }
 }
+
+
+/* Keep the signed-in profile visible at the bottom of the channel sidebar */
+.communityChannels{
+  display:flex!important;
+  flex-direction:column!important;
+  min-height:0!important;
+}
+.communityChannels > .communityProfile{
+  display:flex!important;
+  flex:0 0 auto!important;
+  min-height:66px!important;
+  width:100%!important;
+  margin-top:auto!important;
+  position:sticky!important;
+  bottom:0!important;
+  z-index:8!important;
+  background:#101010!important;
+  border-top:1px solid #ffffff20!important;
+  padding:10px 8px!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+.communityChannels > .communityProfile .communityAvatar{
+  flex:0 0 36px!important;
+  width:36px!important;
+  height:36px!important;
+}
+.communityChannels > .communityProfile > div:nth-child(2){
+  min-width:0!important;
+  flex:1 1 auto!important;
+}
+@media(max-width:650px){
+  .communityChannels{
+    height:100%!important;
+    overflow-y:auto!important;
+    padding-bottom:0!important;
+  }
+  .communityChannels > .communityProfile{
+    min-height:62px!important;
+    margin-top:auto!important;
+    position:sticky!important;
+    bottom:0!important;
+    background:#101010!important;
+  }
+}
