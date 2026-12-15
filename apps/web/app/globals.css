@@ -925,3 +925,70 @@ header.communityTop > .communityTopActions > .communityIcon > svg{
     width:36px!important;height:36px!important;min-height:36px!important;
   }
 }
+
+
+/* Header icon alignment: isolate each icon from its text node */
+header.communityTop .communityTopActions .communityBack{
+  display:inline-flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:7px!important;
+  line-height:1!important;
+}
+header.communityTop .communityTopActions .communityTopIcon{
+  display:inline-grid!important;
+  place-items:center!important;
+  width:16px!important;
+  height:16px!important;
+  flex:0 0 16px!important;
+  line-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  align-self:center!important;
+  position:static!important;
+  transform:none!important;
+}
+header.communityTop .communityTopActions .communityTopIcon svg{
+  display:block!important;
+  width:15px!important;
+  height:15px!important;
+  min-width:15px!important;
+  max-width:15px!important;
+  margin:0!important;
+  padding:0!important;
+  align-self:center!important;
+  justify-self:center!important;
+  position:static!important;
+  transform:none!important;
+  flex:none!important;
+}
+header.communityTop .communityTopActions .communityBackLabel{
+  display:inline-block!important;
+  line-height:1.2!important;
+  margin:0!important;
+  padding:0!important;
+  align-self:center!important;
+}
+header.communityTop .communityTopActions .communityIcon{
+  display:grid!important;
+  place-items:center!important;
+  line-height:0!important;
+}
+header.communityTop .communityTopActions .communityIcon svg{
+  display:block!important;
+  margin:0!important;
+  align-self:center!important;
+  justify-self:center!important;
+  transform:none!important;
+}
+@media(max-width:650px){
+  header.communityTop .communityTopActions .communityBack{
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+  }
+  header.communityTop .communityTopActions .communityTopIcon{
+    display:none!important;
+  }
+}
