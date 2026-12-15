@@ -1862,3 +1862,103 @@ input,textarea,select,button{max-width:100%}
   .cheraHomeHeroContent h1{font-size:clamp(34px,9vw,44px)!important}
   .loginCard{padding:24px 18px!important}
 }
+
+
+/* CHERA mobile compact pass — consistent sizing across every route */
+@media (max-width:700px){
+  html{font-size:14px!important}
+  body{font-size:14px!important}
+  /* Community */
+  .communityTop{height:56px!important;min-height:56px!important;padding-inline:8px!important;gap:6px!important}
+  .communityBrand{font-size:13px!important;gap:5px!important}
+  .communityBrand>span{font-size:16px!important}
+  .communityTopActions{gap:4px!important}
+  .communityTopActions .communityIcon,
+  html body .communityPage header.communityTop > div.communityTopActions > button.communityIcon,
+  html body .communityPage header.communityTop > div.communityTopActions > button.communityIcon.languageToggleButton{
+    flex:0 0 34px!important;width:34px!important;min-width:34px!important;max-width:34px!important;
+    height:34px!important;min-height:34px!important;max-height:34px!important;border-radius:8px!important;
+  }
+  .communityTopActions .communityBack,
+  html body .communityPage header.communityTop > div.communityTopActions > .communityBack,
+  html body .communityPage header.communityTop > div.communityTopActions > a.communityBack,
+  html body .communityPage header.communityTop > div.communityTopActions > button.communityBack{
+    flex:0 0 34px!important;width:34px!important;min-width:34px!important;max-width:34px!important;
+    height:34px!important;min-height:34px!important;max-height:34px!important;
+  }
+  .communityWorkspace{height:calc(100svh - 56px)!important}
+  .communityServers{padding:9px 4px!important;gap:8px!important}
+  .communityDmButton,.communityServer,.communityServerHome{
+    flex:0 0 36px!important;width:36px!important;height:36px!important;border-radius:11px!important;
+  }
+  .communityChatTop{height:54px!important;flex-basis:54px!important;padding-inline:9px!important}
+  .communityChatTop h1{font-size:13px!important}
+  .communityTopic{margin:8px 8px 0!important;padding:8px 9px!important;font-size:8px!important}
+  .communityMessages{padding:9px 10px 14px!important}
+  .communityChannelIntro{padding:14px 0 12px!important;margin-bottom:10px!important}
+  .communityBigHash{width:44px!important;height:44px!important;border-radius:12px!important}
+  .communityChannelIntro h2{font-size:17px!important;margin:10px 0 5px!important}
+  .communityMessage{gap:8px!important;padding:7px 0!important}
+  .communityMessageAvatar{width:34px!important;height:34px!important;flex-basis:34px!important}
+  .communityComposer{min-height:44px!important;margin:0 8px max(7px,env(safe-area-inset-bottom))!important;padding-inline:8px!important;border-radius:11px!important}
+  .communityComposer>input{font-size:10px!important;height:36px!important}
+  .communityToolButton{width:30px!important;height:30px!important}
+  .communitySendButton{width:32px!important;height:32px!important;min-width:32px!important;flex-basis:32px!important}
+  .communityProfile{min-height:54px!important;padding:7px 6px!important;gap:7px!important}
+  .communityChannels>.communityProfile .communityAvatar{width:30px!important;height:30px!important;flex-basis:30px!important}
+  /* Home */
+  .cheraHomeNav{min-height:58px!important;height:auto!important;padding:8px 13px!important;gap:8px!important}
+  .cheraHomeBrand{font-size:16px!important;gap:7px!important}
+  .cheraHomeMark{width:30px!important;height:30px!important;font-size:17px!important;border-radius:9px!important}
+  .cheraHomeNavCta,.cheraHomeLanguage{height:34px!important;padding:0 10px!important;font-size:10px!important}
+  .cheraHomeHero{padding:48px 16px 76px!important}
+  .cheraHomeHeroContent h1{font-size:clamp(31px,8vw,42px)!important;line-height:1.12!important}
+  .cheraHomeHeroContent>p{font-size:11px!important;line-height:1.65!important}
+  .cheraHomeHeroBackdrop{min-height:230px!important}
+  .cheraHomeFeature{padding-block:44px!important}
+  .cheraHomeCommunity{padding:20px!important;margin-inline:12px!important}
+  .cheraHomeCommunity h2{font-size:21px!important}
+  /* Watch room */
+  .watchTopbar{padding:9px 11px!important;gap:8px!important}
+  .watchBrand{font-size:16px!important}
+  .watchIconBtn{width:34px!important;height:34px!important;min-width:34px!important}
+  .watchTopActions .watchAdminLink{height:34px!important;min-height:34px!important;font-size:9px!important;padding-inline:7px!important}
+  .watchIntro{padding:18px 13px 13px!important}
+  .watchIntro h1{font-size:clamp(25px,7vw,30px)!important}
+  .watchLayout{padding-inline:9px!important;gap:11px!important}
+  .watchMovieHeading h2{font-size:16px!important}
+  .watchPlayerShell{min-height:160px!important;border-radius:10px!important}
+  .watchChatPanel{min-height:300px!important;max-height:390px!important}
+  /* Login and account */
+  .loginShell{padding:12px!important}
+  .loginCard{padding:21px 17px!important;border-radius:14px!important}
+  .loginCard h1{font-size:26px!important}
+  /* Admin */
+  .cheraAdminTop,.adminStudioTop{height:56px!important;min-height:56px!important;padding-inline:10px!important}
+  .adminStudioBrand{font-size:17px!important}
+  .adminStudioBrand>span{width:29px!important;height:29px!important}
+  .adminStudioTopRight{gap:5px!important}
+  .adminStudioTopRight>a,.adminStudioTopRight>button{height:32px!important;min-height:32px!important;font-size:9px!important;padding-inline:9px!important}
+  .cheraAdminBody,.adminStudioLayout{padding:11px!important}
+  .cheraAdminWelcome,.adminStudioWelcome{padding:17px!important}
+  .cheraAdminWelcome h1,.adminStudioWelcome h1{font-size:25px!important}
+  /* Tickets */
+  .ticketOffice{padding-inline:11px!important}
+  .ticketOfficeTop{min-height:56px!important;padding-block:8px!important}
+  .ticketOfficeHero{padding:24px 17px!important;margin:15px auto 22px!important}
+  .ticketOfficeHero h1{font-size:clamp(25px,7vw,32px)!important}
+  .ticketSectionHeading h2{font-size:19px!important}
+  .ticketScreeningCard{padding:15px!important}
+  .ticketScreeningCard h3{font-size:18px!important}
+}
+@media(max-width:380px){
+  .communityTop{padding-inline:6px!important}
+  .communityTopActions{gap:3px!important}
+  .communityTopActions .communityIcon,
+  html body .communityPage header.communityTop > div.communityTopActions > button.communityIcon,
+  html body .communityPage header.communityTop > div.communityTopActions > button.communityIcon.languageToggleButton{
+    flex-basis:31px!important;width:31px!important;min-width:31px!important;max-width:31px!important;
+    height:31px!important;min-height:31px!important;max-height:31px!important;
+  }
+  .communityTopActions .communityBack{flex-basis:31px!important;width:31px!important;min-width:31px!important;height:31px!important}
+}
