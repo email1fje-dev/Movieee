@@ -38,7 +38,7 @@ export default function Login(){
   setMsg("Account created. Opening CHERA…");window.location.assign("/community");
  }
  return <main className="shell loginShell"><section className="loginCard">
-  <a className="brand" href="/"><span className="mark">✦</span>CHERA <span className="christmasEdition">Christmas Edition</span></a>
+  <a className="brand" href="/"><span className="mark">✦</span>CHERA</a>
   <div className="hubEyebrow" style={{marginTop:30}}>YOUR WORLD STARTS HERE</div>
   <h1>Welcome to CHERA.</h1><p>Sign in to enter the theater, find your communities and meet your friends.</p>
   <div className="loginTabs"><button className={mode==="signin"?"active":""} onClick={()=>{setMode("signin");setMsg("")}}>Sign in</button><button className={mode==="signup"?"active":""} onClick={()=>{setMode("signup");setMsg("")}}>Create account</button></div>
