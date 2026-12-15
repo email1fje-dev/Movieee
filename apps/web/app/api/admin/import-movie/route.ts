@@ -3,7 +3,7 @@ import { isIP } from "node:net";
 import { createClient } from "@supabase/supabase-js";
 import {
   S3Client, CreateMultipartUploadCommand, UploadPartCommand,
-  CompleteMultipartUploadCommand, PutObjectCommand, GetObjectCommand
+  CompleteMultipartUploadCommand, PutObjectCommand, PutBucketCorsCommand
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
@@ -39,6 +39,8 @@ export async function POST(request:Request){
   if(body.action==="presign-put"){
    const name=safeFileName(body.fileName||"movie.mp4");const type=(body.contentType||"application/octet-stream").toLowerCase();
    if(!/\.(mp4|m4v|mov|webm|mkv|avi|mpeg|mpg|ogv)$/i.test(name)||(!VIDEO_TYPES.has(type)&&type!=="application/octet-stream"&&type!=="binary/octet-stream"))return Response.json({error:"Choose a supported video file."},{status:415});
+   const origin = process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : "https://chera-production.up.railway.app";
+   await client.send(new PutBucketCorsCommand({Bucket:bucket,CORSConfiguration:{CORSRules:[{AllowedOrigins:[origin],AllowedMethods:["PUT","GET","HEAD"],AllowedHeaders:["*"],ExposeHeaders:["ETag"],MaxAgeSeconds:3600}]}}));
    const key=`railway/${user.id}/${crypto.randomUUID()}-${name}`;
    const command=new PutObjectCommand({Bucket:bucket,Key:key,ContentType:type});
    const uploadUrl=await getSignedUrl(client,command,{expiresIn:900});
