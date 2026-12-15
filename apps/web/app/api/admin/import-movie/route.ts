@@ -38,6 +38,7 @@ async function validatePublicHttpsUrl(raw: string) {
 }
 
 export async function POST(request: Request) {
+  let stage = "validating request";
   try {
     const authHeader = request.headers.get("authorization") || "";
     const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
@@ -56,9 +57,11 @@ export async function POST(request: Request) {
     const ext = safeName.match(/\.(mp4|m4v|mov|webm|mkv|avi|mpeg|mpg|ogv)$/i)?.[0]?.toLowerCase();
     if (!ext) return Response.json({ error: "The link must point to a video file with a supported extension." }, { status: 400 });
 
+    stage = "validating source link";
     let source = await validatePublicHttpsUrl(body.url);
     let sourceResponse: Response | null = null;
     for (let hop = 0; hop <= 4; hop++) {
+      stage = "connecting to source server";
       sourceResponse = await fetch(source, { redirect: "manual", signal: AbortSignal.timeout(240000) });
       if ([301, 302, 303, 307, 308].includes(sourceResponse.status)) {
         const location = sourceResponse.headers.get("location");
@@ -82,12 +85,14 @@ export async function POST(request: Request) {
       throw new Error(`The source server returned Content-Type "${contentType}", which CHERA does not recognize as a video. For MKV, the expected type is video/x-matroska or video/matroska. The source may be returning a web page instead of the actual file.`);
     }
 
+    stage = "streaming video into Supabase Storage";
     let receivedBytes = 0;
     const limitedBody = sourceResponse.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
       transform(chunk, controller) { receivedBytes += chunk.byteLength; if (receivedBytes > MAX_BYTES) throw new Error("The video is larger than 2 GB."); controller.enqueue(chunk); }
     }));
     const mediaPath = user.id + "/" + crypto.randomUUID() + "-" + safeName;
     const uploadUrl = supabaseUrl.replace(/\/$/, "") + "/storage/v1/object/movie-media/" + mediaPath.split("/").map(encodeURIComponent).join("/");
+    stage = "uploading video to Supabase Storage";
     const uploadResponse = await fetch(uploadUrl, {
       method: "POST",
       headers: { apikey: anonKey, Authorization: "Bearer " + token, "Content-Type": contentType || "application/octet-stream", "x-upsert": "false" },
@@ -101,6 +106,15 @@ export async function POST(request: Request) {
     }
     return Response.json({ mediaPath, fileName: safeName, contentType });
   } catch (error) {
-    return Response.json({ error: error instanceof Error ? error.message : "Import failed." }, { status: 400 });
+    const message = error instanceof Error ? error.message : String(error);
+    const cause = error instanceof Error && error.cause instanceof Error ? error.cause.message : "";
+    const combined = message + " " + cause;
+    const isTimeout = (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) || /timed out|timeout/i.test(combined);
+    const isFetchFailure = /fetch failed|network error|socket|connection reset|ECONNRESET|ETIMEDOUT|UND_ERR/i.test(combined);
+    let detail = message;
+    if (isTimeout) detail = "The operation timed out while " + stage + ". The source or storage server may be too slow or may have closed the connection.";
+    else if (isFetchFailure) detail = "A network connection failed while " + stage + ". The remote server may have closed the connection. Try a stable direct-download URL or a smaller file.";
+    console.error("[CHERA movie import]", { stage, name: error instanceof Error ? error.name : "UnknownError", message, cause });
+    return Response.json({ error: detail + " (Stage: " + stage + ")" }, { status: isTimeout || isFetchFailure ? 502 : 400 });
   }
 }
