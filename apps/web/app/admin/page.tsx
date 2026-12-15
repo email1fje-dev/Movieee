@@ -136,7 +136,7 @@ export default function Admin() {
     setBusyId("community:" + id); setVerificationMsg("");
     const { error } = await supabase.from("communities").update({ is_verified }).eq("id", id);
     if (error) setVerificationMsg("Could not update server verification: " + error.message);
-    else setVerifiedCommunity(old => old ? { ...old, is_verified } : old);
+    else setAdminCommunities(old => old.map(c => c.id === id ? { ...c, is_verified } : c));
     setBusyId("");
   }
 
