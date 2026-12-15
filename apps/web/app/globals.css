@@ -1489,3 +1489,22 @@ header.communityTop .communityTopActions > button.communityIcon.languageToggleBu
  .ticketCardBottom>button,.ticketIssuedActions button,.ticketIssuedActions a{transition:filter .18s ease,transform .18s ease!important}
  .ticketCardBottom>button:hover,.ticketIssuedActions button:hover,.ticketIssuedActions a:hover{filter:brightness(1.12)!important;transform:translateY(-1px)!important}
 }
+
+
+/* Normalize watch-room header navigation, including the ticket booth icon */
+.watchTopbar .watchTopActions{display:flex!important;align-items:center!important;flex-wrap:nowrap!important}
+.watchTopbar .watchAdminLink{
+  box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  gap:6px!important;height:42px!important;min-height:42px!important;max-height:42px!important;
+  padding:0 12px!important;line-height:1!important;white-space:nowrap!important;vertical-align:middle!important;
+}
+.watchTopbar .watchAdminLink svg{display:block!important;flex:0 0 14px!important;width:14px!important;height:14px!important;margin:0!important;align-self:center!important}
+@media(max-width:700px){
+  .watchTopbar .watchTopActions{gap:5px!important}
+  .watchTopbar .watchAdminLink{
+    height:42px!important;min-height:42px!important;max-height:42px!important;
+    padding:0 9px!important;gap:5px!important;font-size:9px!important;line-height:1!important;
+    border-radius:7px!important;
+  }
+  .watchTopbar .watchAdminLink svg{width:14px!important;height:14px!important;flex-basis:14px!important}
+}
