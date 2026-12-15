@@ -25,6 +25,7 @@ export default function WatchTogetherPage(){
   const [checking,setChecking]=useState(true);
   const [lang,setLang]=useState<"fa"|"en">("fa");
   const [screenings,setScreenings]=useState<Screening[]>([]);
+  const [posterUrls,setPosterUrls]=useState<Record<string,string>>({});
   const [selected,setSelected]=useState("");
   const [videoUrl,setVideoUrl]=useState("");
   const [completedScreeningId,setCompletedScreeningId]=useState("");
@@ -56,7 +57,19 @@ export default function WatchTogetherPage(){
     const nowTime=Date.now();
     const rows=((data??[]) as Screening[]).filter(s=>!s.ends_at||new Date(s.ends_at).getTime()>nowTime);
     setScreenings(rows);
-    setSelected(old=>rows.some(s=>s.id===old)?old:(rows.find(s=>s.status==="live")??rows[0])?.id??"");
+    const movieIds=[...new Set(rows.map(s=>s.movie_id).filter((id):id is string=>!!id))];
+    if(movieIds.length){
+      const {data:movies}=await supabase.from("movies").select("id,poster_path").in("id",movieIds);
+      const posters:Record<string,string>={};
+      for(const movie of movies??[]){
+        if(movie.poster_path){
+          const {data:signed}=await supabase.storage.from("movie-posters").createSignedUrl(movie.poster_path,3600);
+          if(signed?.signedUrl)posters[movie.id]=signed.signedUrl;
+        }
+      }
+      setPosterUrls(posters);
+    }else setPosterUrls({});
+    setSelected(old=>rows.some(s=>s.id===old)?old:"");
   },[]);
 
   useEffect(()=>{
@@ -220,7 +233,7 @@ export default function WatchTogetherPage(){
 
     {screenings.length>1&&<div className="watchScreeningPicker"><CalendarClock size={17}/><select value={selected} onChange={e=>setSelected(e.target.value)}>{screenings.map(s=><option key={s.id} value={s.id}>{s.movie_title} · {new Date(s.starts_at).toLocaleString()}</option>)}</select></div>}
 
-    {completedScreeningId===selected?<section className="watchFinished"><div className="watchFinishedMark">✦</div><span>CHERA CINEMA</span><h2>{fa?"مرسی که همراه ما بودید":"Thank you for watching"}</h2><p>{fa?"اکران به پایان رسید. امیدواریم از تماشای فیلم لذت برده باشید.":"This screening has ended. We hope you enjoyed the movie."}</p></section>:current&&ticketAccessFor!==selected?<section className="ticketEntryGate"><div className="ticketGateIcon"><Ticket size={28}/></div><span className="watchEyebrow">{fa?"ورود به سالن اکران":"SCREENING ADMISSION"}</span><h2>{fa?"بلیتت رو آماده کن":"Your ticket, please"}</h2><p>{fa?"برای ورود به سالن، کد اختصاصی روی بلیت همین اکران رو وارد کن.":"Enter the unique code printed on your ticket for this screening."}</p><form onSubmit={e=>{e.preventDefault();void enterWithTicket()}}><input value={ticketCode} onChange={e=>setTicketCode(e.target.value.toUpperCase())} placeholder={fa?"کد ۱۲ رقمی بلیت":"12-character ticket code"} maxLength={12} autoComplete="off"/><button disabled={ticketCode.trim().length!==12}><Ticket size={16}/>{fa?"بررسی و ورود":"Verify & enter"}</button></form>{ticketError&&<p className="ticketError">{ticketError}</p>}<a href={"/tickets?screening="+selected}>{fa?"هنوز بلیت نداری؟ برو باجه بلیت‌فروشی":"Need a ticket? Visit the ticket booth"}</a></section>:current?<section className="watchLayout">
+    {!selected?<section className="watchFilmChooser"><div className="watchFilmChooserHead"><span className="watchEyebrow">{fa?"انتخاب اکران":"CHOOSE A SCREENING"}</span><h2>{fa?"کدوم فیلم رو می‌خوای ببینی؟":"Which film would you like to watch?"}</h2><p>{fa?"اول فیلم موردنظرت رو انتخاب کن؛ بعد کد بلیت مخصوص همون اکران رو وارد می‌کنی.":"Choose a film first. You’ll enter the ticket code issued specifically for that screening."}</p></div><div className="watchFilmChooserGrid">{screenings.map(s=><article className="watchFilmChoice" key={s.id}><div className="watchFilmChoicePoster">{s.movie_id&&posterUrls[s.movie_id]?<img src={posterUrls[s.movie_id]} alt={s.movie_title}/>:<div className="watchFilmChoiceFallback"><Film size={34}/></div>}<span className={s.status==="live"?"watchFilmChoiceLive":"watchFilmChoiceUpcoming"}>{s.status==="live"?(fa?"در حال اکران":"NOW SHOWING"):(fa?"در انتظار اکران":"UPCOMING")}</span></div><div className="watchFilmChoiceInfo"><h3>{s.movie_title}</h3><p><CalendarClock size={14}/>{new Date(s.starts_at).toLocaleString(fa?"fa-IR":"en-US",{dateStyle:"medium",timeStyle:"short"})}</p><button onClick={()=>{setSelected(s.id);setTicketCode("");setTicketError("");setCompletedScreeningId("");}}>{fa?"ورود به سالن":"Enter screening"} <Ticket size={16}/></button></div></article>)}</div>{screenings.length===0&&<div className="watchEmptyRoom"><Film size={36}/><h2>{fa?"فعلاً اکرانی وجود نداره":"No screenings available"}</h2><p>{fa?"اکران‌های در انتظار و در حال پخش اینجا نمایش داده می‌شن.":"Upcoming and live screenings will appear here."}</p></div>}</section>:completedScreeningId===selected?<section className="watchFinished"><div className="watchFinishedMark">✦</div><span>CHERA CINEMA</span><h2>{fa?"مرسی که همراه ما بودید":"Thank you for watching"}</h2><p>{fa?"اکران به پایان رسید. امیدواریم از تماشای فیلم لذت برده باشید.":"This screening has ended. We hope you enjoyed the movie."}</p></section>:current&&ticketAccessFor!==selected?<section className="ticketEntryGate"><button type="button" className="watchBackToFilmList" onClick={()=>{setSelected("");setTicketCode("");setTicketError("");}}>{fa?"← انتخاب فیلم دیگر":"← Choose another film"}</button><div className="ticketGateIcon"><Ticket size={28}/></div><span className="watchEyebrow">{fa?"ورود به سالن اکران":"SCREENING ADMISSION"}</span><h2>{current.movie_title}</h2><h3>{fa?"کد بلیت همین اکران رو وارد کن":"Enter this screening’s ticket code"}</h3><p>{fa?"برای ورود به سالن، کد اختصاصی روی بلیت همین اکران رو وارد کن.":"Enter the unique code printed on your ticket for this screening."}</p><form onSubmit={e=>{e.preventDefault();void enterWithTicket()}}><input value={ticketCode} onChange={e=>setTicketCode(e.target.value.toUpperCase())} placeholder={fa?"کد ۱۲ رقمی بلیت":"12-character ticket code"} maxLength={12} autoComplete="off"/><button disabled={ticketCode.trim().length!==12}><Ticket size={16}/>{fa?"بررسی و ورود":"Verify & enter"}</button></form>{ticketError&&<p className="ticketError">{ticketError}</p>}<a href={"/tickets?screening="+selected}>{fa?"هنوز بلیت نداری؟ برو باجه بلیت‌فروشی":"Need a ticket? Visit the ticket booth"}</a></section>:current?<section className="watchLayout">
       <div className="watchMainColumn">
         <div className="watchMovieHeading"><div><span className="watchEyebrow">{isLive?(fa?"اکران زنده":"NOW SHOWING"):(fa?"اکران بعدی":"UP NEXT")}</span><h2>{current.movie_title}</h2></div>{isLive&&<span className="watchStatus live">{fa?"پخش زنده":"LIVE"}</span>}</div>
         <div className={"watchPlayerShell "+(expanded?"expanded":"")}>
