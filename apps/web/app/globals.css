@@ -2200,3 +2200,185 @@ input,textarea,select,button{max-width:100%}
 .cheraDownloadPage{min-height:100vh;padding:25px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 20%,#3b1017,#080809 65%);color:#fff}.cheraDownloadBack{position:absolute;top:28px;left:30px;display:flex;align-items:center;gap:8px;color:#aaa;font-size:12px;text-decoration:none}.cheraDownloadCard{width:min(540px,100%);padding:48px 35px;border:1px solid #ffffff20;border-radius:22px;background:linear-gradient(145deg,#1d171a,#101013);text-align:center;box-shadow:0 30px 90px #0009}.cheraDownloadIcon{width:70px;height:70px;margin:0 auto 22px;display:grid;place-items:center;border-radius:20px;background:#e5091420;color:#ff5867;border:1px solid #e5091455}.cheraDownloadEyebrow{display:block;color:#ff5965;font-size:10px;letter-spacing:2px;font-weight:900}.cheraDownloadCard h1{font-size:clamp(28px,6vw,42px);line-height:1.2;margin:14px 0}.cheraDownloadCard p{color:#aaa2a6;font-size:13px;line-height:1.9}.cheraDownloadSoon{display:inline-flex;margin:12px 0 24px;padding:7px 11px;border:1px solid #e5091455;border-radius:99px;background:#e509141c;color:#ff707a;font-size:9px;font-weight:900;letter-spacing:1.4px}
 @media(max-width:980px){.cheraLandingHero{grid-template-columns:1fr;gap:45px;padding-top:65px}.cheraLandingHeroCopy{max-width:720px}.cheraLandingPreview{max-width:760px;width:100%;margin:auto;transform:none}.cheraLandingScroll{display:none}.cheraLandingCinema{margin-inline:18px;gap:25px}}
 @media(max-width:700px){.cheraLandingNav{height:66px;padding:0 14px}.cheraLandingBrand>span{width:32px;height:32px}.cheraLandingBrand b{font-size:17px}.cheraLandingNav nav{display:none}.cheraLandingNavActions{gap:6px}.cheraLandingLanguage,.cheraLandingNavCta{height:36px;padding:0 10px;font-size:10px}.cheraLandingNavCta{font-size:0;gap:4px}.cheraLandingNavCta svg{width:17px}.cheraLandingHero{padding:55px 17px 60px;min-height:auto}.cheraLandingHero h1{font-size:clamp(39px,11vw,57px);letter-spacing:-1.8px}.cheraLandingHeroCopy>p{font-size:13px}.cheraLandingTrust{gap:12px}.cheraLandingTrust span{font-size:9px}.cheraLandingPreview{border-radius:13px}.cheraLandingMock{grid-template-columns:39px 105px minmax(0,1fr);min-height:270px}.cheraLandingServers{padding:12px 4px;gap:9px}.cheraLandingServerLogo,.cheraLandingServerAdd{width:29px;height:29px}.cheraLandingChannels{padding:13px 7px;gap:11px}.cheraLandingChannels>b{font-size:8px}.cheraLandingChannels>span{font-size:8px}.cheraLandingChatMessages{padding:17px 8px;gap:17px}.cheraLandingMessage{gap:6px}.cheraLandingMessage .avatar{width:23px;height:23px}.cheraLandingMessage b{font-size:8px}.cheraLandingMessage p{font-size:8px}.cheraLandingPreviewFoot{font-size:7px;padding:0 8px}.cheraLandingCommunity{padding:60px 16px}.cheraLandingSectionHead h2,.cheraLandingCinemaCopy h2{font-size:29px}.cheraLandingFeatureGrid{grid-template-columns:1fr;gap:10px}.cheraLandingFeature{min-height:160px;padding:20px}.cheraLandingCinema{grid-template-columns:1fr;padding:20px;margin:0 13px 50px;gap:12px}.cheraLandingCinemaArt{min-height:205px}.cheraLandingCinemaScreen{height:115px}.cheraLandingCinemaCopy h2{font-size:27px}.cheraLandingMobile{margin:0 13px 45px;padding:22px 18px}.cheraLandingMobile h2{font-size:20px}.cheraLandingMobile p{font-size:10px}.cheraLandingMobileIcon{width:55px;height:55px}.cheraLandingFooter{padding:20px 15px;flex-wrap:wrap}.cheraLandingFooter p{order:3;width:100%}.cheraDownloadBack{left:17px;top:18px}.cheraDownloadCard{padding:38px 22px}}
+
+
+/* CHERA unified product theme — messaging, private chats, account and auth */
+:root{--chera-bg:#080809;--chera-surface:#111114;--chera-panel:#17171b;--chera-panel-raised:#1d1d22;--chera-border:#ffffff18;--chera-muted:#a09a9d;--chera-red:#e50914;--chera-red-bright:#ff4655}
+.dmPage,.accountPage,.communityPanel,.loginShell,.communityHub{
+  color:#f5f3f4;
+}
+.dmPage,.accountPage{
+  background:radial-gradient(ellipse at 50% -18%,#351015 0%,#160b0d 38%,#080809 78%);
+}
+.dmTop,.accountTop{
+  background:#0b0b0d;border-bottom-color:var(--chera-border);
+}
+.dmTop>a,.accountTop>a{color:#d4ced0}
+.dmTop>strong{color:#fff}
+.dmTop>strong svg,.dmSidebarTitle>svg,.dmPerson>svg{color:var(--chera-red-bright)}
+.dmLayout{border-inline-color:#ffffff12}
+.dmSidebar{background:#101013;border-color:var(--chera-border)}
+.dmSidebarTitle small,.dmGroupLabel{color:#ff6874}
+.dmSidebarTitle h1{color:#fff}
+.dmSearch{background:#19191d;border-color:#ffffff20;color:#a8a1a4}
+.dmSearch:focus-within{border-color:#e5091488;box-shadow:0 0 0 3px #e5091418}
+.dmSearch input{color:#fff}
+.dmSearch input::placeholder,.dmComposer input::placeholder{color:#777176}
+.dmGroupLabel{color:#a59da0}
+.dmPerson{color:#f0edef}
+.dmPerson:hover,.dmPerson.active{background:#e5091417;border-color:#e5091455}
+.dmPerson small,.dmChatHead small{color:#a29a9d}
+.dmAvatar{background:linear-gradient(145deg,#c51b2b,#50121a);color:#fff;border:1px solid #ff536044}
+.dmChat{background:#141417}
+.dmChatHead{border-bottom-color:var(--chera-border);background:#121215}
+.dmMessages{background:radial-gradient(ellipse at 50% 100%,#1d1013 0%,transparent 55%)}
+.dmBubble{background:#222226;border-color:#ffffff17;color:#f5f1f2}
+.dmBubble.mine{background:linear-gradient(135deg,#7c111d,#4b0d15);border-color:#e5091477}
+.dmBubble time{color:#c6aeb1}
+.dmComposer{background:#1b1b20;border-color:#ffffff22}
+.dmComposer:focus-within{border-color:#e5091488;box-shadow:0 0 0 3px #e5091415}
+.dmComposer input{color:#fff}
+.dmComposer button,.accountSave{background:linear-gradient(135deg,#f02b3d,#b60d21);color:#fff;box-shadow:0 7px 22px #e5091428}
+.dmComposer button:hover,.accountSave:hover{filter:brightness(1.12)}
+.dmEmpty{color:#a49da0}
+.dmEmpty>svg{color:#ff4655}
+.dmEmpty h2{color:#fff}
+.dmWelcomeIcon,.accountIcon{background:#e509141c;border-color:#e5091455;color:#ff6470}
+.dmNotice{color:#ff929a}
+.accountCard{
+  border-color:#ffffff1c;
+  background:linear-gradient(145deg,#1c1719,#111114 72%);
+  box-shadow:0 25px 90px #0009;
+  color:#f6f2f3;
+}
+.accountEyebrow{color:#ff6874}
+.accountIntro{color:#aaa2a5}
+.accountCard label{color:#e4dcde}
+.accountCard label input,.accountCard textarea{
+  border-color:#ffffff20;background:#0d0d10;color:#fff;
+}
+.accountCard label input:focus,.accountCard textarea:focus{
+  border-color:#e50914;box-shadow:0 0 0 3px #e5091418;
+}
+.accountCard label input[readonly]{color:#a7a0a3}
+.accountCard label small{color:#999195}
+.accountNotice{background:#e5091417;color:#ffb4ba;border:1px solid #e5091435}
+.accountSignOut{color:#c2b9bc}
+.accountSignOut:hover{color:#ff6975}
+.loginShell{
+  background:radial-gradient(ellipse at 50% 0%,#3a1017 0%,#170b0e 48%,#080809 100%);
+}
+.loginCard{
+  border-color:#e5091440;
+  background:linear-gradient(145deg,#1d171a,#101013);
+  box-shadow:0 28px 90px #0009,0 0 55px #e509140c;
+  color:#f7f4f5;
+}
+.loginCard h1{color:#fff}
+.loginCard>p{color:#b4aaad}
+.loginCard .brand{color:#fff}
+.loginCard .brand .mark{background:#e50914;color:#fff}
+.loginCard .hubEyebrow{color:#ff6874}
+.loginTabs{background:#0b0b0d;border-color:#ffffff1c}
+.loginTabs button{color:#aaa1a4}
+.loginTabs button.active{background:#e5091426;color:#fff;box-shadow:inset 0 0 0 1px #e5091455}
+.loginCard label{color:#e5dcde}
+.loginCard .field{
+  border-color:#ffffff20;background:#0d0d10;color:#fff;
+}
+.loginCard .field:focus{border-color:#e50914;box-shadow:0 0 0 3px #e5091418}
+.loginCard .field::placeholder{color:#777176}
+.loginSubmit,.loginCard .btn.primary{
+  border-color:#ff536566;background:linear-gradient(135deg,#f02b3d,#b60d21);color:#fff;
+}
+.loginMessage{color:#ffb2b8!important}
+.loginBack{color:#c9bfc2}
+.loginBack:hover{color:#ff6874}
+.communityHub .hubHeader h2{color:#fff}
+.communityHub .hubHeader p,.communityHub .hubMuted{color:#a59da0}
+.communityHub .discordShell{
+  border-color:#e5091440;
+  background:#101013;
+  box-shadow:0 20px 70px #0008;
+}
+.communityHub .discordRail{background:#0b0b0d;border-color:#ffffff12}
+.communityHub .railBtn,.communityHub .communityBubble{
+  background:#1b1b20;border-color:#ffffff1c;color:#c9c1c4;
+}
+.communityHub .railBtn.active,.communityHub .communityBubble.active{
+  background:#e50914;color:#fff;border-color:#ff687477;
+}
+.communityHub .communityBubble.add{background:#211316;color:#ff6874}
+.communityHub .discordChannels{background:#141417;border-color:#ffffff12}
+.communityHub .discordCommunityTitle{color:#fff;border-color:#ffffff18}
+.communityHub .channelSection{color:#a49a9e}
+.communityHub .channelBtn{color:#bdb5b8}
+.communityHub .channelBtn.selected,.communityHub .channelBtn:hover{
+  background:#e509141b;color:#ff8790;
+}
+.communityHub .channelBtn.voice{color:#d0a6aa}
+.communityHub .voiceLive{color:#ff7c85}
+.communityHub .discoverCommunity:hover{background:#e5091410}
+.communityHub .discoverCommunity strong{color:#f3edef}
+.communityHub .discoverCommunity small{color:#a49a9e}
+.communityHub .discoverCommunity button{
+  background:#e509141c;border-color:#e5091455;color:#ff929a;
+}
+.communityHub .discordChat{background:#111114}
+.communityHub .chatTop{border-color:#ffffff15}
+.communityHub .chatTop strong{color:#fff}
+.communityHub .chatTop small{color:#a59da0}
+.communityHub .onlinePill{color:#8ed6a8}
+.communityHub .emptyChat{color:#a49da0}
+.communityHub .emptyChat svg{color:#ff5965}
+.communityHub .emptyChat h3{color:#f5f0f1}
+.communityHub .chatMessage .messageAvatar,.communityHub .friendAvatar{
+  background:linear-gradient(145deg,#b51a29,#50121a);color:#fff;
+}
+.communityHub .messageMeta b{color:#ff929a}
+.communityHub .messageMeta time{color:#8d8589}
+.communityHub .chatMessage p{color:#ddd5d7}
+.communityHub .chatComposer{background:#1a1a1f;border-color:#ffffff20}
+.communityHub .chatComposer:focus-within{border-color:#e5091488}
+.communityHub .chatComposer input{color:#fff}
+.communityHub .chatComposer input::placeholder{color:#81797d}
+.communityHub .chatComposer button,.communityHub .btn.primary{
+  background:linear-gradient(135deg,#f02b3d,#b60d21);color:#fff;
+}
+.communityHub .createCommunity .field{
+  background:#111114;border-color:#ffffff25;color:#fff;
+}
+.communityHub .hubNotice{color:#ff9da5}
+.communityPanel{
+  background:#101013!important;color:#f5f3f4!important;
+}
+.communityPanelHead{
+  background:#0c0c0e!important;border-color:#ffffff18!important;color:#fff!important;
+}
+.communityPanelHead small{color:#ff6874!important}
+.communityPanelHead button{
+  background:#1b1b20!important;border-color:#ffffff20!important;color:#fff!important;
+}
+.communityPanel .dmSidebar{background:#111114}
+.communityPanel .dmChat{background:#151518}
+.communityPanel .accountCard{width:min(100% - 24px,560px);margin:18px auto 28px}
+.communityPanel .accountAvatarPicker{
+  border-color:#ffffff20!important;background:#151518!important;color:#f1eaec!important;
+}
+.communityPanel .accountAvatarPicker small{color:#a79da1!important}
+.communityPanel .accountAvatarPreview{
+  background:#e509141c!important;border-color:#e5091455!important;color:#ff6874!important;
+}
+.communityPanel .dmPanel .dmLayout{border-color:#ffffff14}
+.communityPanel .dmNotice{color:#ff9da5}
+.communityPanel input::placeholder,.communityPanel textarea::placeholder{color:#81797d}
+.communityPanel button:focus-visible,.dmPage button:focus-visible,.loginCard button:focus-visible{
+  outline:2px solid #ff5965;outline-offset:2px;
+}
+@media(max-width:700px){
+  .dmTop,.accountTop{background:#0b0b0d}
+  .dmSidebar{background:#101013}
+  .dmChat{background:#141417}
+  .accountCard{margin:24px auto;padding:24px 19px}
+  .communityPanel .accountCard{margin:12px auto 22px;padding:22px 16px}
+}
