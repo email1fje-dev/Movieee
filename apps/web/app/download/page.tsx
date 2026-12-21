@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowUpRight, Smartphone, Download, RefreshCw } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Smartphone, Download as DownloadIcon, RefreshCw } from "lucide-react";
 
 type Lang = "fa" | "en";
 const APK_URL = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -49,7 +49,7 @@ export default function Download() {
         <h1>{t.title}</h1>
         <p>{t.body}</p>
         <div style={{ display: "grid", gap: 12, width: "100%", marginTop: 18 }}>
-          <a className="cheraLandingPrimary" href={APK_URL}><Download size={17} /> {t.download} <ArrowUpRight size={16} /></a>
+          <a className="cheraLandingPrimary" href={APK_URL}><DownloadIcon size={17} /> {t.download} <ArrowUpRight size={16} /></a>
           <span className="cheraDownloadSoon"><RefreshCw size={13} /> {t.update}</span>
           <p style={{ fontSize: 12, opacity: .75, lineHeight: 1.8 }}>{t.note}</p>
           <a className="cheraLandingPrimary" href="/community">{t.web} <ArrowUpRight size={16} /></a>
