@@ -5,6 +5,9 @@ import {
   Text, TextInput, View
 } from "react-native";
 import { StatusBar as ExpoStatusBar } from "expo-status-bar";
+import * as SplashScreen from "expo-splash-screen";
+
+void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 import { Film, Hash, House, LogOut, MessageCircle, Play, Plus, RefreshCw, Send, Settings, Sparkles, Users, UserRound, Zap } from "lucide-react-native";
 import * as Updates from "expo-updates";
 import type { Session } from "@supabase/supabase-js";
@@ -22,7 +25,7 @@ const seats = Array.from({ length: 40 }, (_, i) => String.fromCharCode(65 + Math
 
 function PlayLogo({ small = false }: { small?: boolean }) { return <View style={small ? s.logoIconSmall : s.logoIcon}><Play size={small ? 17 : 30} color={C.red} fill={C.red} strokeWidth={1.8} /></View>; }
 
-export default function App() {
+function AppContent() {
   const [session, setSession] = useState<Session | null>(null);
   const [booting, setBooting] = useState(true);
   const [tab, setTab] = useState<Tab>("Home");
@@ -360,3 +363,36 @@ const s = StyleSheet.create(Object.assign({
   tabLabelActive:{color:"#ff5261",fontWeight:"900"},
   noticeBar:{position:"absolute",left:12,right:12,bottom:78,backgroundColor:"#32121b",borderWidth:1,borderColor:"#ed2638",borderRadius:13,padding:13,shadowColor:"#000",shadowOpacity:.3,shadowRadius:12,elevation:8}
 }) as any);
+
+class AppErrorBoundary extends React.Component<{ children: React.ReactNode }, { error: string | null }> {
+  state = { error: null as string | null };
+
+  static getDerivedStateFromError(error: unknown) {
+    return { error: error instanceof Error ? error.message : String(error) };
+  }
+
+  componentDidCatch(error: Error, info: React.ErrorInfo) {
+    console.error("CHERA render error", error, info.componentStack);
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <View style={{ flex: 1, backgroundColor: "#080809", justifyContent: "center", padding: 28 }}>
+          <Text style={{ color: "#ffffff", fontSize: 22, fontWeight: "900", marginBottom: 12 }}>CHERA couldn't start</Text>
+          <Text selectable style={{ color: "#ff9aa5", fontSize: 13, lineHeight: 20 }}>{this.state.error}</Text>
+          <Text style={{ color: "#a7a1a8", fontSize: 12, marginTop: 18 }}>Please close and reopen the app.</Text>
+        </View>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+export default function App() {
+  useEffect(() => {
+    void SplashScreen.hideAsync().catch(() => undefined);
+  }, []);
+
+  return <AppErrorBoundary><AppContent /></AppErrorBoundary>;
+}
