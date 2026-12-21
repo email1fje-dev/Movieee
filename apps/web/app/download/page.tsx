@@ -1,1 +1,17 @@
-export default function Download(){return <main className="shell" style={{minHeight:"100vh",display:"grid",placeItems:"center",padding:24,textAlign:"center"}}><div><div className="brand" style={{justifyContent:"center"}}><span className="mark">✦</span>MOVIEEE</div><h1 style={{fontSize:44}}>Movieee for mobile</h1><p style={{color:"#a9b5ca",maxWidth:520,lineHeight:1.8}}>The dedicated Android and iOS app is being prepared. It has a touch-first interface and shares your account with the web app.</p><a className="btn primary" href="/">Back to home</a></div></main>}
+import { ArrowLeft, ArrowUpRight, Smartphone } from "lucide-react";
+
+export default function Download() {
+  return (
+    <main className="cheraDownloadPage">
+      <a className="cheraDownloadBack" href="/"><ArrowLeft size={16} /> Back to CHERA</a>
+      <section className="cheraDownloadCard">
+        <span className="cheraDownloadIcon"><Smartphone size={32} /></span>
+        <span className="cheraDownloadEyebrow">CHERA · MOBILE</span>
+        <h1>Good things take a little time.</h1>
+        <p>The CHERA mobile app for Android and iOS is in development. Until launch, you can enjoy the full community experience in your browser.</p>
+        <span className="cheraDownloadSoon">COMING SOON</span>
+        <a className="cheraLandingPrimary" href="/community">Open the web app <ArrowUpRight size={16} /></a>
+      </section>
+    </main>
+  );
+}
