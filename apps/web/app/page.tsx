@@ -1,40 +1,149 @@
 "use client";
-import {useEffect,useState} from "react";
-import {ArrowUpRight,Languages,MessageCircle,Play,Radio,Users,Clock3,Sparkles,Film,ChevronDown} from "lucide-react";
-type Lang="en"|"fa";
-const words={
- en:{
-  nav:["Discover","How it works","Community"],eyebrow:"YOUR PRIVATE MOVIE CLUB",title:<>Some stories<br/><em>are better shared.</em></>,body:"A shared screen. A room full of friends. Every laugh, every twist, every moment — together, wherever you are.",enter:"Enter CHERA",how:"Explore the experience",featured:"THE CHERA EXPERIENCE",live:"IN SYNC, ALWAYS",chat:"A LITTLE ROOM TO TALK",timer:"YOUR NEXT MOVIE NIGHT",features:"Everything you need for a perfect movie night",cards:[["01","One shared premiere","Pick a film, set a time, and let everyone join the same countdown."],["02","Always in sync","Playback moves together, so no one gets ahead or left behind."],["03","The conversation stays","React, chat, and share the moment without leaving the movie."]],footer:"A little closer, one movie at a time.",availability:"Made for your browser · Phone, tablet and desktop"
- },
- fa:{
-  nav:["معرفی","چطور کار می‌کند","انجمن"],eyebrow:"باشگاه خصوصی فیلم شما",title:<>بعضی داستان‌ها،<br/><em>با هم دیدنی‌ترند.</em></>,body:"یک صفحهٔ مشترک، یک اتاق پر از دوست و تمام لحظه‌ها کنار هم؛ فرقی نمی‌کند هرکدام کجا باشید.",enter:"ورود به CHERA",how:"آشنایی با تجربه",featured:"تجربهٔ تماشای CHERA",live:"همیشه هماهنگ",chat:"گفت‌وگو در کنار فیلم",timer:"شب فیلم بعدی شما",features:"همه‌چیز برای یک شب فیلم عالی",cards:[["۰۱","یک اکران مشترک","فیلم را انتخاب کنید، زمان را مشخص کنید و همه با یک شمارش معکوس وارد شوید."],["۰۲","همیشه هماهنگ","پخش برای همه با هم جلو می‌رود؛ نه کسی جلو می‌افتد، نه جا می‌ماند."],["۰۳","گفت‌وگو ادامه دارد","بدون ترک فیلم، واکنش نشان دهید، چت کنید و لحظه‌ها را شریک شوید."]],footer:"با هر فیلم، کمی نزدیک‌تر.",availability:"برای مرورگر · موبایل، تبلت و کامپیوتر"
- }
+
+import { useEffect, useState } from "react";
+import { ArrowUpRight, Compass, Download, Film, Hash, Languages, MessageCircle, Monitor, Play, ShieldCheck, Smartphone, Sparkles, Users } from "lucide-react";
+
+type Lang = "fa" | "en";
+const copy = {
+  fa: {
+    nav: ["انجمن‌ها", "تماشای گروهی", "دربارهٔ CHERA"],
+    eyebrow: "جایی برای آدم‌هایی که علایق مشترک دارند",
+    title: <>فقط تماشا نکن.<br /><em>عضو یک جمع شو.</em></>,
+    body: "با دوست‌های قدیمی گپ بزن، آدم‌های تازه پیدا کن، سرور خودت را بساز و هر وقت خواستی، با هم فیلم ببین.",
+    web: "ورود به نسخهٔ وب",
+    mobile: "دانلود اپ موبایل",
+    soon: "به‌زودی",
+    preview: "پیش‌نمایش انجمن",
+    servers: "سرورها",
+    channels: "کانال‌ها",
+    chat: "گفت‌وگوی عمومی",
+    members: "آنلاین",
+    welcome: "به جمع CHERA خوش اومدی!",
+    message: "امشب برای فیلم دیدن برنامه داریم؟",
+    reply: "آره! بعد از گپ اینجا می‌ریم اتاق تماشا 🍿",
+    communityTag: "هستهٔ اصلی CHERA",
+    communityTitle: "سرور خودت را بساز؛ جمع خودت را پیدا کن.",
+    communityBody: "برای هر علاقه یک فضای جدا داشته باش. کانال متنی بساز، پیام بده، فایل به اشتراک بگذار و با اعضای سرور در ارتباط بمان.",
+    features: [["سرورهای عمومی و خصوصی", "برای دوست‌ها، گروه‌ها و کامیونیتی‌های بزرگ"], ["کانال‌های متنوع", "گفت‌وگوها را مرتب و موضوعی نگه دار"], ["پیام و ارتباط زنده", "در لحظه با اعضای جمع در ارتباط باش"]],
+    cinemaTag: "یک تجربهٔ ویژه در کنار انجمن",
+    cinemaTitle: "وقتی وقت فیلمه، پرده رو بالا ببر.",
+    cinemaBody: "از فضای گفت‌وگو خارج شو و وارد اتاق تماشای CHERA شو؛ فیلم‌ها را با هم و هماهنگ تماشا کنید.",
+    cinemaButton: "آشنایی با اتاق تماشا",
+    footer: "یک جمع، هزاران گفت‌وگو، و کلی لحظهٔ مشترک.",
+    mobileTitle: "CHERA روی موبایل هم میاد.",
+    mobileBody: "اپلیکیشن اندروید و iOS در حال آماده‌سازیه. فعلاً از نسخهٔ وب روی موبایل، تبلت یا کامپیوتر استفاده کن."
+  },
+  en: {
+    nav: ["Communities", "Watch together", "About CHERA"],
+    eyebrow: "A place for people with shared interests",
+    title: <>Don't just watch.<br /><em>Find your people.</em></>,
+    body: "Catch up with friends, meet new people, build your own server, and whenever you're ready, watch a film together.",
+    web: "Open the web app",
+    mobile: "Get the mobile app",
+    soon: "Coming soon",
+    preview: "COMMUNITY PREVIEW",
+    servers: "SERVERS",
+    channels: "CHANNELS",
+    chat: "general-chat",
+    members: "ONLINE",
+    welcome: "Welcome to CHERA!",
+    message: "Are we planning a movie night?",
+    reply: "Absolutely. Let's meet in the watch room 🍿",
+    communityTag: "THE HEART OF CHERA",
+    communityTitle: "Build your server. Find your people.",
+    communityBody: "Give every interest its own space. Create text channels, chat, share files, and stay connected with your community.",
+    features: [["Public and private servers", "For friends, groups, and growing communities"], ["Organized channels", "Keep every conversation in the right place"], ["Live conversations", "Stay close to your community in real time"]],
+    cinemaTag: "A special experience alongside community",
+    cinemaTitle: "When it's movie time, take your seats.",
+    cinemaBody: "Step from the conversation into a CHERA watch room and enjoy films together, in sync.",
+    cinemaButton: "Explore the watch room",
+    footer: "One community, endless conversations, and moments worth sharing.",
+    mobileTitle: "CHERA is coming to mobile.",
+    mobileBody: "Our Android and iOS apps are in the works. Until then, enjoy the web app on your phone, tablet, or computer."
+  }
 } as const;
-export default function Home(){
- const [lang,setLang]=useState<Lang>("fa");
- const [languageSwitching,setLanguageSwitching]=useState(false);
- useEffect(()=>{const v=localStorage.getItem("chera-language");if(v==="fa"||v==="en")setLang(v)},[]);
- function toggle(){const next=lang==="fa"?"en":"fa";setLanguageSwitching(true);setLang(next);localStorage.setItem("chera-language",next);document.documentElement.lang=next;document.documentElement.dir=next==="fa"?"rtl":"ltr";window.setTimeout(()=>setLanguageSwitching(false),620)}
- const t=words[lang];
- return <main className={"cheraHome "+(languageSwitching?"languageSwitching":"")} dir={lang==="fa"?"rtl":"ltr"}>
-  <header className="cheraHomeNav">
-   <a href="/" className="cheraHomeBrand"><span className="cheraHomeMark">✦</span><span>CHERA<small>WATCH TOGETHER</small></span></a>
-   <nav>{t.nav.map((n,i)=><a key={n} href={["#discover","#how","#community"][i]}>{n}</a>)}</nav>
-   <div className="cheraHomeNavActions"><button className="cheraHomeLanguage" onClick={toggle}><Languages size={16}/>{lang==="fa"?"EN":"FA"}</button><a className="cheraHomeNavCta" href="/community">{t.enter}<ArrowUpRight size={16}/></a></div>
-  </header>
-  <section className="cheraHomeHero" id="discover">
-   <div className="cheraHomeHeroBackdrop"><div className="cheraHomeOrb one"/><div className="cheraHomeOrb two"/><div className="cheraHomePoster posterA"><span>CHAPTER<br/>ONE</span><b>THE<br/>UNKNOWN</b></div><div className="cheraHomePoster posterB"><span>TONIGHT</span><b>AFTER<br/>DARK</b></div><div className="cheraHomePoster posterC"><span>A CHERA ORIGINAL</span><b>THE<br/>LAST<br/>FRAME</b></div></div>
-   <div className="cheraHomeHeroContent"><span className="cheraHomeEyebrow"><i/>{t.eyebrow}</span><h1>{t.title}</h1><p>{t.body}</p><div className="cheraHomeHeroActions"><a className="cheraHomePrimary" href="/community"><Play size={16} fill="currentColor"/>{t.enter}<ArrowUpRight size={16}/></a><a className="cheraHomeSecondary" href="#how">{t.how}</a></div><div className="cheraHomeSignals"><span><Radio size={15}/>{t.live}</span><span><MessageCircle size={15}/>{t.chat}</span></div></div>
-   <div className="cheraHomeHeroBottom"><span>01 — 03</span><div><i/><i/><i/></div><span>SCROLL TO DISCOVER <ChevronDown size={14}/></span></div>
-  </section>
-  <section className="cheraHomeFeature" id="how">
-   <div className="cheraHomeSectionIntro"><span className="cheraHomeKicker">{t.featured}</span><h2>{t.features}</h2><p>{lang==="fa"?"از انتخاب فیلم تا آخرین صحنه، همه‌چیز برای تماشای گروهی طراحی شده است.":"From choosing the film to the final scene, every detail is made for watching together."}</p></div>
-   <div className="cheraHomeFeatureGrid">
-    <article className="cheraHomeFeatureVisual"><div className="cheraHomeVisualTop"><span><i/> CHERA PREMIERE</span><span>LIVE ROOM</span></div><div className="cheraHomeVisualCenter"><div className="cheraHomePlay"><Play size={25} fill="currentColor"/></div><span>{t.timer}</span><strong>00:12:48</strong><small>{lang==="fa"?"تا شروع اکران":"UNTIL THE PREMIERE"}</small></div><div className="cheraHomeVisualFoot"><span><Users size={15}/> {lang==="fa"?"همه در یک اتاق":"EVERYONE IN ONE ROOM"}</span><span><MessageCircle size={15}/> LIVE CHAT</span></div></article>
-    <div className="cheraHomeSteps">{t.cards.map((card,i)=><article key={card[0]}><span className="cheraHomeStepNum">{card[0]}</span><div><h3>{card[1]}</h3><p>{card[2]}</p></div><span className="cheraHomeStepIcon">{i===0?<Film size={19}/>:i===1?<Clock3 size={19}/>:<MessageCircle size={19}/>}</span></article>)}</div>
-   </div>
-  </section>
-  <section className="cheraHomeCommunity" id="community"><div className="cheraHomeCommunityGlow"/><div><span className="cheraHomeKicker">{lang==="fa"?"بعد از تیتراژ هم کنار هم":"THE STORY CONTINUES"}</span><h2>{lang==="fa"?"فیلم تمام می‌شود؛ گفت‌وگو نه.":"The credits roll. The conversation doesn't."}</h2><p>{lang==="fa"?"به انجمن CHERA سر بزنید، دربارهٔ فیلم‌ها حرف بزنید و برای اکران بعدی قرار بگذارید.":"Drop into the CHERA community, talk about films and plan your next premiere."}</p></div><a className="cheraHomePrimary" href="/community">{lang==="fa"?"رفتن به انجمن":"Visit the community"}<ArrowUpRight size={16}/></a></section>
-  <footer className="cheraHomeFooter"><a href="/" className="cheraHomeBrand"><span className="cheraHomeMark">✦</span><span>CHERA<small>WATCH TOGETHER</small></span></a><span>{t.footer}</span><span>{t.availability}</span><span>© {new Date().getFullYear()} CHERA</span></footer>
- </main>
+
+export default function Home() {
+  const [lang, setLang] = useState<Lang>("fa");
+  useEffect(() => {
+    const saved = localStorage.getItem("chera-language");
+    const next: Lang = saved === "en" ? "en" : "fa";
+    setLang(next);
+    document.documentElement.lang = next;
+    document.documentElement.dir = next === "fa" ? "rtl" : "ltr";
+  }, []);
+  function toggleLanguage() {
+    const next: Lang = lang === "fa" ? "en" : "fa";
+    setLang(next);
+    localStorage.setItem("chera-language", next);
+    document.documentElement.lang = next;
+    document.documentElement.dir = next === "fa" ? "rtl" : "ltr";
+  }
+  const t = copy[lang];
+  return (
+    <main className="cheraLanding" dir={lang === "fa" ? "rtl" : "ltr"}>
+      <header className="cheraLandingNav">
+        <a className="cheraLandingBrand" href="/"><span>✦</span><b>CHERA<small>COMMUNITY & CINEMA</small></b></a>
+        <nav>{t.nav.map((item, i) => <a key={item} href={["#community", "#cinema", "#about"][i]}>{item}</a>)}</nav>
+        <div className="cheraLandingNavActions">
+          <button className="cheraLandingLanguage" onClick={toggleLanguage}><Languages size={16} />{lang === "fa" ? "EN" : "FA"}</button>
+          <a className="cheraLandingNavCta" href="/community">{t.web}<ArrowUpRight size={16} /></a>
+        </div>
+      </header>
+
+      <section className="cheraLandingHero">
+        <div className="cheraLandingGlow" />
+        <div className="cheraLandingHeroCopy">
+          <span className="cheraLandingEyebrow"><i />{t.eyebrow}</span>
+          <h1>{t.title}</h1>
+          <p>{t.body}</p>
+          <div className="cheraLandingActions">
+            <a className="cheraLandingPrimary" href="/community"><Compass size={18} />{t.web}<ArrowUpRight size={17} /></a>
+            <a className="cheraLandingSecondary" href="/download"><Download size={17} />{t.mobile}<span>{t.soon}</span></a>
+          </div>
+          <div className="cheraLandingTrust"><span><Users size={15} />{lang === "fa" ? "ساختن جمع‌های جدید" : "Create new communities"}</span><span><ShieldCheck size={15} />{lang === "fa" ? "فضای اختصاصی برای هر جمع" : "A space for every community"}</span></div>
+        </div>
+
+        <div className="cheraLandingPreview" aria-label={t.preview}>
+          <div className="cheraLandingPreviewTop"><span className="cheraLandingWindowDots"><i /><i /><i /></span><b>{t.preview}</b><span className="cheraLandingPreviewLive"><i /> LIVE</span></div>
+          <div className="cheraLandingMock">
+            <aside className="cheraLandingServers"><span className="cheraLandingServerLogo active">✦</span><span className="cheraLandingServerLogo">G</span><span className="cheraLandingServerLogo">🎬</span><span className="cheraLandingServerAdd">+</span></aside>
+            <aside className="cheraLandingChannels">
+              <b>CHERA COMMUNITY</b><small>{t.channels}</small>
+              <span className="selected"><Hash size={13} />{t.chat}</span>
+              <span><Hash size={13} />movie-talk</span>
+              <span><Hash size={13} />introductions</span>
+              <div className="cheraLandingMiniProfile"><i> K </i><span><b>Kylo</b><small>online</small></span><span>•••</span></div>
+            </aside>
+            <div className="cheraLandingChat">
+              <div className="cheraLandingChatHead"><span><Hash size={15} />{t.chat}</span><small><i />{t.members} · 24</small></div>
+              <div className="cheraLandingChatMessages">
+                <div className="cheraLandingMessage"><i className="avatar red">M</i><span><b>marco <small>Today, 14:32</small></b><p>{t.welcome}</p></span></div>
+                <div className="cheraLandingMessage"><i className="avatar gold">A</i><span><b>alex <small>Today, 14:34</small></b><p>{t.message}</p></span></div>
+                <div className="cheraLandingMessage"><i className="avatar blue">S</i><span><b>sky <small>Today, 14:35</small></b><p>{t.reply}</p></span></div>
+              </div>
+              <div className="cheraLandingComposer"><span>{lang === "fa" ? "پیامت رو اینجا بنویس..." : "Message #general-chat..."}</span><b>＋</b></div>
+            </div>
+          </div>
+          <div className="cheraLandingPreviewFoot"><span><i />{lang === "fa" ? "یک جمع فعال" : "A lively community"}</span><span><MessageCircle size={13} />{lang === "fa" ? "گفت‌وگو همیشه ادامه دارد" : "The conversation keeps going"}</span></div>
+        </div>
+        <div className="cheraLandingScroll"><span>01</span><i />SCROLL TO EXPLORE</div>
+      </section>
+
+      <section className="cheraLandingCommunity" id="community">
+        <div className="cheraLandingSectionHead"><span className="cheraLandingKicker">{t.communityTag}</span><h2>{t.communityTitle}</h2><p>{t.communityBody}</p></div>
+        <div className="cheraLandingFeatureGrid">
+          {t.features.map((feature, i) => <article className="cheraLandingFeature" key={feature[0]}><span className="cheraLandingFeatureIcon">{i === 0 ? <Users size={21} /> : i === 1 ? <Hash size={21} /> : <MessageCircle size={21} />}</span><small>0{i + 1}</small><h3>{feature[0]}</h3><p>{feature[1]}</p></article>)}
+        </div>
+      </section>
+
+      <section className="cheraLandingCinema" id="cinema">
+        <div className="cheraLandingCinemaArt"><div className="cheraLandingCinemaScreen"><Play size={26} fill="currentColor" /><span>CHERA WATCH ROOM</span></div><div className="cheraLandingCinemaSeat seatOne" /><div className="cheraLandingCinemaSeat seatTwo" /><div className="cheraLandingCinemaSeat seatThree" /></div>
+        <div className="cheraLandingCinemaCopy"><span className="cheraLandingKicker">{t.cinemaTag}</span><h2>{t.cinemaTitle}</h2><p>{t.cinemaBody}</p><a className="cheraLandingSecondary" href="/app"><Film size={17} />{t.cinemaButton}<ArrowUpRight size={16} /></a></div>
+      </section>
+
+      <section className="cheraLandingMobile" id="about"><div><span className="cheraLandingKicker">{t.soon}</span><h2>{t.mobileTitle}</h2><p>{t.mobileBody}</p></div><a href="/download" className="cheraLandingMobileIcon"><Smartphone size={30} /><span>{t.soon}</span></a></section>
+      <footer className="cheraLandingFooter"><a className="cheraLandingBrand" href="/"><span>✦</span><b>CHERA<small>COMMUNITY & CINEMA</small></b></a><p>{t.footer}</p><span>© {new Date().getFullYear()} CHERA</span></footer>
+    </main>
+  );
 }
