@@ -19,6 +19,12 @@ export default function Admin() {
   const [ticketCapacity, setTicketCapacity] = useState("40");
   const [notice, setNotice] = useState("");
   const [movieFile, setMovieFile] = useState<File | null>(null);
+  const [movieUrl, setMovieUrl] = useState("");
+  const [importing, setImporting] = useState(false);
+  const [importStatus, setImportStatus] = useState("");
+  const [importProgress, setImportProgress] = useState(0);
+  const [importBytes, setImportBytes] = useState(0);
+  const [importTotalBytes, setImportTotalBytes] = useState(0);
   const [posterFile, setPosterFile] = useState<File | null>(null);
   const [movieDuration, setMovieDuration] = useState("120");
   const [selectedMovieId, setSelectedMovieId] = useState("");
@@ -28,6 +34,7 @@ export default function Admin() {
   const [audience, setAudience] = useState("all");
   const [msg, setMsg] = useState("");
   const [uploadMsg, setUploadMsg] = useState("");
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [announceMsg, setAnnounceMsg] = useState("");
   const [movies, setMovies] = useState<Movie[]>([]);
   const [screenings, setScreenings] = useState<Screening[]>([]);
@@ -93,21 +100,155 @@ export default function Admin() {
     const user = await owner();
     if (!user || !supabase) return;
     if (!title.trim() || !movieFile) { setUploadMsg("Enter a movie title and choose a video file."); return; }
-    if (!movieFile.type.startsWith("video/")) { setUploadMsg("Choose a supported video file."); return; }
-    if (movieFile.size > 2 * 1024 * 1024 * 1024) { setUploadMsg("This upload is over 2 GB. Use a storage workflow designed for large media files."); return; }
-    const safe = (name: string) => name.replace(/[^a-zA-Z0-9._-]/g, "_");
-    const mediaPath = user.id + "/" + crypto.randomUUID() + "-" + safe(movieFile.name);
-    const { error: mediaError } = await supabase.storage.from("movie-media").upload(mediaPath, movieFile, { contentType: movieFile.type, upsert: false });
-    if (mediaError) { setUploadMsg(mediaError.message); return; }
-    let posterPath: string | null = null;
-    if (posterFile) {
-      posterPath = user.id + "/" + crypto.randomUUID() + "-" + safe(posterFile.name);
-      const { error } = await supabase.storage.from("movie-posters").upload(posterPath, posterFile, { contentType: posterFile.type, upsert: false });
-      if (error) { setUploadMsg("Video uploaded, but poster upload failed: " + error.message); return; }
+    const videoExtension = /\.(mp4|m4v|mov|webm|mkv|avi|mpeg|mpg|ogv)$/i.test(movieFile.name);
+    if (!movieFile.type.startsWith("video/") && !videoExtension) { setUploadMsg("Choose a video file from your device files."); return; }
+    if (movieFile.size > 5 * 1024 * 1024 * 1024) { setUploadMsg("This file exceeds the single-request upload limit. Use a smaller file or the direct-link importer."); return; }
+    const { data: sessionData } = await supabase.auth.getSession();
+    const token = sessionData.session?.access_token;
+    if (!token) { setUploadMsg("Please sign in again."); return; }
+    setUploadProgress(0);
+    try {
+      const signedResponse = await fetch("/api/admin/import-movie", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ action: "presign-put", fileName: movieFile.name, contentType: movieFile.type || "application/octet-stream" })
+      });
+      const signed = await signedResponse.json();
+      if (!signedResponse.ok) throw new Error(signed.error || "Could not prepare Railway upload.");
+      const uploadError = await new Promise<string | null>((resolve) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("PUT", signed.uploadUrl);
+        xhr.setRequestHeader("Content-Type", movieFile.type || "application/octet-stream");
+        xhr.upload.onprogress = (event) => { if (event.lengthComputable) setUploadProgress(Math.min(99, Math.round(event.loaded / event.total * 100))); };
+        xhr.onload = () => resolve(xhr.status >= 200 && xhr.status < 300 ? null : `Railway upload failed (${xhr.status}): ${xhr.responseText.slice(0, 250)}`);
+        xhr.onerror = () => resolve("Network error while uploading the video.");
+        xhr.onabort = () => resolve("Upload was cancelled.");
+        xhr.send(movieFile);
+      });
+      if (uploadError) throw new Error(uploadError);
+      setUploadProgress(100);
+      let posterPath: string | null = null;
+      if (posterFile) {
+        posterPath = user.id + "/" + crypto.randomUUID() + "-" + posterFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const { error } = await supabase.storage.from("movie-posters").upload(posterPath, posterFile, { contentType: posterFile.type, upsert: false });
+        if (error) throw new Error("Video uploaded, but poster upload failed: " + error.message);
+      }
+      const { error } = await supabase.from("movies").insert({ title: title.trim(), duration_minutes: Number(movieDuration) || null, media_path: signed.mediaPath, poster_path: posterPath, uploaded_by: user.id });
+      if (error) throw new Error("Video uploaded, but adding it to the library failed: " + error.message);
+      setUploadMsg("Movie uploaded to Railway Storage and added to the library.");
+      setTitle(""); setMovieFile(null); setPosterFile(null); await refresh();
+    } catch (error) {
+      setUploadMsg(error instanceof Error ? error.message : "Movie upload failed.");
+    } finally {
+      window.setTimeout(() => setUploadProgress(null), 1800);
     }
-    const { error } = await supabase.from("movies").insert({ title: title.trim(), duration_minutes: Number(movieDuration) || null, media_path: mediaPath, poster_path: posterPath, uploaded_by: user.id });
-    setUploadMsg(error ? error.message : "Movie uploaded and added to the library.");
-    if (!error) { setTitle(""); setMovieFile(null); setPosterFile(null); await refresh(); }
+  }
+
+  async function importMovieFromUrl() {
+    setUploadMsg("");
+    if (!title.trim() || !movieUrl.trim()) { setUploadMsg("Enter the movie title and a direct video URL."); return; }
+    setImporting(true);
+    setImportProgress(0);
+    setImportBytes(0);
+    try {
+      const user = await owner();
+      if (!user || !supabase) throw new Error("Admin sign-in or permission check failed. Please sign in again.");
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) throw new Error("Please sign in again.");
+      const sourceUrl = movieUrl.trim();
+      const fileName = sourceUrl.split(/[?#]/)[0].split("/").pop() || "movie.mp4";
+      const requestApi = async (payload: Record<string, unknown>) => {
+        const response = await fetch("/api/admin/import-movie", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || `Import failed (HTTP ${response.status}).`);
+        return result;
+      };
+
+      const sessionKey = "chera-resumable-movie-import";
+      type ImportSession = { sourceUrl: string; fileName: string; uploadId: string; mediaPath: string; contentType: string; totalBytes: number; chunkBytes: number; offset: number; parts: { PartNumber: number; ETag: string }[] };
+      let saved: ImportSession | null = null;
+      try {
+        const raw = sessionStorage.getItem(sessionKey);
+        if (raw) {
+          const parsed = JSON.parse(raw) as ImportSession;
+          if (parsed.sourceUrl === sourceUrl && parsed.fileName === fileName && parsed.uploadId && Array.isArray(parsed.parts)) saved = parsed;
+        }
+      } catch { saved = null; }
+      let session = saved;
+      if (!session) {
+        setImportStatus("Checking the source link and creating a resumable upload…");
+        const initialized = await requestApi({ action: "init", url: sourceUrl, fileName });
+        session = { sourceUrl, fileName, uploadId: initialized.uploadId, mediaPath: initialized.mediaPath, contentType: initialized.contentType, totalBytes: initialized.totalBytes, chunkBytes: initialized.chunkBytes, offset: 0, parts: [] };
+        try { sessionStorage.setItem(sessionKey, JSON.stringify(session)); } catch {}
+      } else {
+        setImportStatus("Resuming the previous transfer…");
+      }
+      setImportBytes(session.offset);
+      setImportTotalBytes(session.totalBytes);
+      setImportProgress(Math.floor((session.offset / session.totalBytes) * 100));
+
+      while (session.offset < session.totalBytes) {
+        const startOffset = session.offset;
+        const chunkNumber = Math.floor(startOffset / session.chunkBytes) + 1;
+        const chunkCount = Math.ceil(session.totalBytes / session.chunkBytes);
+        setImportStatus(`Downloading and saving chunk ${chunkNumber} of ${chunkCount}…`);
+        let result: any = null;
+        let lastError: unknown = null;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try {
+            result = await requestApi({
+              action: "chunk",
+              url: session.sourceUrl,
+              uploadId: session.uploadId,
+              mediaPath: session.mediaPath,
+              totalBytes: session.totalBytes,
+              offset: startOffset
+            });
+            lastError = null;
+            break;
+          } catch (error) {
+            lastError = error;
+            if (attempt < 2) {
+              setImportStatus(`Connection interrupted. Checking saved progress and retrying (${attempt + 1}/2)…`);
+              await new Promise(resolve => window.setTimeout(resolve, 1200 * (attempt + 1)));
+            }
+          }
+        }
+        if (lastError) throw lastError;
+        if (!result || !Number.isSafeInteger(result.offset) || result.offset <= startOffset && !result.complete) throw new Error("The upload did not advance. Please retry the import.");
+        if (result.etag && result.partNumber) { session.parts = session.parts.filter(part => part.PartNumber !== result.partNumber); session.parts.push({ PartNumber: result.partNumber, ETag: result.etag }); }
+        session.offset = result.offset;
+        setImportBytes(session.offset);
+        setImportProgress(Math.min(100, Math.floor((session.offset / session.totalBytes) * 100)));
+        try { sessionStorage.setItem(sessionKey, JSON.stringify(session)); } catch {}
+      }
+
+      setImportStatus("Finalizing the video in Railway Storage…");
+      await requestApi({ action: "complete", mediaPath: session.mediaPath, uploadId: session.uploadId, parts: session.parts });
+      setImportStatus("Saving the movie details…");
+      let posterPath: string | null = null;
+      if (posterFile) {
+        posterPath = user.id + "/" + crypto.randomUUID() + "-" + posterFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const { error } = await supabase.storage.from("movie-posters").upload(posterPath, posterFile, { contentType: posterFile.type, upsert: false });
+        if (error) throw new Error("Video saved, but poster upload failed: " + error.message);
+      }
+      const { error } = await supabase.from("movies").insert({ title: title.trim(), duration_minutes: Number(movieDuration) || null, media_path: session.mediaPath, poster_path: posterPath, uploaded_by: user.id });
+      if (error) throw new Error("Video saved, but adding it to the library failed: " + error.message);
+      try { sessionStorage.removeItem(sessionKey); } catch {}
+      setUploadMsg("Movie imported and saved to your library.");
+      setTitle(""); setMovieUrl(""); setPosterFile(null);
+      await refresh();
+    } catch (error) {
+      setUploadMsg(error instanceof Error ? error.message : "Movie import failed. You can retry to resume the saved transfer.");
+    } finally {
+      setImporting(false);
+      setImportStatus("");
+    }
   }
 
   async function saveScreening() {
@@ -206,10 +347,15 @@ export default function Admin() {
               <div className="adminStudioCardTitle"><span className="adminStudioIcon"><Upload size={19}/></span><div><h3>Add a film</h3><p>Bring a new title to CHERA</p></div></div>
               <label>Movie title<input className="adminStudioField" value={title} onChange={e=>setTitle(e.target.value)} placeholder="Enter movie title"/></label>
               <label>Duration · minutes<input className="adminStudioField" type="number" min="1" value={movieDuration} onChange={e=>setMovieDuration(e.target.value)}/></label>
-              <label>Video file<input className="adminStudioField adminStudioFile" type="file" accept="video/mp4,video/webm,video/quicktime" onChange={e=>setMovieFile(e.target.files?.[0]??null)}/></label>
+              <label>Video file · choose from Files<input className="adminStudioField adminStudioFile" type="file" accept="*/*" onChange={e=>setMovieFile(e.target.files?.[0]??null)}/>{movieFile&&<small className="adminStudioFileName">Selected: {movieFile.name} · {(movieFile.size/1024/1024).toFixed(1)} MB</small>}</label>
+              <div className="adminStudioImportDivider"><span>OR IMPORT FROM A LINK</span></div>
+              <label>Direct video URL · public HTTPS link<input className="adminStudioField" type="url" value={movieUrl} onChange={e=>setMovieUrl(e.target.value)} placeholder="https://example.com/movie.mp4"/></label>
+              <p className="adminStudioImportHint">CHERA's server downloads the video. Use only a direct link to a file you own or have permission to store and stream.</p>
+              <button className="adminStudioPrimary adminStudioFull" onClick={()=>void importMovieFromUrl()} disabled={!title.trim()||!movieUrl.trim()||importing||!!busyId}><HardDrive size={15}/>{importing?"Importing on CHERA server…":"Import video from link"}</button>
+              {importing&&<div className="adminStudioImportProgress" role="status" aria-live="polite"><div className="adminStudioImportProgressTop"><span>{importStatus}</span><b>{importProgress}%</b></div><div className="adminStudioImportTrack"><span style={{width:`${importProgress}%`}}/></div><small>{(importBytes/1024/1024).toFixed(1)} MB of {(importTotalBytes/1024/1024).toFixed(1)} MB saved · Chunked server-side transfer · No video upload from your phone</small></div>}
               <label>Poster artwork · optional<input className="adminStudioField adminStudioFile" type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>setPosterFile(e.target.files?.[0]??null)}/></label>
               <button className="adminStudioPrimary adminStudioFull" onClick={()=>void uploadMovie()} disabled={!title.trim()||!movieFile||!!busyId}><Upload size={15}/>Upload to library</button>
-              {uploadMsg&&<p className="adminStudioFeedback">{uploadMsg}</p>}
+              {uploadProgress!==null&&<div className="adminStudioUploadProgress" role="status" aria-live="polite"><div className="adminStudioUploadProgressTop"><span>{uploadProgress===100?"Upload complete":"Uploading video…"}</span><b>{uploadProgress}%</b></div><div className="adminStudioUploadTrack"><span style={{width:`${uploadProgress}%`}}/></div></div>}{uploadMsg&&<p className="adminStudioFeedback">{uploadMsg}</p>}
             </article>
             <article className="adminStudioCard adminStudioCardAccent" id="premieres">
               <div className="adminStudioCardTitle"><span className="adminStudioIcon"><CalendarClock size={19}/></span><div><h3>Schedule a premiere</h3><p>Set the room's shared countdown</p></div></div>
