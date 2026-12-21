@@ -138,8 +138,16 @@ export default function WatchTogetherPage(){
         if(!active)return;
         if(movie?.media_path){
           if(cacheFresh&&cached?.url)return;
-          const {data:signed,error}=await supabase!.storage.from("movie-media").createSignedUrl(movie.media_path,21600);
-          if(active){if(signed?.signedUrl){sessionStorage.setItem(cacheKey,JSON.stringify({url:signed.signedUrl,createdAt:Date.now()}));setVideoUrl(signed.signedUrl)}else if(error)setNotice(error.message);}
+          if(movie.media_path.startsWith("railway/")){
+            const {data:{session}}=await supabase!.auth.getSession();
+            const response=await fetch("/api/media-url?path="+encodeURIComponent(movie.media_path),{headers:{Authorization:"Bearer "+(session?.access_token||"")}});
+            const result=await response.json().catch(()=>({}));
+            if(!response.ok)throw new Error(result.error||"Could not prepare movie playback.");
+            if(active&&result.url){sessionStorage.setItem(cacheKey,JSON.stringify({url:result.url,createdAt:Date.now()}));setVideoUrl(result.url);}
+          }else{
+            const {data:signed,error}=await supabase!.storage.from("movie-media").createSignedUrl(movie.media_path,21600);
+            if(active){if(signed?.signedUrl){sessionStorage.setItem(cacheKey,JSON.stringify({url:signed.signedUrl,createdAt:Date.now()}));setVideoUrl(signed.signedUrl)}else if(error)setNotice(error.message);}
+          }
         }
       }
     };
