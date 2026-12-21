@@ -54,7 +54,7 @@ jobs:
         working-directory: cheraapp/android
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+          ./gradlew --no-daemon clean assembleRelease
 
       - name: Rename APK
         run: |
@@ -76,4 +76,4 @@ jobs:
           TAG="chera-android-${GITHUB_REF_NAME}-${GITHUB_RUN_NUMBER}"
           gh release create "$TAG" "dist/CHERA-${GITHUB_REF_NAME}.apk" \
             --title "CHERA Android ${GITHUB_REF_NAME} #${GITHUB_RUN_NUMBER}" \
-            --notes "Debug-signed installable APK built from ${GITHUB_SHA}. This build is for testing; production signing will be configured for public releases."
+            --notes "Release-mode APK with the JavaScript bundle packaged inside, signed with the debug key for testing, built from ${GITHUB_SHA}. Production signing will be configured for public releases."
