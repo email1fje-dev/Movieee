@@ -8,7 +8,7 @@ RUN corepack enable && corepack prepare pnpm@10.6.0 --activate
 # Install workspace dependencies from the monorepo root.
 COPY package.json pnpm-workspace.yaml ./
 COPY apps/web/package.json ./apps/web/package.json
-COPY apps/mobile/package.json ./apps/mobile/package.json
+COPY cheraapp/package.json ./cheraapp/package.json
 RUN pnpm install --no-frozen-lockfile
 
 # Public Supabase settings must be available during Next.js compilation:
