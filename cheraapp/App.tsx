@@ -17,7 +17,7 @@ type Channel = { id: string; community_id: string; name: string; channel_type: s
 type Message = { id: string; sender_id: string; recipient_id?: string | null; community_id?: string | null; channel_id?: string | null; body: string; created_at: string };
 type Screening = { id: string; movie_title: string; cinema_slug: string; starts_at: string; status: string };
 type Attendee = { user_id: string; seat_label: string };
-const C = { bg: "#09090d", panel: "#12131b", panel2: "#191b25", line: "#292b37", red: "#e23b50", red2: "#a51f35", white: "#f7f5f6", muted: "#9698a5", green: "#58c99a" };
+const C = { bg: "#080809", panel: "#121216", panel2: "#1a1a20", line: "#302126", red: "#ed2638", red2: "#a80f24", white: "#f8f6f6", muted: "#a7a1a8", green: "#58c99a" };
 const seats = Array.from({ length: 40 }, (_, i) => String.fromCharCode(65 + Math.floor(i / 8)) + ((i % 8) + 1));
 
 function PlayLogo({ small = false }: { small?: boolean }) { return <View style={small ? s.logoIconSmall : s.logoIcon}><Play size={small ? 17 : 30} color={C.red} fill={C.red} strokeWidth={1.8} /></View>; }
@@ -304,4 +304,59 @@ const s = StyleSheet.create({
   screeningCard:{flexDirection:"row",padding:12,borderRadius:18,backgroundColor:C.panel,borderWidth:1,borderColor:C.line,marginTop:12},screeningSelected:{borderColor:C.red,backgroundColor:"#20131a"},poster:{width:72,height:94,borderRadius:12,backgroundColor:"#29141d",alignItems:"center",justifyContent:"center",marginRight:13},screeningInfo:{flex:1,justifyContent:"center"},screeningTitle:{color:C.white,fontSize:16,fontWeight:"900"},screeningMeta:{color:C.muted,fontSize:10,marginTop:5},liveLabel:{color:C.red,fontSize:9,fontWeight:"900",letterSpacing:1.4,marginTop:7},screen:{height:32,marginTop:18,marginBottom:15,borderTopWidth:2,borderTopColor:C.red,borderRadius:30,alignItems:"center",justifyContent:"center"},screenLabel:{color:C.muted,fontSize:8,letterSpacing:3},seatGrid:{flexDirection:"row",flexWrap:"wrap",justifyContent:"center",gap:7,marginBottom:18},seat:{width:"10.5%",aspectRatio:1.1,backgroundColor:C.panel2,borderRadius:7,alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:C.line},seatTaken:{backgroundColor:"#292b32",opacity:.5},seatMine:{backgroundColor:"#4c1725",borderColor:C.red},seatChosen:{borderColor:"#fff",borderWidth:2},seatText:{color:C.white,fontSize:9,fontWeight:"700"},
   profileCard:{backgroundColor:C.panel,borderRadius:20,borderWidth:1,borderColor:C.line,padding:24,alignItems:"center",marginTop:16,marginBottom:14},profileAvatar:{width:70,height:70,borderRadius:24,backgroundColor:"#35141f",alignItems:"center",justifyContent:"center"},profileInitial:{color:C.white,fontSize:28,fontWeight:"900"},profileEmail:{color:C.white,fontSize:14,fontWeight:"800",marginTop:12},secondary:{height:50,borderRadius:14,borderWidth:1,borderColor:C.line,backgroundColor:C.panel,alignItems:"center",justifyContent:"center",marginTop:10},secondaryText:{color:C.white,fontSize:10,fontWeight:"800",letterSpacing:1},actionLabel:{flexDirection:"row",alignItems:"center",justifyContent:"center",gap:9},channelLabel:{flexDirection:"row",alignItems:"center",gap:5},updateTextRow:{flexDirection:"row",alignItems:"center",gap:8},logoIcon:{width:54,height:54,borderRadius:18,backgroundColor:"#160d12",borderWidth:1,borderColor:"#6d2736",alignItems:"center",justifyContent:"center"},logoIconSmall:{width:30,height:30,borderRadius:9,backgroundColor:"#160d12",alignItems:"center",justifyContent:"center"},danger:{height:50,borderRadius:14,backgroundColor:"#31121b",alignItems:"center",justifyContent:"center",marginTop:20},dangerText:{color:"#ff8293",fontSize:11,fontWeight:"900",letterSpacing:1.5},
   tabbar:{height:68,flexDirection:"row",backgroundColor:"#0e0f15",borderTopWidth:1,borderTopColor:C.line,paddingBottom:Platform.OS==="ios"?7:0},tabItem:{flex:1,alignItems:"center",justifyContent:"center",gap:3},tabIcon:{color:C.muted,fontSize:20},tabIconActive:{color:C.red},tabLabel:{color:C.muted,fontSize:9,fontWeight:"700"},tabLabelActive:{color:C.red},noticeBar:{position:"absolute",left:12,right:12,bottom:78,backgroundColor:"#35141f",borderWidth:1,borderColor:C.red,borderRadius:12,padding:12},noticeText:{color:"#ffdce1",fontSize:11},updateBanner:{marginTop:16,backgroundColor:"#2a1420",padding:13,borderRadius:13},updateText:{color:"#ff9cab",fontSize:11,fontWeight:"800"}
+
+  // Complete black-and-red CHERA visual system
+  safe:{flex:1,backgroundColor:"#080809"},
+  body:{flex:1,paddingHorizontal:18,paddingTop:18,backgroundColor:"#080809"},
+  auth:{flex:1,justifyContent:"center",paddingHorizontal:26,backgroundColor:"#080809"},
+  logoMark:{width:84,height:84,borderRadius:27,backgroundColor:"#1b0c11",borderWidth:1,borderColor:"#ed263866",alignItems:"center",justifyContent:"center",alignSelf:"center",marginBottom:17,shadowColor:"#ed2638",shadowOpacity:.2,shadowRadius:22,shadowOffset:{width:0,height:8},elevation:8},
+  brand:{color:C.white,fontSize:34,fontWeight:"900",letterSpacing:8,textAlign:"center"},
+  tagline:{color:"#ff5968",fontSize:9,fontWeight:"900",letterSpacing:3,textAlign:"center",marginTop:9},
+  authTitle:{color:C.white,fontSize:30,fontWeight:"900",marginTop:38,textAlign:"center"},
+  muted:{color:"#aaa3aa",fontSize:13,lineHeight:21,marginTop:8,marginBottom:20},
+  input:{height:54,borderWidth:1,borderColor:"#ffffff1b",borderRadius:14,backgroundColor:"#111115",color:C.white,paddingHorizontal:16,marginBottom:12},
+  primary:{height:54,backgroundColor:"#ed2638",borderRadius:14,alignItems:"center",justifyContent:"center",marginTop:10,shadowColor:"#ed2638",shadowOpacity:.22,shadowRadius:14,elevation:4},
+  topbar:{height:68,paddingHorizontal:20,flexDirection:"row",alignItems:"center",justifyContent:"space-between",borderBottomWidth:1,borderBottomColor:"#ffffff12",backgroundColor:"#0b0b0e"},
+  smallMark:{width:38,height:38,borderRadius:12,backgroundColor:"#1b0c11",borderWidth:1,borderColor:"#ed263855",alignItems:"center",justifyContent:"center"},
+  brandSub:{color:"#a7a1a8",fontSize:7,letterSpacing:2,marginTop:3},
+  heroCard:{marginTop:20,backgroundColor:"#1d1015",borderRadius:24,borderWidth:1,borderColor:"#7b202f",padding:23,overflow:"hidden",shadowColor:"#ed2638",shadowOpacity:.1,shadowRadius:25,elevation:5},
+  heroGlow:{position:"absolute",width:200,height:200,borderRadius:100,backgroundColor:"#ed2638",opacity:.16,right:-80,top:-90},
+  heroHeading:{color:C.white,fontSize:34,fontWeight:"900",lineHeight:40,marginTop:15},
+  heroCopy:{color:"#c8b7bd",fontSize:12,lineHeight:20,marginTop:10,maxWidth:280},
+  heroButton:{alignSelf:"flex-start",backgroundColor:"#ed2638",borderRadius:12,paddingHorizontal:17,paddingVertical:13,marginTop:20},
+  statsRow:{flexDirection:"row",gap:9,marginTop:14},
+  stat:{flex:1,backgroundColor:"#121216",borderRadius:15,padding:14,borderWidth:1,borderColor:"#ffffff14"},
+  statNum:{color:C.white,fontSize:23,fontWeight:"900"},
+  statLabel:{color:"#a7a1a8",fontSize:7,letterSpacing:1,marginTop:4},
+  quickRow:{flexDirection:"row",gap:11},
+  quickCard:{flex:1,backgroundColor:"#141216",borderRadius:18,padding:16,borderWidth:1,borderColor:"#ffffff16",minHeight:112},
+  pageTitle:{color:C.white,fontSize:29,fontWeight:"900",marginBottom:8},
+  iconButton:{width:42,height:42,borderRadius:14,backgroundColor:"#171216",alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:"#ed263833"},
+  serverChip:{paddingHorizontal:15,paddingVertical:11,borderRadius:13,backgroundColor:"#141216",borderWidth:1,borderColor:"#ffffff16",marginRight:8},
+  serverChipActive:{backgroundColor:"#35121b",borderColor:"#ed2638"},
+  serverAdd:{width:42,height:42,borderRadius:13,backgroundColor:"#2b1018",alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:"#ed263855"},
+  createInput:{flex:1,height:44,borderRadius:12,backgroundColor:"#111115",borderWidth:1,borderColor:"#ffffff1b",color:C.white,paddingHorizontal:12,fontSize:11},
+  channelChip:{paddingHorizontal:13,paddingVertical:9,backgroundColor:"#141216",borderRadius:11,marginRight:7,borderWidth:1,borderColor:"#ffffff15"},
+  channelActive:{backgroundColor:"#35121b",borderColor:"#ed2638"},
+  messageBubble:{backgroundColor:"#151419",borderWidth:1,borderColor:"#ffffff12",borderRadius:15,padding:13,marginBottom:9,maxWidth:"92%",alignSelf:"flex-start"},
+  messageMine:{alignSelf:"flex-end",backgroundColor:"#281017",borderColor:"#7b2638"},
+  composer:{flexDirection:"row",alignItems:"center",gap:8,backgroundColor:"#111115",borderWidth:1,borderColor:"#ffffff1b",borderRadius:16,padding:8,marginTop:8,marginBottom:6},
+  sendButton:{width:42,height:42,borderRadius:13,backgroundColor:"#ed2638",alignItems:"center",justifyContent:"center"},
+  screeningCard:{flexDirection:"row",padding:13,borderRadius:18,backgroundColor:"#141216",borderWidth:1,borderColor:"#ffffff16",marginTop:13},
+  screeningSelected:{borderColor:"#ed2638",backgroundColor:"#211017"},
+  poster:{width:76,height:100,borderRadius:13,backgroundColor:"#251018",alignItems:"center",justifyContent:"center",marginRight:14,borderWidth:1,borderColor:"#ed263833"},
+  screen:{height:34,marginTop:20,marginBottom:17,borderTopWidth:2,borderTopColor:"#ed2638",borderRadius:30,alignItems:"center",justifyContent:"center"},
+  seat:{width:"10.5%",aspectRatio:1.1,backgroundColor:"#1b1a20",borderRadius:7,alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:"#ffffff16"},
+  seatTaken:{backgroundColor:"#29252b",opacity:.45},
+  seatMine:{backgroundColor:"#4c1725",borderColor:"#ed2638"},
+  profileCard:{backgroundColor:"#141216",borderRadius:21,borderWidth:1,borderColor:"#ffffff16",padding:25,alignItems:"center",marginTop:18,marginBottom:15},
+  profileAvatar:{width:74,height:74,borderRadius:25,backgroundColor:"#35121b",alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:"#ed263855"},
+  secondary:{height:52,borderRadius:14,borderWidth:1,borderColor:"#ffffff18",backgroundColor:"#141216",alignItems:"center",justifyContent:"center",marginTop:11},
+  danger:{height:52,borderRadius:14,backgroundColor:"#2a1018",borderWidth:1,borderColor:"#6e1d2c",alignItems:"center",justifyContent:"center",marginTop:20},
+  tabbar:{height:70,flexDirection:"row",backgroundColor:"#0d0c10",borderTopWidth:1,borderTopColor:"#ffffff16",paddingBottom:Platform.OS==="ios"?7:0},
+  tabItem:{flex:1,alignItems:"center",justifyContent:"center",gap:4},
+  tabLabel:{color:"#918a91",fontSize:9,fontWeight:"700"},
+  tabLabelActive:{color:"#ff5261"},
+  noticeBar:{position:"absolute",left:12,right:12,bottom:78,backgroundColor:"#32121b",borderWidth:1,borderColor:"#ed2638",borderRadius:13,padding:13,shadowColor:"#000",shadowOpacity:.3,shadowRadius:12,elevation:8}
+
 });
