@@ -34,6 +34,9 @@ jobs:
       - name: Install app dependencies
         working-directory: cheraapp
         run: npm install
+      - name: Type check
+        working-directory: cheraapp
+        run: npm run typecheck
       - name: Check required secrets
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
@@ -45,9 +48,6 @@ jobs:
           test -n "$EXPO_PROJECT_ID" || (echo "::error::Add EXPO_PROJECT_ID after running eas init"; exit 1)
           test -n "$SUPABASE_URL" || (echo "::error::Add EXPO_PUBLIC_SUPABASE_URL to GitHub Actions secrets"; exit 1)
           test -n "$SUPABASE_KEY" || (echo "::error::Add EXPO_PUBLIC_SUPABASE_ANON_KEY to GitHub Actions secrets"; exit 1)
-      - name: Type check
-        working-directory: cheraapp
-        run: npm run typecheck
       - name: Build APK with EAS
         working-directory: cheraapp
         env:
