@@ -359,4 +359,4 @@ const s = StyleSheet.create(Object.assign({
   tabLabel:{color:"#918a91",fontSize:9,fontWeight:"700"},
   tabLabelActive:{color:"#ff5261",fontWeight:"900"},
   noticeBar:{position:"absolute",left:12,right:12,bottom:78,backgroundColor:"#32121b",borderWidth:1,borderColor:"#ed2638",borderRadius:13,padding:13,shadowColor:"#000",shadowOpacity:.3,shadowRadius:12,elevation:8}
-}));
+}) as any);
