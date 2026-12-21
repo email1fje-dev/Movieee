@@ -5,6 +5,9 @@ import {
   Text, TextInput, View
 } from "react-native";
 import { StatusBar as ExpoStatusBar } from "expo-status-bar";
+import * as SplashScreen from "expo-splash-screen";
+
+void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 import * as Updates from "expo-updates";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./lib/supabase";
@@ -19,7 +22,7 @@ type Attendee = { user_id: string; seat_label: string };
 const C = { bg: "#09090d", panel: "#12131b", panel2: "#191b25", line: "#292b37", red: "#e23b50", red2: "#a51f35", white: "#f7f5f6", muted: "#9698a5", green: "#58c99a" };
 const seats = Array.from({ length: 40 }, (_, i) => String.fromCharCode(65 + Math.floor(i / 8)) + ((i % 8) + 1));
 
-export default function App() {
+function AppContent() {
   const [session, setSession] = useState<Session | null>(null);
   const [booting, setBooting] = useState(true);
   const [tab, setTab] = useState<Tab>("Home");
@@ -301,3 +304,36 @@ const s = StyleSheet.create({
   profileCard:{backgroundColor:C.panel,borderRadius:20,borderWidth:1,borderColor:C.line,padding:24,alignItems:"center",marginTop:16,marginBottom:14},profileAvatar:{width:70,height:70,borderRadius:24,backgroundColor:"#35141f",alignItems:"center",justifyContent:"center"},profileInitial:{color:C.white,fontSize:28,fontWeight:"900"},profileEmail:{color:C.white,fontSize:14,fontWeight:"800",marginTop:12},secondary:{height:50,borderRadius:14,borderWidth:1,borderColor:C.line,backgroundColor:C.panel,alignItems:"center",justifyContent:"center",marginTop:10},secondaryText:{color:C.white,fontSize:10,fontWeight:"800",letterSpacing:1},danger:{height:50,borderRadius:14,backgroundColor:"#31121b",alignItems:"center",justifyContent:"center",marginTop:20},dangerText:{color:"#ff8293",fontSize:11,fontWeight:"900",letterSpacing:1.5},
   tabbar:{height:68,flexDirection:"row",backgroundColor:"#0e0f15",borderTopWidth:1,borderTopColor:C.line,paddingBottom:Platform.OS==="ios"?7:0},tabItem:{flex:1,alignItems:"center",justifyContent:"center",gap:3},tabIcon:{color:C.muted,fontSize:20},tabIconActive:{color:C.red},tabLabel:{color:C.muted,fontSize:9,fontWeight:"700"},tabLabelActive:{color:C.red},noticeBar:{position:"absolute",left:12,right:12,bottom:78,backgroundColor:"#35141f",borderWidth:1,borderColor:C.red,borderRadius:12,padding:12},noticeText:{color:"#ffdce1",fontSize:11},updateBanner:{marginTop:16,backgroundColor:"#2a1420",padding:13,borderRadius:13},updateText:{color:"#ff9cab",fontSize:11,fontWeight:"800"},
 });
+
+class AppErrorBoundary extends React.Component<{ children: React.ReactNode }, { error: string | null }> {
+  state = { error: null as string | null };
+
+  static getDerivedStateFromError(error: unknown) {
+    return { error: error instanceof Error ? error.message : String(error) };
+  }
+
+  componentDidCatch(error: Error, info: React.ErrorInfo) {
+    console.error("CHERA render error", error, info.componentStack);
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <View style={{ flex: 1, backgroundColor: "#080809", justifyContent: "center", padding: 28 }}>
+          <Text style={{ color: "#ffffff", fontSize: 22, fontWeight: "900", marginBottom: 12 }}>CHERA couldn't start</Text>
+          <Text selectable style={{ color: "#ff9aa5", fontSize: 13, lineHeight: 20 }}>{this.state.error}</Text>
+          <Text style={{ color: "#a7a1a8", fontSize: 12, marginTop: 18 }}>Please close and reopen the app.</Text>
+        </View>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+export default function App() {
+  useEffect(() => {
+    void SplashScreen.hideAsync().catch(() => undefined);
+  }, []);
+
+  return <AppErrorBoundary><AppContent /></AppErrorBoundary>;
+}
