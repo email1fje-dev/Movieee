@@ -33,7 +33,7 @@ jobs:
           version: 10.6.0
       - name: Install app dependencies
         working-directory: cheraapp
-        run: pnpm install --no-frozen-lockfile
+        run: npm install
       - name: Check required secrets
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
@@ -47,7 +47,7 @@ jobs:
           test -n "$SUPABASE_KEY" || (echo "::error::Add EXPO_PUBLIC_SUPABASE_ANON_KEY to GitHub Actions secrets"; exit 1)
       - name: Type check
         working-directory: cheraapp
-        run: pnpm typecheck
+        run: npm run typecheck
       - name: Build APK with EAS
         working-directory: cheraapp
         env:
@@ -59,6 +59,15 @@ jobs:
           npm install --global eas-cli
           eas build --platform android --profile production --non-interactive --wait
           eas build:download --platform android --latest --output ./CHERA.apk
+      - name: Publish over-the-air update
+        working-directory: cheraapp
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_PROJECT_ID: ${{ secrets.EXPO_PROJECT_ID }}
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+        run: |
+          eas update --channel production --message "CHERA app update ${{ github.sha }}" --environment production --non-interactive
       - name: Publish APK to GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}

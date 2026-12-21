@@ -6,14 +6,19 @@ Native Expo / React Native application. The mobile app uses the same Supabase pr
 
 1. Copy `.env.example` to `.env`.
 2. Fill in the same Supabase project URL and anon key used by the website.
-3. Run `pnpm install` from the repository root, then `pnpm --dir cheraapp start` (or `cd cheraapp && npx expo start`).
+3. Run `cd cheraapp && npm install && npm start`.
 
 ## EAS setup (one time)
 
 1. Install EAS CLI: `npm i -g eas-cli`.
 2. From this folder, run `eas login` and `eas init`; keep the generated project UUID.
 3. Add repository Actions secrets: `EXPO_TOKEN`, `EXPO_PROJECT_ID`, `EXPO_PUBLIC_SUPABASE_URL`, and `EXPO_PUBLIC_SUPABASE_ANON_KEY`.
-4. The Android workflow builds an APK and publishes it as `CHERA.apk` in a GitHub Release. EAS Update publishes JavaScript/assets to the production channel; compatible updates appear inside the installed app.
+4. In the EAS project dashboard, add `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` to the `production` environment too. Cloud builds and OTA updates use EAS environment variables.
+5. The Android workflow builds an APK, publishes an OTA update to the production channel, and uploads `CHERA.apk` to a GitHub Release.
+
+## Database
+
+Apply `../supabase/migrations/202612160001_community_channels.sql` in the same Supabase project used by the website. It adds shared server channels and the message-to-channel relation used by both clients.
 
 ## Update behavior
 
