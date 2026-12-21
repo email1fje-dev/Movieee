@@ -97,3 +97,23 @@ button:hover,.cheraHomePrimary:hover,.cheraHomeNavCta:hover{filter:brightness(1.
 }
 @media(prefers-reduced-motion:reduce){.christmas-atmosphere{animation:none}*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
+
+
+/* Christmas palette for the community-first landing */
+.cheraLanding{background:radial-gradient(ellipse at 75% 4%,#244b37 0,transparent 38%),#07120f!important;color:#fff5e3}
+.cheraLandingGlow{background:#d5b66b20!important}
+.cheraLandingEyebrow,.cheraLandingKicker,.cheraDownloadEyebrow{color:#e8c77d!important}
+.cheraLandingEyebrow i,.cheraLandingPreviewLive i,.cheraLandingChatHead small i,.cheraLandingPreviewFoot>span:first-child i{background:#e8c77d!important;box-shadow:0 0 14px #e8c77d!important}
+.cheraLandingHero h1 em{color:#e8c77d!important}
+.cheraLandingPrimary,.cheraLandingNavCta{background:linear-gradient(135deg,#c43c48,#8f202e)!important;border-color:#edc98280!important;color:#fff8e9!important}
+.cheraLandingSecondary,.cheraLandingLanguage{background:linear-gradient(145deg,#173b2c,#10271e)!important;border-color:#d6bb8255!important;color:#f8e9cc!important}
+.cheraLandingPreview,.cheraLandingFeature,.cheraLandingMobile,.cheraDownloadCard{background:linear-gradient(145deg,#173326ed,#0d2119f2)!important;border-color:#d9bd8050!important}
+.cheraLandingPreviewTop,.cheraLandingChannels,.cheraLandingServers,.cheraLandingChat,.cheraLandingComposer{background:#091b14!important}
+.cheraLandingServerLogo.active,.cheraLandingFeatureIcon,.cheraLandingMobileIcon,.cheraDownloadIcon{background:linear-gradient(145deg,#c23a45,#76202c)!important;color:#fff5e3!important;border-color:#e8c77d55!important}
+.cheraLandingChannels>span.selected{background:#a9233240!important;color:#fff0d4!important}
+.cheraLandingCinema{background:linear-gradient(145deg,#173326ed,#0d2119f2)!important;border-color:#d9bd8050!important}
+.cheraLandingCinemaScreen{background:linear-gradient(160deg,#31543e,#10271d 70%)!important;border-color:#e8c77d66!important;color:#e8c77d!important}
+.cheraLandingCinemaSeat{background:linear-gradient(145deg,#a52d3a,#38202a)!important;border-color:#e8c77d66!important}
+.cheraDownloadPage{background:radial-gradient(ellipse at 50% 20%,#244b37,#07120f 65%)!important;color:#fff5e3!important}
+.cheraDownloadSoon{background:#a9233228!important;border-color:#e8c77d66!important;color:#e8c77d!important}
+.cheraLandingFooter{border-color:#d9bd8040!important}
