@@ -8,18 +8,18 @@ const copy = {
   fa: {
     back: "بازگشت به CHERA",
     eyebrow: "CHERA · اپلیکیشن موبایل",
-    title: "یه تجربهٔ تازه در راهه.",
-    body: "اپلیکیشن CHERA برای اندروید و iOS در حال توسعه است. تا زمان انتشار، می‌تونی از نسخهٔ وب روی موبایل، تبلت یا کامپیوتر استفاده کنی.",
+    title: "اپلیکیشن CHERA به‌زودی منتشر می‌شه.",
+    body: "نسخهٔ موبایل CHERA برای اندروید و iOS در حال آماده‌سازیه. فعلاً می‌تونی از تمام قابلیت‌های پیام‌رسان اجتماعی CHERA، از جمله سرورها، کانال‌ها و پیام خصوصی، در نسخهٔ وب روی موبایل، تبلت یا کامپیوتر استفاده کنی.",
     soon: "به‌زودی",
-    web: "ورود به نسخهٔ وب"
+    web: "ورود به پیام‌رسان وب"
   },
   en: {
     back: "Back to CHERA",
     eyebrow: "CHERA · MOBILE APP",
-    title: "A new experience is on its way.",
-    body: "The CHERA app for Android and iOS is in development. Until launch, enjoy the web app on your phone, tablet, or computer.",
+    title: "The CHERA mobile app is coming soon.",
+    body: "The CHERA app for Android and iOS is in development. Until launch, you can use the full social messaging experience — servers, channels, and direct messages — in the web app on your phone, tablet, or computer.",
     soon: "COMING SOON",
-    web: "Open the web app"
+    web: "Open the messaging app"
   }
 } as const;
 
