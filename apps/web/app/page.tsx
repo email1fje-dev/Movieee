@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Compass, Download, Film, Hash, Languages, MessageCircle, Monitor, Play, ShieldCheck, Smartphone, Sparkles, Users } from "lucide-react";
+import { ArrowUpRight, Compass, Download, Film, Hash, Languages, MessageCircle, Play, ShieldCheck, Smartphone, Sparkles, Users } from "lucide-react";
 
 type Lang = "fa" | "en";
 const copy = {
