@@ -1,0 +1,69 @@
+name: CHERA Android App · Build & Release
+
+on:
+  push:
+    branches: [main, Christmas]
+    paths:
+      - "cheraapp/**"
+      - ".github/workflows/mobile-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: chera-mobile-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  android:
+    name: Build Android APK and publish release
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.6.0
+      - name: Install app dependencies
+        working-directory: cheraapp
+        run: pnpm install --no-frozen-lockfile
+      - name: Check required secrets
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_PROJECT_ID: ${{ secrets.EXPO_PROJECT_ID }}
+          SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+        run: |
+          test -n "$EXPO_TOKEN" || (echo "::error::Add EXPO_TOKEN to GitHub Actions secrets"; exit 1)
+          test -n "$EXPO_PROJECT_ID" || (echo "::error::Add EXPO_PROJECT_ID after running eas init"; exit 1)
+          test -n "$SUPABASE_URL" || (echo "::error::Add EXPO_PUBLIC_SUPABASE_URL to GitHub Actions secrets"; exit 1)
+          test -n "$SUPABASE_KEY" || (echo "::error::Add EXPO_PUBLIC_SUPABASE_ANON_KEY to GitHub Actions secrets"; exit 1)
+      - name: Type check
+        working-directory: cheraapp
+        run: pnpm typecheck
+      - name: Build APK with EAS
+        working-directory: cheraapp
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_PROJECT_ID: ${{ secrets.EXPO_PROJECT_ID }}
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+        run: |
+          npm install --global eas-cli
+          eas build --platform android --profile production --non-interactive --wait
+          eas build:download --platform android --latest --output ./CHERA.apk
+      - name: Publish APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="chera-android-${{ github.run_number }}"
+          gh release create "$TAG" cheraapp/CHERA.apk \
+            --title "CHERA Android ${{ github.run_number }}" \
+            --notes "Automated Android release from commit ${{ github.sha }}. Install CHERA once; compatible app updates are delivered in-app."
