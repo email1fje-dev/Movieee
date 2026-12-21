@@ -5,7 +5,7 @@ import {
   Text, TextInput, View
 } from "react-native";
 import { StatusBar as ExpoStatusBar } from "expo-status-bar";
-import { ArrowUpRight, Bell, Film, Hash, Home, LayoutGrid, LogOut, MessageCircle, Plus, RefreshCw, Send, Settings, Sparkles, Ticket, Users, UserRound, Zap } from "lucide-react-native";
+import { Film, Hash, LogOut, MessageCircle, Plus, RefreshCw, Send, Settings, Sparkles, Users, UserRound, Zap } from "lucide-react-native";
 import * as Updates from "expo-updates";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./lib/supabase";
