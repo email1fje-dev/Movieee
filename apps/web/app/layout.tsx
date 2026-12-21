@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "CHERA — Community & Cinema",
+  title: "CHERA — Social Messaging & Cinema",
   applicationName: "CHERA",
-  description: "Find your community, create servers, chat with friends, and watch together in CHERA."
+  description: "CHERA is a social messaging platform for communities, servers, channels, and direct messages, with watch-together cinema as an extra experience."
 };
 
 export const viewport: Viewport = {
