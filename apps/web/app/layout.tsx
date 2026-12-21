@@ -3,9 +3,9 @@ import "./globals.css";
 import "./christmas.css";
 
 export const metadata: Metadata = {
-  title: "CHERA — Community & Cinema · Christmas Edition",
+  title: "CHERA — Social Messaging & Cinema · Christmas Edition",
   applicationName: "CHERA",
-  description: "A festive CHERA community experience. Connect with friends and watch together."
+  description: "A festive CHERA social messaging experience for communities, servers, channels, and direct messages, with cinema as an extra."
 };
 
 export const viewport: Viewport = {
