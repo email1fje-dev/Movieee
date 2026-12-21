@@ -2493,3 +2493,61 @@ input,textarea,select,button{max-width:100%}
   }
   .communityWorkspace>.communityMembers{display:none!important}
 }
+
+
+/* Full-width community workspace: let channel list and chat use the available viewport */
+.communityPage{
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  box-sizing:border-box!important;
+}
+.communityWorkspace{
+  display:grid!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  grid-template-columns:66px minmax(220px,260px) minmax(0,1fr) 220px!important;
+  grid-template-rows:minmax(0,1fr)!important;
+}
+.communityWorkspace>.communityServers,
+.communityWorkspace>.communityChannels,
+.communityWorkspace>.communityChat,
+.communityWorkspace>.communityMembers{
+  min-width:0!important;
+  max-width:none!important;
+  height:100%!important;
+  box-sizing:border-box!important;
+}
+.communityWorkspace>.communityChannels{width:auto!important}
+.communityWorkspace>.communityChat{width:auto!important}
+.communityChat{min-height:0!important}
+.communityMessages{min-width:0!important;width:100%!important}
+@media(max-width:1050px) and (min-width:651px){
+  .communityWorkspace{
+    grid-template-columns:58px 220px minmax(0,1fr)!important;
+  }
+  .communityWorkspace>.communityMembers{display:none!important}
+}
+@media(max-width:650px){
+  .communityPage{width:100%!important;max-width:100%!important}
+  .communityWorkspace{
+    width:100%!important;
+    grid-template-columns:54px minmax(0,1fr)!important;
+    grid-template-rows:minmax(0,1fr)!important;
+  }
+  .communityWorkspace>.communityServers{
+    grid-column:1!important;grid-row:1!important;width:auto!important;
+  }
+  .communityWorkspace>.communityChannels,
+  .communityWorkspace>.communityChat{
+    grid-column:2!important;grid-row:1!important;
+    width:100%!important;max-width:none!important;min-width:0!important;
+  }
+  .communityWorkspace.mobileChat>.communityChannels{display:none!important}
+  .communityWorkspace.mobileChat>.communityChat{display:flex!important}
+  .communityWorkspace.mobileChannels>.communityChat{display:none!important}
+  .communityWorkspace.mobileChannels>.communityChannels{display:flex!important}
+  .communityWorkspace>.communityMembers{display:none!important}
+}
