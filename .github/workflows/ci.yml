@@ -1,22 +1,31 @@
 name: CHERA CI
+
 on:
   push:
-    branches: [main]
+    branches: [main, Christmas]
   pull_request:
-    branches: [main]
+    branches: [main, Christmas]
+
 jobs:
   web:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
         with:
           version: 10.6.0
-      - uses: actions/setup-node@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: pnpm install --no-frozen-lockfile
-      - run: pnpm --filter @chera/web typecheck
-      - run: pnpm --filter @chera/web build
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+      - name: Type check
+        run: pnpm --filter @chera/web typecheck
+      - name: Build web app
+        run: pnpm --filter @chera/web build
       - name: Build Railway container image
         run: docker build -t chera-web:ci .
