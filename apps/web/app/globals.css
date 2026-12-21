@@ -2382,3 +2382,72 @@ input,textarea,select,button{max-width:100%}
   .accountCard{margin:24px auto;padding:24px 19px}
   .communityPanel .accountCard{margin:12px auto 22px;padding:22px 16px}
 }
+
+
+/* CHERA header brand + direct-message action: final accent alignment */
+.communityPage header.communityTop .communityBrand{
+  color:#f7f4f5!important;
+  text-shadow:0 1px 18px #e5091418!important;
+}
+.communityPage header.communityTop .communityBrand>span{
+  color:#ff4655!important;
+  filter:drop-shadow(0 0 7px #e5091455)!important;
+}
+.communityPage header.communityTop .communityBrand small{
+  color:#8f898c!important;
+}
+.communityPage header.communityTop .communityTopActions>.communityBack,
+.communityPage header.communityTop .communityTopActions>button.communityIcon,
+.communityPage header.communityTop .communityTopActions>a.communityBack{
+  background:linear-gradient(145deg,#1b1719,#111114)!important;
+  border:1px solid #ffffff20!important;
+  color:#e9e4e6!important;
+  box-shadow:inset 0 1px 0 #ffffff08,0 5px 16px #0005!important;
+}
+.communityPage header.communityTop .communityTopActions>.communityBack:hover,
+.communityPage header.communityTop .communityTopActions>button.communityIcon:hover,
+.communityPage header.communityTop .communityTopActions>a.communityBack:hover{
+  background:linear-gradient(145deg,#321318,#1a1114)!important;
+  border-color:#e509146b!important;
+  color:#fff!important;
+}
+.communityPage header.communityTop .communityTopActions>.communityBack .communityTopIcon{
+  display:inline-grid!important;
+  place-items:center!important;
+  width:25px!important;
+  height:25px!important;
+  border-radius:7px!important;
+  background:#e509141f!important;
+  border:1px solid #e5091440!important;
+  color:#ff5965!important;
+}
+.communityPage header.communityTop .communityTopActions>.communityBack .communityTopIcon svg{
+  color:#ff5965!important;
+  stroke:currentColor!important;
+}
+.communityPage header.communityTop .communityTopActions>.communityBack .communityBackLabel{
+  color:inherit!important;
+}
+.communityPage header.communityTop .communityTopActions>button.communityIcon .communityIconGlyph{
+  display:grid!important;
+  place-items:center!important;
+  color:#ff5965!important;
+}
+.communityPage header.communityTop .communityTopActions>button.communityIcon .communityIconGlyph svg{
+  color:#ff5965!important;
+  stroke:currentColor!important;
+}
+.dmPage .dmTop>a:first-child{
+  color:#fff!important;
+}
+.dmPage .dmTop>a:first-child svg{
+  color:#ff5965!important;
+}
+.dmPage .dmTop>strong svg{
+  color:#ff4655!important;
+}
+@media(max-width:700px){
+  .communityPage header.communityTop .communityTopActions>.communityBack .communityTopIcon{
+    width:23px!important;height:23px!important;
+  }
+}
