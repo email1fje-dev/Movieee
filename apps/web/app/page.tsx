@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Compass, Download, Film, Hash, Languages, MessageCircle, Play, ShieldCheck, Smartphone, Sparkles, Users } from "lucide-react";
+import { ArrowUpRight, Compass, Download, Film, Hash, Languages, MessageCircle, Play, ShieldCheck, Smartphone, Sparkles, Users, Plus } from "lucide-react";
 
 type Lang = "fa" | "en";
 const copy = {
@@ -83,7 +83,7 @@ export default function Home() {
   return (
     <main className="cheraLanding" dir={lang === "fa" ? "rtl" : "ltr"}>
       <header className="cheraLandingNav">
-        <a className="cheraLandingBrand" href="/"><span>✦</span><b>CHERA<small>COMMUNITY & CINEMA</small></b></a>
+        <a className="cheraLandingBrand" href="/"><span><Play size={22} fill="currentColor" /></span><b>CHERA<small>CONNECT · CHAT · WATCH · MORE</small></b></a>
         <nav>{t.nav.map((item, i) => <a key={item} href={["#community", "#cinema", "#about"][i]}>{item}</a>)}</nav>
         <div className="cheraLandingNavActions">
           <button className="cheraLandingLanguage" onClick={toggleLanguage}><Languages size={16} />{lang === "fa" ? "EN" : "FA"}</button>
@@ -107,7 +107,7 @@ export default function Home() {
         <div className="cheraLandingPreview" aria-label={t.preview}>
           <div className="cheraLandingPreviewTop"><span className="cheraLandingWindowDots"><i /><i /><i /></span><b>{t.preview}</b><span className="cheraLandingPreviewLive"><i /> LIVE</span></div>
           <div className="cheraLandingMock">
-            <aside className="cheraLandingServers"><span className="cheraLandingServerLogo active">✦</span><span className="cheraLandingServerLogo">G</span><span className="cheraLandingServerLogo">🎬</span><span className="cheraLandingServerAdd">+</span></aside>
+            <aside className="cheraLandingServers"><span className="cheraLandingServerLogo active"><MessageCircle size={16} /></span><span className="cheraLandingServerLogo"><Users size={16} /></span><span className="cheraLandingServerLogo"><Film size={16} /></span><span className="cheraLandingServerAdd"><Plus size={16} /></span></aside>
             <aside className="cheraLandingChannels">
               <b>CHERA COMMUNITY</b><small>{t.channels}</small>
               <span className="selected"><Hash size={13} />{t.chat}</span>
@@ -122,7 +122,7 @@ export default function Home() {
                 <div className="cheraLandingMessage"><i className="avatar gold">A</i><span><b>alex <small>Today, 14:34</small></b><p>{t.message}</p></span></div>
                 <div className="cheraLandingMessage"><i className="avatar blue">S</i><span><b>sky <small>Today, 14:35</small></b><p>{t.reply}</p></span></div>
               </div>
-              <div className="cheraLandingComposer"><span>{lang === "fa" ? "پیامت رو اینجا بنویس..." : "Message #general-chat..."}</span><b>＋</b></div>
+              <div className="cheraLandingComposer"><span>{lang === "fa" ? "پیامت رو اینجا بنویس..." : "Message #general-chat..."}</span><b><Plus size={15} /></b></div>
             </div>
           </div>
           <div className="cheraLandingPreviewFoot"><span><i />{lang === "fa" ? "یک جمع فعال" : "A lively community"}</span><span><MessageCircle size={13} />{lang === "fa" ? "گفت‌وگو همیشه ادامه دارد" : "The conversation keeps going"}</span></div>
@@ -143,7 +143,7 @@ export default function Home() {
       </section>
 
       <section className="cheraLandingMobile" id="about"><div><span className="cheraLandingKicker">{t.soon}</span><h2>{t.mobileTitle}</h2><p>{t.mobileBody}</p></div><a href="/download" className="cheraLandingMobileIcon"><Smartphone size={30} /><span>{t.soon}</span></a></section>
-      <footer className="cheraLandingFooter"><a className="cheraLandingBrand" href="/"><span>✦</span><b>CHERA<small>COMMUNITY & CINEMA</small></b></a><p>{t.footer}</p><span>© {new Date().getFullYear()} CHERA</span></footer>
+      <footer className="cheraLandingFooter"><a className="cheraLandingBrand" href="/"><span><Play size={22} fill="currentColor" /></span><b>CHERA<small>CONNECT · CHAT · WATCH · MORE</small></b></a><p>{t.footer}</p><span>© {new Date().getFullYear()} CHERA</span></footer>
     </main>
   );
 }
