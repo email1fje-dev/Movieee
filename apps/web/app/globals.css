@@ -2460,3 +2460,29 @@ body{background:#080809;color:#f7f5f4}
 .adminShell{background:radial-gradient(ellipse at 80% -10%,#351015,#160d12 42%,#080809 100%)}
 .cheraLandingBrand>span{color:#fff}
 .cheraLandingComposer b{display:grid;place-items:center}
+
+/* Social workspace: CHERA red identity */
+.communityPage{background:#080809!important;color:#f7f5f4!important}
+.communityWorkspace{background:#0b0b0e!important}
+.communityServers{background:#09090c!important}
+.communityServerHome,.communityServer{background:#17171b!important;color:#f04450!important;border-color:#ffffff16!important}
+.communityServer.active{background:linear-gradient(145deg,#e32639,#9f1021)!important;border-color:#ff596566!important;color:#fff!important;box-shadow:0 8px 22px #e5091428}
+.communityServer.add{color:#ff5965!important}
+.communityChannels,.communityMembers{background:#111114!important}
+.communityChat{background:#151518!important}
+.communityServerHead svg,.communityHash,.communityTopic svg,.communityBigHash,.communityMessageContent strong{color:#f04450!important}
+.communityWelcome{background:linear-gradient(130deg,#241116,#151216)!important;border-color:#e5091435!important}
+.communityWelcome span,.communityNotice,.communityMessageAvatar{color:#ff6672!important}
+.communityChannel.selected{background:#e509141c!important;color:#fff!important}
+.communityChannel.selected svg{color:#ff5965!important}
+.communityCreate button,.communityComposer button{background:linear-gradient(135deg,#f02b3d,#b60d21)!important;color:#fff!important}
+.communityComposer{background:#0e0e12!important;border-color:#ffffff1a!important}
+.communityTopic{background:#e509140c!important;border-color:#e5091430!important}
+.communityBigHash{background:#e5091415!important;border-color:#e5091445!important}
+.communityMessageAvatar{background:linear-gradient(145deg,#8e1c2a,#32121a)!important}
+.cheraAdmin{background:radial-gradient(ellipse at 75% -20%,#351015 0,#160d12 40%,#080809 80%)!important}
+.cheraAdminWelcome{border-color:#e5091445!important;background:linear-gradient(115deg,#32131a,#1a1117 65%,#151216)!important}
+.cheraAdminGoldBtn{background:linear-gradient(135deg,#f02b3d,#b60d21)!important;color:#fff!important}
+.cheraAdminStats strong,.cheraAdminStats article>svg,.cheraAdminOverline,.cheraAdminIcon,.cheraAdminMovieMark{color:#f04450!important}
+.cheraAdminIcon,.cheraAdminMovieMark{background:#e5091415!important;border-color:#e5091430!important}
+.cheraAdminField:focus{border-color:#e5091488!important;box-shadow:0 0 0 3px #e5091412!important}
