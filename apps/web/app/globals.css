@@ -2451,3 +2451,45 @@ input,textarea,select,button{max-width:100%}
     width:23px!important;height:23px!important;
   }
 }
+
+
+/* Restore the intended two-pane mobile community workspace after global responsive overrides */
+@media(max-width:650px){
+  .communityWorkspace{
+    grid-template-columns:58px minmax(0,1fr)!important;
+    overflow:hidden!important;
+  }
+  .communityWorkspace>.communityServers{
+    grid-column:1!important;
+    grid-row:1!important;
+  }
+  .communityWorkspace>.communityChannels,
+  .communityWorkspace>.communityChat{
+    grid-column:2!important;
+    grid-row:1!important;
+    min-width:0!important;
+    width:100%!important;
+  }
+  .communityWorkspace.mobileChat>.communityChannels{
+    display:none!important;
+    visibility:hidden!important;
+    pointer-events:none!important;
+  }
+  .communityWorkspace.mobileChat>.communityChat{
+    display:flex!important;
+    visibility:visible!important;
+    opacity:1!important;
+    pointer-events:auto!important;
+  }
+  .communityWorkspace.mobileChannels>.communityChat{
+    display:none!important;
+    visibility:hidden!important;
+    pointer-events:none!important;
+  }
+  .communityWorkspace.mobileChannels>.communityChannels{
+    display:flex!important;
+    visibility:visible!important;
+    pointer-events:auto!important;
+  }
+  .communityWorkspace>.communityMembers{display:none!important}
+}
