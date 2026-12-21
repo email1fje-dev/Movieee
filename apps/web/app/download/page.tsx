@@ -30,7 +30,7 @@ const copy = {
   }
 } as const;
 
-export default function Download() {
+export default function DownloadPage() {
   const [lang, setLang] = useState<Lang>("fa");
   useEffect(() => {
     const saved = localStorage.getItem("chera-language");
