@@ -5,7 +5,7 @@ import {
   Text, TextInput, View
 } from "react-native";
 import { StatusBar as ExpoStatusBar } from "expo-status-bar";
-import { Film, Hash, LogOut, MessageCircle, Play, Plus, RefreshCw, Send, Settings, Sparkles, Users, UserRound, Zap } from "lucide-react-native";
+import { Film, Hash, House, LogOut, MessageCircle, Play, Plus, RefreshCw, Send, Settings, Sparkles, Users, UserRound, Zap } from "lucide-react-native";
 import * as Updates from "expo-updates";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./lib/supabase";
@@ -54,7 +54,7 @@ export default function App() {
   const channel = channels.find(x => x.id === channelId);
   const mine = attendees.find(x => x.user_id === user?.id);
   const occupied = useMemo(() => new Set(attendees.map(x => x.seat_label)), [attendees]);
-  const tabIcons = { Home, Servers: Users, Cinema: Film, Profile: UserRound };
+  const tabIcons = { Home: House, Servers: Users, Cinema: Film, Profile: UserRound };
 
   useEffect(() => {
     Animated.loop(Animated.sequence([
