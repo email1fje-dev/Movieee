@@ -8,6 +8,15 @@ create table if not exists public.community_channels (
   created_at timestamptz not null default now()
 );
 create index if not exists community_channels_order on public.community_channels(community_id, position, created_at);
+
+-- Give every existing server a first text room so the new mobile client can open it immediately.
+insert into public.community_channels (community_id, name, channel_type, position)
+select c.id, 'general', 'text', 0
+from public.communities c
+where not exists (
+  select 1 from public.community_channels cc where cc.community_id = c.id
+);
+
 alter table public.community_channels enable row level security;
 
 drop policy if exists "Members read community channels" on public.community_channels;
