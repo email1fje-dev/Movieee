@@ -293,7 +293,7 @@ export default function App() {
   </SafeAreaView>;
 }
 
-const s = StyleSheet.create({
+const s = StyleSheet.create(Object.assign({
   safe:{flex:1,backgroundColor:C.bg},flex:{flex:1},body:{flex:1,paddingHorizontal:18,paddingTop:17},loading:{color:C.muted,textAlign:"center",marginTop:16},
   auth:{flex:1,justifyContent:"center",paddingHorizontal:28},logoMark:{width:76,height:76,borderRadius:25,backgroundColor:"#251018",borderWidth:1,borderColor:"#6d2736",alignItems:"center",justifyContent:"center",alignSelf:"center",marginBottom:15},logoGlyph:{fontSize:42,color:C.red},brand:{color:C.white,fontSize:32,fontWeight:"900",letterSpacing:9,textAlign:"center"},tagline:{color:C.red,fontSize:9,fontWeight:"900",letterSpacing:3,textAlign:"center",marginTop:9},authTitle:{color:C.white,fontSize:30,fontWeight:"900",marginTop:42},muted:{color:C.muted,fontSize:13,lineHeight:20,marginTop:8,marginBottom:20},input:{height:54,borderWidth:1,borderColor:C.line,borderRadius:15,backgroundColor:C.panel,color:C.white,paddingHorizontal:16,marginBottom:12},primary:{height:54,backgroundColor:C.red,borderRadius:15,alignItems:"center",justifyContent:"center",marginTop:10},primaryText:{color:"#fff",fontSize:12,fontWeight:"900",letterSpacing:1.5},switchAuth:{color:"#f08a99",textAlign:"center",marginTop:20,fontSize:12,fontWeight:"700"},notice:{color:"#ffb3bd",fontSize:12,marginTop:14,textAlign:"center"},
   topbar:{height:68,paddingHorizontal:20,flexDirection:"row",alignItems:"center",justifyContent:"space-between",borderBottomWidth:1,borderBottomColor:C.line},brandRow:{flexDirection:"row",alignItems:"center",gap:10},smallMark:{width:36,height:36,borderRadius:12,backgroundColor:"#291018",borderWidth:1,borderColor:"#6d2736",alignItems:"center",justifyContent:"center"},smallGlyph:{color:C.red,fontSize:23},brandSmall:{color:C.white,fontSize:15,fontWeight:"900",letterSpacing:4},brandSub:{color:C.muted,fontSize:7,letterSpacing:2,marginTop:3},avatar:{width:36,height:36,borderRadius:18,backgroundColor:C.panel2,borderWidth:1,borderColor:C.line,alignItems:"center",justifyContent:"center"},avatarText:{color:C.white,fontWeight:"800"},kicker:{color:C.red,fontSize:9,fontWeight:"900",letterSpacing:2.4,marginBottom:9},heroTitle:{color:C.white,fontSize:32,fontWeight:"900",lineHeight:38},
@@ -305,7 +305,7 @@ const s = StyleSheet.create({
   profileCard:{backgroundColor:C.panel,borderRadius:20,borderWidth:1,borderColor:C.line,padding:24,alignItems:"center",marginTop:16,marginBottom:14},profileAvatar:{width:70,height:70,borderRadius:24,backgroundColor:"#35141f",alignItems:"center",justifyContent:"center"},profileInitial:{color:C.white,fontSize:28,fontWeight:"900"},profileEmail:{color:C.white,fontSize:14,fontWeight:"800",marginTop:12},secondary:{height:50,borderRadius:14,borderWidth:1,borderColor:C.line,backgroundColor:C.panel,alignItems:"center",justifyContent:"center",marginTop:10},secondaryText:{color:C.white,fontSize:10,fontWeight:"800",letterSpacing:1},actionLabel:{flexDirection:"row",alignItems:"center",justifyContent:"center",gap:9},channelLabel:{flexDirection:"row",alignItems:"center",gap:5},updateTextRow:{flexDirection:"row",alignItems:"center",gap:8},logoIcon:{width:54,height:54,borderRadius:18,backgroundColor:"#160d12",borderWidth:1,borderColor:"#6d2736",alignItems:"center",justifyContent:"center"},logoIconSmall:{width:30,height:30,borderRadius:9,backgroundColor:"#160d12",alignItems:"center",justifyContent:"center"},danger:{height:50,borderRadius:14,backgroundColor:"#31121b",alignItems:"center",justifyContent:"center",marginTop:20},dangerText:{color:"#ff8293",fontSize:11,fontWeight:"900",letterSpacing:1.5},
   tabbar:{height:68,flexDirection:"row",backgroundColor:"#0e0f15",borderTopWidth:1,borderTopColor:C.line,paddingBottom:Platform.OS==="ios"?7:0},tabItem:{flex:1,alignItems:"center",justifyContent:"center",gap:3},tabIcon:{color:C.muted,fontSize:20},tabIconActive:{color:C.red},tabLabel:{color:C.muted,fontSize:9,fontWeight:"700"},tabLabelActive:{color:C.red},noticeBar:{position:"absolute",left:12,right:12,bottom:78,backgroundColor:"#35141f",borderWidth:1,borderColor:C.red,borderRadius:12,padding:12},noticeText:{color:"#ffdce1",fontSize:11},updateBanner:{marginTop:16,backgroundColor:"#2a1420",padding:13,borderRadius:13},updateText:{color:"#ff9cab",fontSize:11,fontWeight:"800"},
 
-  ...{
+}, {
   // Complete black-and-red CHERA visual system
   safe:{flex:1,backgroundColor:"#080809"},
   body:{flex:1,paddingHorizontal:18,paddingTop:18,backgroundColor:"#080809"},
@@ -359,5 +359,4 @@ const s = StyleSheet.create({
   tabLabel:{color:"#918a91",fontSize:9,fontWeight:"700"},
   tabLabelActive:{color:"#ff5261",fontWeight:"900"},
   noticeBar:{position:"absolute",left:12,right:12,bottom:78,backgroundColor:"#32121b",borderWidth:1,borderColor:"#ed2638",borderRadius:13,padding:13,shadowColor:"#000",shadowOpacity:.3,shadowRadius:12,elevation:8}
-  }
-});
+}));
