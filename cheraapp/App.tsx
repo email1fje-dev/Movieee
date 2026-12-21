@@ -354,10 +354,10 @@ const s = StyleSheet.create({
   profileAvatar:{width:74,height:74,borderRadius:25,backgroundColor:"#35121b",alignItems:"center",justifyContent:"center",borderWidth:1,borderColor:"#ed263855"},
   secondary:{height:52,borderRadius:14,borderWidth:1,borderColor:"#ffffff18",backgroundColor:"#141216",alignItems:"center",justifyContent:"center",marginTop:11},
   danger:{height:52,borderRadius:14,backgroundColor:"#2a1018",borderWidth:1,borderColor:"#6e1d2c",alignItems:"center",justifyContent:"center",marginTop:20},
-  tabbar:{height:70,flexDirection:"row",backgroundColor:"#0d0c10",borderTopWidth:1,borderTopColor:"#ffffff16",paddingBottom:Platform.OS==="ios"?7:0},
-  tabItem:{flex:1,alignItems:"center",justifyContent:"center",gap:4},
+  tabbar:{height:76,flexDirection:"row",backgroundColor:"#0b0b0e",borderTopWidth:1,borderTopColor:"#ffffff18",paddingTop:7,paddingBottom:Platform.OS==="ios"?8:4,paddingHorizontal:7},
+  tabItem:{flex:1,minHeight:60,alignItems:"center",justifyContent:"center",gap:5,borderRadius:14,marginHorizontal:3},
   tabLabel:{color:"#918a91",fontSize:9,fontWeight:"700"},
-  tabLabelActive:{color:"#ff5261"},
+  tabLabelActive:{color:"#ff5261",fontWeight:"900"},
   noticeBar:{position:"absolute",left:12,right:12,bottom:78,backgroundColor:"#32121b",borderWidth:1,borderColor:"#ed2638",borderRadius:13,padding:13,shadowColor:"#000",shadowOpacity:.3,shadowRadius:12,elevation:8}
 
 });
