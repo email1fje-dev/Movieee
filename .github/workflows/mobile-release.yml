@@ -43,11 +43,13 @@ jobs:
           EXPO_PROJECT_ID: ${{ secrets.EXPO_PROJECT_ID }}
           SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           test -n "$EXPO_TOKEN" || (echo "::error::Add EXPO_TOKEN to GitHub Actions secrets"; exit 1)
           test -n "$EXPO_PROJECT_ID" || (echo "::error::Add EXPO_PROJECT_ID after running eas init"; exit 1)
           test -n "$SUPABASE_URL" || (echo "::error::Add EXPO_PUBLIC_SUPABASE_URL to GitHub Actions secrets"; exit 1)
           test -n "$SUPABASE_KEY" || (echo "::error::Add EXPO_PUBLIC_SUPABASE_ANON_KEY to GitHub Actions secrets"; exit 1)
+          test -n "$SUPABASE_SERVICE_ROLE_KEY" || (echo "::error::Add SUPABASE_SERVICE_ROLE_KEY to GitHub Actions secrets"; exit 1)
       - name: Build APK with EAS
         working-directory: cheraapp
         env:
@@ -59,6 +61,18 @@ jobs:
           npm install --global eas-cli
           eas build --platform android --profile production --non-interactive --wait
           eas build:download --platform android --latest --output ./CHERA.apk
+      - name: Publish public Android download
+        working-directory: cheraapp
+        env:
+          SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          curl --fail --retry 3 --retry-delay 2 -X POST "$SUPABASE_URL/storage/v1/object/chera-app-releases/CHERA.apk" \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "x-upsert: true" \
+            -H "Content-Type: application/vnd.android.package-archive" \
+            --data-binary @CHERA.apk
       - name: Publish over-the-air update
         working-directory: cheraapp
         env:

@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowUpRight, Smartphone, Download, RefreshCw } from "lucide-react";
 
 type Lang = "fa" | "en";
-const APK_URL = "https://github.com/email1fje-dev/Movieee/releases/latest/download/CHERA.apk";
+const APK_URL = process.env.NEXT_PUBLIC_SUPABASE_URL
+  ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/chera-app-releases/CHERA.apk`
+  : "https://github.com/email1fje-dev/Movieee/releases/latest/download/CHERA.apk";
 const copy = {
   fa: {
     back: "بازگشت به CHERA",
