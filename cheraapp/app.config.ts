@@ -26,7 +26,7 @@ const config: ExpoConfig = {
     supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL,
     supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY
   },
-  plugins: ["expo-updates"]
+  plugins: [["expo-splash-screen", { backgroundColor: "#080809" }], "expo-updates"]
 };
 
 export default config;
